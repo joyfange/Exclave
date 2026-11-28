@@ -32,6 +32,7 @@ import io.nekohasekai.sagernet.database.preference.OnPreferenceDataStoreChangeLi
 import io.nekohasekai.sagernet.database.preference.PublicDatabase
 import io.nekohasekai.sagernet.database.preference.RoomPreferenceDataStore
 import io.nekohasekai.sagernet.ktx.*
+import io.nekohasekai.sagernet.utils.SkinManager
 import java.io.BufferedReader
 import java.io.StringReader
 import java.util.Locale
@@ -287,6 +288,14 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var connectionTestURL by configurationStore.string(Key.CONNECTION_TEST_URL) { CONNECTION_TEST_URL }
     var alwaysShowAddress by configurationStore.boolean(Key.ALWAYS_SHOW_ADDRESS)
     var profileListColumns by configurationStore.int(Key.PROFILE_LIST_COLUMNS) { 1 }
+
+    // 背景皮肤 (see utils/SkinManager); 0 = no image
+    var skinImageVersion by configurationStore.long(Key.SKIN_IMAGE_VERSION)
+    var skinBlur by configurationStore.int(Key.SKIN_BLUR) { SkinManager.BLUR_DEFAULT }
+    var skinDim by configurationStore.int(Key.SKIN_DIM) { SkinManager.DIM_DEFAULT }
+    var skinCardAlpha by configurationStore.int(Key.SKIN_CARD_ALPHA) { SkinManager.CARD_ALPHA_DEFAULT }
+    var skinScope by configurationStore.stringToInt(Key.SKIN_SCOPE) { SkinManager.SCOPE_MAIN }
+    var fontScale by configurationStore.stringToInt(Key.FONT_SCALE) { 100 }
     var showGroupName by configurationStore.boolean(Key.SHOW_GROUP_NAME)
 
     var tunImplementation by configurationStore.stringToInt(Key.TUN_IMPLEMENTATION) { TunImplementation.GVISOR }

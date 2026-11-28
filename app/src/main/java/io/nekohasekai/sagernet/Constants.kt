@@ -315,6 +315,17 @@ object Key {
     const val ROUTE_RULE_SETS = "routeRuleSets"
     const val PROFILE_LIST_COLUMNS = "profileListColumns"
 
+    // 背景皮肤
+    const val SKIN_IMAGE_VERSION = "skinImageVersion"
+    const val SKIN_PICK = "skinPick"
+    const val SKIN_CLEAR = "skinClear"
+    const val SKIN_SETTINGS = "skinSettings"
+    const val SKIN_BLUR = "skinBlur"
+    const val SKIN_DIM = "skinDim"
+    const val SKIN_CARD_ALPHA = "skinCardAlpha"
+    const val SKIN_SCOPE = "skinScope"
+    const val FONT_SCALE = "fontScale"
+
     const val GROUP_NAME = "groupName"
     const val GROUP_TYPE = "groupType"
     const val GROUP_ORDER = "groupOrder"

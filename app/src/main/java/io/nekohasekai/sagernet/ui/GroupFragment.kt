@@ -46,6 +46,7 @@ import io.nekohasekai.sagernet.fmt.exportBackup
 import io.nekohasekai.sagernet.group.GroupUpdater
 import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.utils.FormatFileSizeCompat
+import io.nekohasekai.sagernet.utils.SkinManager
 import io.nekohasekai.sagernet.widget.QRCodeDialog
 import io.nekohasekai.sagernet.widget.UndoSnackbarManager
 import java.util.*
@@ -254,7 +255,8 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): GroupHolder {
-            return GroupHolder(LayoutGroupItemBinding.inflate(layoutInflater, parent, false))
+            return GroupHolder(LayoutGroupItemBinding.inflate(layoutInflater, parent, false)
+                .also { SkinManager.styleCard(it.root) })
         }
 
         override fun onBindViewHolder(holder: GroupHolder, position: Int) {

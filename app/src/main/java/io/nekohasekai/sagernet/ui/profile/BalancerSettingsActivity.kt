@@ -54,6 +54,7 @@ import io.nekohasekai.sagernet.fmt.internal.BalancerBean
 import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.ui.ProfileSelectActivity
 import io.nekohasekai.sagernet.utils.FormatFileSizeCompat
+import io.nekohasekai.sagernet.utils.SkinManager
 import io.nekohasekai.sagernet.widget.GroupPreference
 
 class BalancerSettingsActivity : ProfileSettingsActivity<BalancerBean>(R.layout.layout_chain_settings) {
@@ -295,7 +296,8 @@ class BalancerSettingsActivity : ProfileSettingsActivity<BalancerBean>(R.layout.
             return if (viewType == 0) {
                 AddHolder(LayoutAddEntityBinding.inflate(layoutInflater, parent, false))
             } else {
-                ProfileHolder(LayoutProfileBinding.inflate(layoutInflater, parent, false))
+                ProfileHolder(LayoutProfileBinding.inflate(layoutInflater, parent, false)
+                    .also { SkinManager.styleCard(it.root) })
             }
         }
 

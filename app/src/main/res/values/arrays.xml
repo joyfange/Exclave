@@ -382,6 +382,26 @@
         <item>@string/disable</item>
         <item>@string/auto</item>
     </string-array>
+    <string-array name="skin_scope">
+        <item>@string/skin_scope_main</item>
+        <item>@string/skin_scope_all</item>
+    </string-array>
+    <string-array name="font_scale_entries" translatable="false">
+        <item>85%</item>
+        <item>90%</item>
+        <item>100%</item>
+        <item>110%</item>
+        <item>120%</item>
+        <item>130%</item>
+    </string-array>
+    <string-array name="font_scale_values" translatable="false">
+        <item>85</item>
+        <item>90</item>
+        <item>100</item>
+        <item>110</item>
+        <item>120</item>
+        <item>130</item>
+    </string-array>
     <string-array name="int_array_4">
         <item>0</item>
         <item>1</item>

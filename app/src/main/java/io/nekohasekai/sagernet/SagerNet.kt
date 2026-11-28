@@ -60,6 +60,7 @@ import io.nekohasekai.sagernet.utils.CrashHandler
 import io.nekohasekai.sagernet.utils.DefaultNetworkListener
 import io.nekohasekai.sagernet.utils.DeviceStorageApp
 import io.nekohasekai.sagernet.utils.PackageCache
+import io.nekohasekai.sagernet.utils.SkinManager
 import io.nekohasekai.sagernet.utils.Theme
 import kotlinx.coroutines.DEBUG_PROPERTY_NAME
 import kotlinx.coroutines.DEBUG_PROPERTY_VALUE_ON
@@ -134,6 +135,9 @@ class SagerNet : Application(),
                 DebugInstance().launch()
             }
         }
+
+        // 背景皮肤: decode the processed image ahead of the first activity (UI process only)
+        if (isMainProcess) SkinManager.prewarm()
 
         if (!isMainProcess) runOnDefaultDispatcher {
             runCatching {

@@ -527,4 +527,10 @@
         <item name="windowNoTitle">true</item>
     </style>
 
+    <!-- 背景皮肤: applied on top of the chosen theme only while a skin is shown; the image itself is the
+         window background set in ThemedActivity, everything else stays as in the theme -->
+    <style name="ThemeOverlay.SagerNet.Skin" parent="">
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
+
 </resources>

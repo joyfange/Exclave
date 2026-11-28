@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <PreferenceCategory app:title="@string/skin_image">
+        <Preference
+            app:icon="@drawable/ic_image_photo"
+            app:key="skinPick"
+            app:persistent="false"
+            app:summary="@string/skin_pick_summary"
+            app:title="@string/skin_pick" />
+        <Preference
+            app:icon="@drawable/ic_action_delete"
+            app:key="skinClear"
+            app:persistent="false"
+            app:title="@string/skin_clear" />
+        <SeekBarPreference
+            android:max="25"
+            app:defaultValue="10"
+            app:icon="@drawable/ic_baseline_texture_24"
+            app:key="skinBlur"
+            app:min="0"
+            app:showSeekBarValue="true"
+            app:summary="@string/skin_blur_summary"
+            app:title="@string/skin_blur" />
+        <SeekBarPreference
+            android:max="80"
+            app:defaultValue="40"
+            app:icon="@drawable/ic_baseline_wb_sunny_24"
+            app:key="skinDim"
+            app:min="0"
+            app:showSeekBarValue="true"
+            app:summary="@string/skin_dim_summary"
+            app:title="@string/skin_dim" />
+        <SeekBarPreference
+            android:max="100"
+            app:defaultValue="85"
+            app:icon="@drawable/ic_baseline_layers_24"
+            app:key="skinCardAlpha"
+            app:min="40"
+            app:showSeekBarValue="true"
+            app:summary="@string/skin_card_alpha_summary"
+            app:title="@string/skin_card_alpha" />
+        <io.nekohasekai.sagernet.widget.SimpleMenuPreference
+            app:defaultValue="0"
+            app:entries="@array/skin_scope"
+            app:entryValues="@array/int_array_2"
+            app:icon="@drawable/ic_baseline_format_align_left_24"
+            app:key="skinScope"
+            app:singleLineTitle="false"
+            app:title="@string/skin_scope"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+    <PreferenceCategory app:title="@string/skin_text">
+        <io.nekohasekai.sagernet.widget.SimpleMenuPreference
+            app:defaultValue="100"
+            app:entries="@array/font_scale_entries"
+            app:entryValues="@array/font_scale_values"
+            app:icon="@drawable/baseline_wrap_text_24"
+            app:key="fontScale"
+            app:singleLineTitle="false"
+            app:title="@string/font_scale"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+</PreferenceScreen>

@@ -115,6 +115,11 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
             true
         }
 
+        findPreference<Preference>(Key.SKIN_SETTINGS)!!.setOnPreferenceClickListener {
+            startActivity(Intent(requireContext(), SkinSettingsActivity::class.java))
+            true
+        }
+
         findPreference<ListPreference>(Key.NIGHT_THEME)!!.setOnPreferenceChangeListener { _, newValue ->
             Theme.currentNightMode = (newValue as String).toInt()
             Theme.applyNightTheme()

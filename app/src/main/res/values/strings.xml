@@ -696,4 +696,25 @@
     <string name="route_rule_sets_message">One sing-box binary rule-set (.srs) URL per line. Its domain and IP entries are added to this rule and refreshed every 24 hours (downloaded through the proxy while it is running).</string>
     <string name="route_rule_set_unavailable">Ignored %s because its rule set could not be downloaded or parsed</string>
     <string name="route_wizard_save">Save</string>
+    <string name="skin_settings">Background skin</string>
+    <string name="skin_settings_summary">Background image, blur, card opacity, font size</string>
+    <string name="skin_image">Background image</string>
+    <string name="skin_pick">Choose background image</string>
+    <string name="skin_pick_summary">Not set</string>
+    <string name="skin_pick_set">Set — tap to change</string>
+    <string name="skin_processing">Processing…</string>
+    <string name="skin_clear">Clear background</string>
+    <string name="skin_blur">Blur</string>
+    <string name="skin_blur_summary">0 = no blur</string>
+    <string name="skin_dim">Dim</string>
+    <string name="skin_dim_summary" formatted="false">Veil over the image (%) so text stays readable: light in day mode, darker in night mode</string>
+    <string name="skin_card_alpha">Card opacity</string>
+    <string name="skin_card_alpha_summary" formatted="false">Opacity of list cards (%)</string>
+    <string name="skin_scope">Apply to</string>
+    <string name="skin_scope_main">Main screen only</string>
+    <string name="skin_scope_all">All screens</string>
+    <string name="skin_text">Text</string>
+    <string name="font_scale">Font size</string>
+    <string name="skin_import_failed">Could not use this image: %s</string>
+    <string name="skin_no_picker">No image picker available</string>
 </resources>

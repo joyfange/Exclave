@@ -56,6 +56,7 @@ import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.utils.FormatFileSizeCompat
 import io.nekohasekai.sagernet.utils.PackageCache
+import io.nekohasekai.sagernet.utils.SkinManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -510,7 +511,8 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
         override fun getItemCount() = rows.size
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-            ConnectionHolder(LayoutConnectionItemBinding.inflate(layoutInflater, parent, false))
+            ConnectionHolder(LayoutConnectionItemBinding.inflate(layoutInflater, parent, false)
+                .also { SkinManager.styleCard(it.root) })
 
         override fun onBindViewHolder(holder: ConnectionHolder, position: Int) {
             holder.bind(rows[position])

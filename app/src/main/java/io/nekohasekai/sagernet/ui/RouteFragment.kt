@@ -45,6 +45,7 @@ import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.databinding.LayoutEmptyRouteBinding
 import io.nekohasekai.sagernet.databinding.LayoutRouteItemBinding
 import io.nekohasekai.sagernet.ktx.*
+import io.nekohasekai.sagernet.utils.SkinManager
 import io.nekohasekai.sagernet.widget.UndoSnackbarManager
 
 class RouteFragment : ToolbarFragment(R.layout.layout_route), Toolbar.OnMenuItemClickListener {
@@ -369,7 +370,8 @@ class RouteFragment : ToolbarFragment(R.layout.layout_route), Toolbar.OnMenuItem
             return if (viewType == 0) {
                 DocumentHolder(LayoutEmptyRouteBinding.inflate(layoutInflater, parent, false))
             } else {
-                RuleHolder(LayoutRouteItemBinding.inflate(layoutInflater, parent, false))
+                RuleHolder(LayoutRouteItemBinding.inflate(layoutInflater, parent, false)
+                    .also { SkinManager.styleCard(it.root) })
             }
         }
 

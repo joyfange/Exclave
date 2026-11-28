@@ -52,6 +52,7 @@ import io.nekohasekai.sagernet.ktx.crossFadeFrom
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.utils.PackageCache
+import io.nekohasekai.sagernet.utils.SkinManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -142,7 +143,8 @@ class AppListActivity : ThemedActivity() {
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AppViewHolder =
-            AppViewHolder(LayoutAppsItemBinding.inflate(layoutInflater, parent, false))
+            AppViewHolder(LayoutAppsItemBinding.inflate(layoutInflater, parent, false)
+                .also { SkinManager.styleCard(it.root) })
 
         override fun getItemCount(): Int = filteredApps.size
 

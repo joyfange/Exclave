@@ -19,7 +19,9 @@
 
 package io.nekohasekai.sagernet.ui
 
+import android.content.Context
 import android.content.res.Configuration
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
 import android.widget.TextView
@@ -36,6 +38,7 @@ import com.google.android.material.snackbar.Snackbar
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ktx.getColorAttr
+import io.nekohasekai.sagernet.utils.SkinManager
 import io.nekohasekai.sagernet.utils.Theme
 
 abstract class ThemedActivity : AppCompatActivity {
@@ -54,6 +57,22 @@ abstract class ThemedActivity : AppCompatActivity {
 
     private val setNavigationBarColor = DataStore.setNavigationBarColor
 
+    /** True when this activity draws the background skin (then [skinCardColor] is the card color, 0 = unchanged). */
+    var skinApplied = false
+        private set
+    var skinCardColor = 0
+        private set
+    private var skinWanted = false
+    private var skinGeneration = 0
+
+    /** The skin settings page always previews the skin, whatever the scope. */
+    open val skinAlways = false
+
+    override fun attachBaseContext(newBase: Context) {
+        // 字体大小 (100 % = the base context untouched)
+        super.attachBaseContext(SkinManager.wrapFontScale(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         when (type) {
             Type.Default -> {
@@ -62,6 +81,11 @@ abstract class ThemedActivity : AppCompatActivity {
             Type.Dialog -> {
                 Theme.applyDialog(this)
             }
+        }
+        skinWanted = type == Type.Default && SkinManager.wants(this)
+        if (skinWanted) {
+            // transparent window background in the theme, so nothing solid is drawn under the skin
+            theme.applyStyle(R.style.ThemeOverlay_SagerNet_Skin, true)
         }
         Theme.applyNightTheme()
 
@@ -74,6 +98,8 @@ abstract class ThemedActivity : AppCompatActivity {
 
         super.onCreate(savedInstanceState)
         uiMode = resources.configuration.uiMode
+        skinGeneration = SkinManager.generation
+        if (skinWanted) applySkinBackground()
 
         onBackPressedCallback?.let {
             onBackPressedDispatcher.addCallback(this, it)
@@ -113,6 +139,47 @@ abstract class ThemedActivity : AppCompatActivity {
                 )
             }
             insets
+        }
+    }
+
+    private fun applySkinBackground() {
+        val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
+        val bitmap = SkinManager.bitmap(night)
+        if (bitmap != null) {
+            window.setBackgroundDrawable(SkinManager.createDrawable(bitmap))
+            skinApplied = true
+            skinCardColor = SkinManager.cardColor(this)
+        } else {
+            // the image could not be read: plain background instead of a transparent window
+            window.setBackgroundDrawable(ColorDrawable(com.google.android.material.color.MaterialColors.getColor(
+                this, android.R.attr.colorBackground, 0
+            )))
+            skinApplied = false
+            skinCardColor = 0
+        }
+    }
+
+    /**
+     * After a skin change made on this screen: swap the background in place when possible,
+     * otherwise recreate. Other activities pick the change up in onResume.
+     */
+    fun refreshSkin(recreateNeeded: Boolean = false) {
+        skinGeneration = SkinManager.generation
+        val wantedNow = type == Type.Default && SkinManager.wants(this)
+        if (recreateNeeded || wantedNow != skinWanted) {
+            ActivityCompat.recreate(this)
+        } else if (wantedNow) {
+            applySkinBackground()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (skinGeneration != SkinManager.generation) {
+            // skin or font size changed elsewhere (e.g. on the skin settings page)
+            skinGeneration = SkinManager.generation
+            ActivityCompat.recreate(this)
         }
     }
 
