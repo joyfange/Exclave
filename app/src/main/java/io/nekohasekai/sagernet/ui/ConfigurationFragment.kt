@@ -859,7 +859,7 @@ class ConfigurationFragment @JvmOverloads constructor(
             val link = DataStore.connectionTestURL
             val timeout = 5000
 
-            repeat(6) {
+            repeat(5) { // 5 nodes at a time, like NekoBox
                 testJobs.add(launch {
                     while (isActive) {
                         val profile = profiles.poll() ?: break
@@ -1634,6 +1634,8 @@ class ConfigurationFragment @JvmOverloads constructor(
             val shareLayer: LinearLayout = view.findViewById(R.id.share_layer)
             val shareButton: ImageView = view.findViewById(R.id.shareIcon)
             val deleteButton: ImageView = view.findViewById(R.id.deleteIcon)
+            // two-column card only: ⋮ menu holding edit / share / delete
+            val moreButton: ImageView? = view.findViewById(R.id.more)
 
             fun bind(proxyEntity: ProxyEntity) {
                 val parent = parent ?: return
@@ -1708,20 +1710,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                 shareLayout.suppressDragWhilePressed { actionButtonPressed = it }
 
                 if (!parent.select) {
-                    shareLayout.setOnClickListener { anchor ->
-                        val profile = entity
-                        if (DataStore.profileSecurityAdvisory && profile.requireBean().isInsecure) {
-                            MaterialAlertDialogBuilder(requireContext())
-                                .setTitle(R.string.insecure_warn)
-                                .setMessage(R.string.insecure_warning_detail)
-                                .setPositiveButton(android.R.string.ok) { _, _ ->
-                                    showShare(anchor)
-                                }
-                                .show()
-                        } else {
-                            showShare(anchor)
-                        }
-                    }
+                    shareLayout.setOnClickListener { anchor -> onShare(anchor) }
                 } else {
                     shareLayout.setOnClickListener(null)
                 }
@@ -1729,6 +1718,15 @@ class ConfigurationFragment @JvmOverloads constructor(
                 editButton.isGone = parent.select
                 deleteButton.isGone = parent.select
                 shareButton.isGone = parent.select
+
+                moreButton?.let { more ->
+                    // two-column card: the action buttons stay hidden, the ⋮ menu offers them instead
+                    editButton.isGone = true
+                    deleteButton.isGone = true
+                    shareLayout.isGone = true
+                    more.isGone = parent.select
+                    more.setOnClickListener { anchor -> showMore(anchor) }
+                }
 
                 // narrower action buttons in the two-column layout
                 val buttonPadding = dp2px(if (columns > 1) 5 else 12)
@@ -1747,9 +1745,9 @@ class ConfigurationFragment @JvmOverloads constructor(
                 selectedView.visibility = if (isSelected) View.VISIBLE else View.INVISIBLE
                 deleteButton.isEnabled = !isStarted
                 if (columns > 1) (view as? MaterialCardView)?.apply {
-                    // two-column card: the selected node also gets a border
-                    strokeColor = if (isSelected) context.getColorAttr(R.attr.selectedColorPrimary) else Color.TRANSPARENT
-                    strokeWidth = if (isSelected) dp2px(2) else 0
+                    // two-column card: outlined; the selected node gets a thicker border in the selection color
+                    strokeColor = if (isSelected) context.getColorAttr(R.attr.selectedColorPrimary) else 0x40888888
+                    strokeWidth = dp2px(if (isSelected) 2 else 1)
                 }
             }
 
@@ -1825,7 +1823,43 @@ class ConfigurationFragment @JvmOverloads constructor(
                         shareButton.setColorFilter(Color.GRAY)
                     }
                     shareButton.isVisible = true
+                    // two-column card: an insecure profile shows a red ⋮ instead of the red share icon
+                    moreButton?.let {
+                        if (isInsecure) it.setColorFilter(Color.RED) else it.clearColorFilter()
+                    }
                 }
+            }
+
+            fun onShare(anchor: View) {
+                val profile = entity
+                if (DataStore.profileSecurityAdvisory && profile.requireBean().isInsecure) {
+                    MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.insecure_warn)
+                        .setMessage(R.string.insecure_warning_detail)
+                        .setPositiveButton(android.R.string.ok) { _, _ ->
+                            showShare(anchor)
+                        }
+                        .show()
+                } else {
+                    showShare(anchor)
+                }
+            }
+
+            /** Two-column card: ⋮ menu with 编辑 / 分享 / 删除 (same actions as the row buttons). */
+            fun showMore(anchor: View) {
+                val popup = PopupMenu(requireContext(), anchor)
+                popup.menu.add(0, 1, 0, R.string.edit)
+                popup.menu.add(0, 2, 1, R.string.share)
+                popup.menu.add(0, 3, 2, R.string.delete).isEnabled = deleteButton.isEnabled
+                popup.setOnMenuItemClickListener { item ->
+                    when (item.itemId) {
+                        1 -> editButton.performClick()
+                        2 -> onShare(anchor)
+                        3 -> deleteButton.performClick()
+                    }
+                    true
+                }
+                popup.show()
             }
 
             fun showShare(anchor: View) {

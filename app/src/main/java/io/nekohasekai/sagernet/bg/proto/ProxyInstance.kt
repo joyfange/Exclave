@@ -125,7 +125,12 @@ class ProxyInstance(profile: ProxyEntity, val service: BaseService.Interface) : 
                 }
             }
 
-            if (profile != null) {
+            if (profile != null && !status.alive) {
+                // The balancer's background prober (fixed 5 s HTTPS probe of every member at once) is not
+                // allowed to mark a node 不可用 in the list: that verdict comes only from URL 测试.
+                // The balancer itself still uses the probe result inside the core.
+                Logs.d("Observatory: ${profile.displayName()} probe failed: ${status.lastErrorReason}")
+            } else if (profile != null) {
                 val newStatus = if (status.alive) 1 else 3
                 val newDelay = status.delay.toInt()
                 val newErrorReason = status.lastErrorReason

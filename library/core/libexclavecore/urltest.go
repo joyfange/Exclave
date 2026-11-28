@@ -20,18 +20,25 @@ package libexclavecore
 import (
 	"context"
 	"fmt"
+	"io"
 	"net/http"
+	"net/http/httptrace"
 	"time"
 
 	"github.com/exclavenetwork/exclave-core/v5/common/net"
 	"github.com/exclavenetwork/exclave-core/v5/common/session"
 )
 
+// UrlTest measures a node the way NekoBox does (libneko speedtest, UrlTestStandard_RTT):
+// two requests on one kept-alive connection within one timeout. The first request pays for
+// the server DNS lookup, the proxy handshake and the TLS handshake; the reported latency is
+// the second request only (request written -> first response byte), i.e. the real round trip.
+// Any HTTP response (incl. redirects) counts as reachable. If the first request got a response
+// but the second fails, the node is still reported reachable with the first request's time.
 func UrlTest(instance *V2RayInstance, inbound string, link string, timeout int32) (int32, error) {
 	transport := &http.Transport{
 		ForceAttemptHTTP2:   true,
 		TLSHandshakeTimeout: time.Duration(timeout) * time.Millisecond,
-		DisableKeepAlives:   true,
 		DialContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
 			dest, err := net.ParseDestination(fmt.Sprintf("%s:%s", network, addr))
 			if err != nil {
@@ -43,39 +50,53 @@ func UrlTest(instance *V2RayInstance, inbound string, link string, timeout int32
 			return instance.dial(ctx, dest)
 		},
 	}
+	defer transport.CloseIdleConnections()
 	httpClient := &http.Client{
 		Transport: transport,
-		Timeout:   time.Duration(timeout) * time.Millisecond,
 		CheckRedirect: func(_ *http.Request, _ []*http.Request) error {
 			return http.ErrUseLastResponse
 		},
 	}
-	// GET like sing-box/NekoBox (some servers and CDNs mishandle HEAD); any HTTP response counts
-	// as reachable. One retry, each attempt with the full timeout, so a single slow first
-	// handshake (cold DNS, TLS) does not mark a working node as unavailable.
-	var lastErr error
-	for attempt := 0; attempt < 2; attempt++ {
-		delay, err := urlTestOnce(httpClient, link, timeout)
-		if err == nil {
-			return delay, nil
-		}
-		lastErr = err
-	}
-	return 0, lastErr
-}
-
-func urlTestOnce(httpClient *http.Client, link string, timeout int32) (int32, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Duration(timeout)*time.Millisecond)
 	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, "GET", link, nil)
+
+	first, _, err := urlTestOnce(ctx, httpClient, link)
 	if err != nil {
 		return 0, err
+	}
+	total, rtt, err := urlTestOnce(ctx, httpClient, link)
+	if err != nil {
+		return int32(first.Milliseconds()), nil
+	}
+	if rtt <= 0 {
+		rtt = total
+	}
+	return int32(rtt.Milliseconds()), nil
+}
+
+// urlTestOnce returns the total request time and the time from request written to first response byte.
+func urlTestOnce(ctx context.Context, httpClient *http.Client, link string) (time.Duration, time.Duration, error) {
+	var wrote, firstByte time.Time
+	trace := &httptrace.ClientTrace{
+		WroteHeaders:         func() { wrote = time.Now() },
+		GotFirstResponseByte: func() { firstByte = time.Now() },
+	}
+	req, err := http.NewRequestWithContext(httptrace.WithClientTrace(ctx, trace), "GET", link, nil)
+	if err != nil {
+		return 0, 0, err
 	}
 	start := time.Now()
 	resp, err := httpClient.Do(req)
 	if err != nil {
-		return 0, err
+		return 0, 0, err
 	}
+	// drain (generate_204 has no body) so the connection can be reused by the second request
+	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 64*1024))
 	resp.Body.Close()
-	return int32(time.Since(start).Milliseconds()), nil
+	total := time.Since(start)
+	var rtt time.Duration
+	if !wrote.IsZero() && firstByte.After(wrote) {
+		rtt = firstByte.Sub(wrote)
+	}
+	return total, rtt, nil
 }
