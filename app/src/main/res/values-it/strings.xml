@@ -156,7 +156,7 @@
     <string name="cag_route">Impostazioni Route</string>
     <string name="connection_test_refused">Connessione rifiutata</string>
     <string name="group_status_empty_subscription">Non ancora aggiornato</string>
-    <string name="connection_test_available_http">Operazione Riuscita: l\'handshake HTTP ha richiesto %dms</string>
+    <string name="connection_test_available_http">Operazione Riuscita: latenza HTTP %d ms</string>
     <string name="server_address">Server</string>
     <string name="route_rules_official">Ufficiale</string>
     <string name="group_update">Aggiornamento</string>
@@ -283,7 +283,7 @@
 \nDiretto： %3$s↑ %4$s↓</string>
     <string name="speed">%s/s</string>
     <string name="connection_test_testing">Test…</string>
-    <string name="connection_test_available">Operazione Riuscita: l\'handshake HTTPS ha richiesto %dms</string>
+    <string name="connection_test_available">Operazione Riuscita: latenza HTTPS %d ms</string>
     <string name="connection_test_error">Non Riuscito: %s</string>
     <string name="cag_dns">Impostazioni DNS</string>
     <string name="direct_dns">DNS Diretto</string>

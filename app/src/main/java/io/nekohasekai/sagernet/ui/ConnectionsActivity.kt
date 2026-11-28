@@ -76,6 +76,8 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
     companion object {
         const val EXTRA_UID = "uid"
         private const val STATE_SORT = "sort"
+        private const val CLOSED_REFRESH_INTERVAL = 10_000L
+        private const val STATE_ROUTE_WIZARD = "routeWizard"
 
         private const val SORT_TIME = 0
         private const val SORT_UPLOAD = 1
@@ -107,14 +109,12 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
     private val loadingIcons = HashSet<Int>()
 
     private val selectProfile = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        val callback = profilePicked
-        profilePicked = null
-        if (it.resultCode == Activity.RESULT_OK) {
-            val id = it.data?.getLongExtra(ProfileSelectActivity.EXTRA_PROFILE_ID, 0L) ?: 0L
-            if (id > 0L) callback?.invoke(id)
-        }
+        val id = if (it.resultCode == Activity.RESULT_OK) {
+            it.data?.getLongExtra(ProfileSelectActivity.EXTRA_PROFILE_ID, 0L) ?: 0L
+        } else 0L
+        routeWizard?.onProfilePicked(id)
     }
-    private var profilePicked: ((Long) -> Unit)? = null
+    private var routeWizard: RouteWizard? = null
 
     private val openEditor = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (it.resultCode == Activity.RESULT_OK) ruleCreated()
@@ -127,6 +127,10 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
 
         uid = intent.getIntExtra(EXTRA_UID, -1)
         sort = savedInstanceState?.getInt(STATE_SORT, SORT_TIME) ?: SORT_TIME
+        // a 创建路由 dialog that was open before a rotation / config change
+        savedInstanceState?.getBundle(STATE_ROUTE_WIZARD)?.let { state ->
+            routeWizard = newRouteWizard(state.getInt("uid"), state.getString("package"), state).also { it.restore(state) }
+        }
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.connectionList) { v, insets ->
             val bars = insets.getInsets(
@@ -170,7 +174,15 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
         binding.filterGroup.setOnCheckedStateChangeListener { _, checkedIds ->
             showClosed = checkedIds.contains(R.id.filter_closed)
             invalidateOptionsMenu()
-            refreshNow()
+            if (poller?.isActive == true) {
+                // restart so the new tab is loaded at once and gets its own interval;
+                // cancelling also drops a still running query of the old tab
+                poller?.cancel()
+                poller = null
+                startPolling()
+            } else {
+                refreshNow()
+            }
         }
 
         connection.connect(this, this)
@@ -200,6 +212,7 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(STATE_SORT, sort)
+        routeWizard?.saveState()?.let { outState.putBundle(STATE_ROUTE_WIZARD, it) }
     }
 
     override fun onStart() {
@@ -214,6 +227,8 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
     }
 
     override fun onDestroy() {
+        routeWizard?.dismiss()
+        routeWizard = null
         connection.disconnect(this)
         super.onDestroy()
     }
@@ -223,7 +238,9 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
         poller = lifecycleScope.launch {
             while (isActive) {
                 refresh()
-                delay(1000L)
+                // closed connections do not change: only new ones get added, so that list is refreshed
+                // every 10 s (and at once on tab switch / sort change) instead of every second
+                delay(if (showClosed) CLOSED_REFRESH_INTERVAL else 1000L)
             }
         }
     }
@@ -347,19 +364,24 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
             PackageCache.awaitLoadSync()
             val packageName = ConnectionUtils.packageNameOf(uid)
             onMainDispatcher {
-                RouteWizard(
-                    this@ConnectionsActivity, uid, packageName,
-                    pickProfile = { callback ->
-                        profilePicked = callback
-                        selectProfile.launch(Intent(this@ConnectionsActivity, ProfileSelectActivity::class.java))
-                    },
-                    onCreated = { count ->
-                        snackbar(getString(R.string.route_wizard_created, count)).show()
-                        ruleCreated()
-                    },
-                    openEditor = { intent -> openEditor.launch(intent) },
-                ).start(connection.service)
+                if (isFinishing || isDestroyed) return@onMainDispatcher
+                routeWizard?.dismiss()
+                routeWizard = newRouteWizard(uid, packageName, null).also { it.start(connection.service) }
             }
+        }
+    }
+
+    private fun newRouteWizard(uid: Int, packageName: String?, state: Bundle?): RouteWizard {
+        val pickProfile = { selectProfile.launch(Intent(this, ProfileSelectActivity::class.java)) }
+        val onCreated = { count: Int ->
+            snackbar(getString(R.string.route_wizard_created, count)).show()
+            ruleCreated()
+        }
+        val editor = { intent: Intent -> openEditor.launch(intent) }
+        return if (state != null) {
+            RouteWizard.fromState(this, state, pickProfile, onCreated, editor)
+        } else {
+            RouteWizard(this, uid, packageName, pickProfile, onCreated, editor)
         }
     }
 

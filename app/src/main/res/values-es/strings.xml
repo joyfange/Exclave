@@ -120,8 +120,8 @@
     <string name="remote_dns">DNS remoto</string>
     <string name="cag_dns">Ajustes de DNS</string>
     <string name="connection_test_error">Error: %s</string>
-    <string name="connection_test_available_http">Éxito: La negociación HTTP tardó %d ms</string>
-    <string name="connection_test_available">Éxito: La negociación HTTPS tardó %d ms</string>
+    <string name="connection_test_available_http">Éxito: latencia HTTP %d ms</string>
+    <string name="connection_test_available">Éxito: latencia HTTPS %d ms</string>
     <string name="connection_test_testing">Probando…</string>
     <string name="allow_insecure_sum">Activar esta opción sin desplegar otras medidas de seguridad conduce al éxito de los ataques man-in-the-middle. NO la actives a menos que sepas lo que estás haciendo.</string>
     <string name="allow_insecure">Omitir verificación del certificado</string>

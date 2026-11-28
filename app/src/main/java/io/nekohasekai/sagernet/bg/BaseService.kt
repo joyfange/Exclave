@@ -39,6 +39,7 @@ import io.nekohasekai.sagernet.bg.proto.ProxyInstance
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.fmt.Alerts
+import io.nekohasekai.sagernet.fmt.RuleSetManager
 import io.nekohasekai.sagernet.fmt.TAG_SOCKS
 import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.plugin.PluginManager
@@ -89,6 +90,7 @@ class BaseService {
 
         val binder = Binder(this)
         var connectingJob: Job? = null
+        var ruleSetJob: Job? = null
 
         fun changeState(s: State, msg: String? = null) {
             if (state == s && msg == null) return
@@ -452,6 +454,8 @@ class BaseService {
 
             runOnMainDispatcher {
                 data.connectingJob?.cancelAndJoin() // ensure stop connecting first
+                data.ruleSetJob?.cancel()
+                data.ruleSetJob = null
                 killProcesses()
                 // we use a coroutineScope here to allow clean-up in parallel
                 coroutineScope {
@@ -549,6 +553,8 @@ class BaseService {
                     startProcesses()
                     data.changeState(State.Connected)
                     data.binder.checkLoop()
+                    data.ruleSetJob?.cancel()
+                    data.ruleSetJob = runOnIoDispatcher { RuleSetManager.refreshWhileRunning() }
 
                     for ((type, routeName) in proxy.config.alerts) {
                         data.binder.broadcast {

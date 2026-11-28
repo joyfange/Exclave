@@ -60,8 +60,8 @@
     <string name="allow_insecure_sum">다른 보안 조치를 배포하지 않고 이 옵션을 활성화하면 중간자 공격이 성공할 수 있습니다. 모른다면 활성화하지 마십시오.</string>
     <string name="speed_detail">프록시: %1$s↑ %2$s↓\n직접: %3$s↑ %4$s↓</string>
     <string name="connection_test_testing">테스트중…</string>
-    <string name="connection_test_available">성공: HTTPS 핸드셰이크에 %d ms 소요</string>
-    <string name="connection_test_available_http">성공: HTTP 핸드셰이크에 %d ms 소요</string>
+    <string name="connection_test_available">성공: HTTPS 지연 시간 %d ms</string>
+    <string name="connection_test_available_http">성공: HTTP 지연 시간 %d ms</string>
     <string name="connection_test_error">실패: %s</string>
     <string name="cag_dns">DNS 설정</string>
     <string name="remote_dns">원격 DNS</string>

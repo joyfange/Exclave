@@ -19,10 +19,12 @@ package io.nekohasekai.sagernet.fmt
 
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.database.DataStore
+import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.ktx.Logs
 import io.nekohasekai.sagernet.ktx.USER_AGENT
 import io.nekohasekai.sagernet.ktx.app
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
+import kotlinx.coroutines.delay
 import libexclavecore.Libexclavecore
 import java.io.BufferedInputStream
 import java.io.DataInputStream
@@ -52,6 +54,7 @@ object RuleSetManager {
 
     const val UPDATE_INTERVAL = 24 * 60 * 60 * 1000L
     private const val DOWNLOAD_TIMEOUT_SECONDS = 20L
+    private const val REFRESH_CHECK_INTERVAL = 60 * 60 * 1000L
 
     class RuleSet(val domains: List<String>, val ips: List<String>)
 
@@ -117,7 +120,42 @@ object RuleSetManager {
         }
     }
 
-    private fun download(url: String, file: File, throughProxy: Boolean) {
+    /**
+     * Runs while the service is connected (the caller cancels it on stop): refreshes the rule sets of the
+     * enabled rules once they are older than [UPDATE_INTERVAL]. It only sleeps in between (an hourly
+     * file-age check, no alarms or wake locks of its own), so it costs nothing while idle.
+     * A changed set is applied on the next connect / config reload instead of forcing a reload,
+     * because a reload drops every open connection.
+     */
+    suspend fun refreshWhileRunning() {
+        while (true) {
+            // checked once an hour against the wall clock (a coroutine delay does not advance while the
+            // device sleeps, so one long delay could overshoot by days); the first check is an hour after
+            // connecting because load() already refreshed stale sets then, and a failed download is
+            // retried an hour later instead of in a tight loop
+            delay(REFRESH_CHECK_INTERVAL)
+            val urls = try {
+                SagerDatabase.rulesDao.enabledRules().flatMap { parseUrls(it.ruleSets) }.distinct()
+            } catch (e: Exception) {
+                Logs.w(e)
+                continue
+            }
+            for (url in urls) {
+                val file = cacheFile(url)
+                if (!isStale(file)) continue
+                try {
+                    if (download(url, file, true)) {
+                        Logs.i("rule set $url updated, applies on the next connect or config reload")
+                    }
+                } catch (e: Exception) {
+                    Logs.w("rule set $url: periodic refresh failed", e)
+                }
+            }
+        }
+    }
+
+    /** @return true when the downloaded content differs from the cached copy */
+    private fun download(url: String, file: File, throughProxy: Boolean): Boolean {
         val client = Libexclavecore.newHttpClient().apply {
             if (throughProxy) {
                 useUDS(SagerNet.deviceStorage.noBackupFilesDir.toString() + "/ipc.sock")
@@ -133,15 +171,35 @@ object RuleSetManager {
                 response.writeTo(tmp.canonicalPath)
                 // validate before replacing the cached copy
                 tmp.inputStream().use { parse(it) }
+                val changed = !file.isFile || !sha256(file).contentEquals(sha256(tmp))
+                if (!changed) {
+                    // same content: only mark it fresh
+                    file.setLastModified(System.currentTimeMillis())
+                    return false
+                }
                 if (!tmp.renameTo(file)) {
                     tmp.copyTo(file, overwrite = true)
                 }
+                return true
             } finally {
                 tmp.delete()
             }
         } finally {
             client.close()
         }
+    }
+
+    private fun sha256(file: File): ByteArray {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(8192)
+            while (true) {
+                val n = input.read(buffer)
+                if (n < 0) break
+                digest.update(buffer, 0, n)
+            }
+        }
+        return digest.digest()
     }
 
     // ---- .srs reader, see sing-box common/srs/binary.go ----

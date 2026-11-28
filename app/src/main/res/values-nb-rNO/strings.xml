@@ -251,8 +251,8 @@
     <string name="remote_dns">Ekstern DNS</string>
     <string name="cag_dns">DNS innstillinger</string>
     <string name="connection_test_error">Mislyktes: %s</string>
-    <string name="connection_test_available_http">Suksess: HTTP håndtrykk tok %dms</string>
-    <string name="connection_test_available">Suksess: HTTPS håndtrykk tok %dms</string>
+    <string name="connection_test_available_http">Suksess: HTTP-forsinkelse %d ms</string>
+    <string name="connection_test_available">Suksess: HTTPS-forsinkelse %d ms</string>
     <string name="connection_test_testing">Tester…</string>
     <string name="speed_detail">Proxy： %1$s↑ %2$s↓
 \nDirekte： %3$s↑ %4$s↓</string>

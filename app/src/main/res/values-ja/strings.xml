@@ -61,8 +61,8 @@
     <string name="speed_detail">プロキシ: %1$s↑ %2$s↓ \n直接接続: %3$s↑ %4$s↓</string>
     <string name="speed">%s/s</string>
     <string name="connection_test_testing">テスト中…</string>
-    <string name="connection_test_available">成功: HTTPSハンドシェイク %d ms</string>
-    <string name="connection_test_available_http">成功: HTTP ハンドシェイク %d ms</string>
+    <string name="connection_test_available">成功: HTTPS レイテンシ %d ms</string>
+    <string name="connection_test_available_http">成功: HTTP レイテンシ %d ms</string>
     <string name="connection_test_error">失敗: %s</string>
     <string name="cag_dns">DNS設定</string>
     <string name="remote_dns">リモートDNS</string>

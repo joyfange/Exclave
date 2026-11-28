@@ -9,8 +9,8 @@
     <string name="remote_dns">Uzak DNS</string>
     <string name="cag_dns">DNS Ayarları</string>
     <string name="connection_test_error">Başarısız: %s</string>
-    <string name="connection_test_available_http">Başarılı: HTTP el sıkışması %dms sonra gerçekleşti</string>
-    <string name="connection_test_available">Başarılı: HTTPS el sıkışması %dms sonra gerçekleşti</string>
+    <string name="connection_test_available_http">Başarılı: HTTP gecikmesi %d ms</string>
+    <string name="connection_test_available">Başarılı: HTTPS gecikmesi %d ms</string>
     <string name="connection_test_testing">Test ediliyor…</string>
     <string name="speed">%s/s</string>
     <string name="speed_detail">Vekil Sunucu： %1$s↑ %2$s↓

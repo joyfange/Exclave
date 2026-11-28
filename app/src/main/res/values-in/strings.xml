@@ -29,8 +29,8 @@
     <string name="remote_dns">DNS jarak jauh</string>
     <string name="cag_dns">Pengaturan DNS</string>
     <string name="connection_test_error">Gagal: %s</string>
-    <string name="connection_test_available_http">Berhasil: Jabat tangan HTTP memerlukan %d md</string>
-    <string name="connection_test_available">Berhasil: Jabat tangan HTTPS memerlukan %d md</string>
+    <string name="connection_test_available_http">Berhasil: latensi HTTP %d md</string>
+    <string name="connection_test_available">Berhasil: latensi HTTPS %d md</string>
     <string name="connection_test_testing">Menguji…</string>
     <string name="speed">%s/d</string>
     <string name="speed_detail">Proksi: %1$s↑ %2$s↓ \nLangsung: %3$s↑ %4$s↓</string>

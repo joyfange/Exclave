@@ -70,8 +70,8 @@
     <string name="speed_detail">Proxy: %1$s↑ %2$s↓\nPřímo: %3$s↑ %4$s↓</string>
     <string name="speed">%s/s</string>
     <string name="connection_test_testing">Testování…</string>
-    <string name="connection_test_available">Úspěch: navázání spojení HTTPS trvalo %d ms</string>
-    <string name="connection_test_available_http">Úspěch: navázání spojení HTTP trvalo %d ms</string>
+    <string name="connection_test_available">Úspěch: latence HTTPS %d ms</string>
+    <string name="connection_test_available_http">Úspěch: latence HTTP %d ms</string>
     <string name="connection_test_error">Selhání: %s</string>
     <string name="cag_dns">Nastavení DNS</string>
     <string name="remote_dns">Vzdálené DNS</string>

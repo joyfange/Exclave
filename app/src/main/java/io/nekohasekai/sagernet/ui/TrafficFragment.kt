@@ -75,6 +75,11 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         if (savedInstanceState == null) checkAppListPermission()
+        // a 创建路由 dialog that was open before a rotation / config change
+        savedInstanceState?.getBundle(STATE_ROUTE_WIZARD)?.let { state ->
+            routeWizard?.dismiss()
+            routeWizard = newRouteWizard(0, null, state).also { it.restore(state) }
+        }
 
         toolbar.setTitle(R.string.menu_traffic)
         toolbar.inflateMenu(R.menu.traffic_menu)
@@ -162,6 +167,8 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
 
     override fun onDestroy() {
         super.onDestroy()
+        routeWizard?.dismiss()
+        routeWizard = null
 
         (requireActivity() as MainActivity).connection.trafficTimeout = 0
     }
@@ -172,15 +179,35 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
         }
     }
 
-    private var profilePicked: ((Long) -> Unit)? = null
+    private var routeWizard: RouteWizard? = null
 
     val selectProfile = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        val callback = profilePicked
-        profilePicked = null
-        if (it.resultCode == Activity.RESULT_OK) {
-            val id = it.data?.getLongExtra(ProfileSelectActivity.EXTRA_PROFILE_ID, 0L) ?: 0L
-            if (id > 0L) callback?.invoke(id)
+        val id = if (it.resultCode == Activity.RESULT_OK) {
+            it.data?.getLongExtra(ProfileSelectActivity.EXTRA_PROFILE_ID, 0L) ?: 0L
+        } else 0L
+        routeWizard?.onProfilePicked(id)
+    }
+
+    private fun newRouteWizard(uid: Int, packageName: String?, state: Bundle?): RouteWizard {
+        val pickProfile = { selectProfile.launch(Intent(requireContext(), ProfileSelectActivity::class.java)) }
+        val onCreated = { count: Int ->
+            // the rules are saved in the background; the page may be gone by then
+            if (isAdded) {
+                snackbar(getString(R.string.route_wizard_created, count)).show()
+                (requireActivity() as MainActivity).ruleCreated()
+            }
         }
+        val editor = { intent: Intent -> createRule.launch(intent) }
+        return if (state != null) {
+            RouteWizard.fromState(requireActivity(), state, pickProfile, onCreated, editor)
+        } else {
+            RouteWizard(requireActivity(), uid, packageName, pickProfile, onCreated, editor)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        routeWizard?.saveState()?.let { outState.putBundle(STATE_ROUTE_WIZARD, it) }
     }
 
     inner class ItemMenuListener(val stats: AppStats, val packageName: String?) : PopupMenu.OnMenuItemClickListener {
@@ -200,21 +227,10 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
                     }
                 }
                 R.id.create_rule -> {
-                    RouteWizard(
-                        requireContext(), stats.uid, packageName,
-                        pickProfile = { callback ->
-                            profilePicked = callback
-                            selectProfile.launch(Intent(requireContext(), ProfileSelectActivity::class.java))
-                        },
-                        onCreated = { count ->
-                            // the rules are saved in the background; the page may be gone by then
-                            if (isAdded) {
-                                snackbar(getString(R.string.route_wizard_created, count)).show()
-                                (requireActivity() as MainActivity).ruleCreated()
-                            }
-                        },
-                        openEditor = { intent -> createRule.launch(intent) },
-                    ).start((requireActivity() as MainActivity).connection.service)
+                    routeWizard?.dismiss()
+                    routeWizard = newRouteWizard(stats.uid, packageName, null).also {
+                        it.start((requireActivity() as MainActivity).connection.service)
+                    }
                 }
             }
             return true
@@ -225,6 +241,7 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
 
     private companion object {
         const val GET_INSTALLED_APPS = "com.android.permission.GET_INSTALLED_APPS"
+        const val STATE_ROUTE_WIZARD = "routeWizard"
         var appListPermissionAsked = false
     }
 

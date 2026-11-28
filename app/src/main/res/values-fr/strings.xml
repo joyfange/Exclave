@@ -129,7 +129,7 @@
     <string name="port_proxy">Port du Proxy SOCKS5</string>
     <string name="route_asset_updated">Mis à jour</string>
     <string name="action_export_file">Exporter dans un fichier</string>
-    <string name="connection_test_available">Succès : la négociation HTTPS a pris %dms</string>
+    <string name="connection_test_available">Succès : latence HTTPS %d ms</string>
     <string name="require_transproxy">Activer Transproxy entrant</string>
     <string name="server_port">Port distant</string>
     <string name="show_direct_speed">Afficher la vitesse directe</string>
@@ -145,7 +145,7 @@
     <string name="require_http">Activer HTTP Entrant</string>
     <string name="show_direct_speed_sum">Afficher également la vitesse du trafic sans proxy dans la notification</string>
     <string name="allow_access_sum">Lier les serveurs entrants à 0.0.0.0</string>
-    <string name="connection_test_available_http">Succès : la négociation HTTP a pris %dms</string>
+    <string name="connection_test_available_http">Succès : latence HTTP %d ms</string>
     <string name="dns_hosts">Réécriture de Domaine</string>
     <string name="password">Mot de passe</string>
     <string name="connection_test_domain_not_found">Domaine non trouvé</string>

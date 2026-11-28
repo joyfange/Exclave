@@ -20,11 +20,13 @@ package io.nekohasekai.sagernet.ui
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import android.widget.LinearLayout
 import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.core.widget.TextViewCompat
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -48,8 +50,8 @@ class RouteWizard(
     private val context: Context,
     private val uid: Int,
     private val packageName: String?,
-    /** launches ProfileSelectActivity and calls back with the chosen profile id */
-    private val pickProfile: ((Long) -> Unit) -> Unit,
+    /** launches ProfileSelectActivity; the host passes the result to [onProfilePicked] */
+    private val pickProfile: () -> Unit,
     /** called on the main thread after rules were saved */
     private val onCreated: (Int) -> Unit,
     /** opens the route editor with the given intent */
@@ -58,11 +60,41 @@ class RouteWizard(
 
     private class Candidate(val type: Int, val value: String, val label: String, var checked: Boolean)
 
-    private companion object {
-        const val TYPE_APP = 0
-        const val TYPE_DOMAIN = 1
-        const val TYPE_IP = 2
+    companion object {
+        private const val TYPE_APP = 0
+        private const val TYPE_DOMAIN = 1
+        private const val TYPE_IP = 2
+
+        private const val KEY_UID = "uid"
+        private const val KEY_PACKAGE = "package"
+        private const val KEY_APP_LABEL = "appLabel"
+        private const val KEY_TYPES = "types"
+        private const val KEY_VALUES = "values"
+        private const val KEY_LABELS = "labels"
+        private const val KEY_CHECKED = "checked"
+        private const val KEY_NO_DATA = "noData"
+        private const val KEY_OUTBOUND_INDEX = "outboundIndex"
+        private const val KEY_OUTBOUND = "outbound"
+        private const val KEY_OTHER_NAME = "otherName"
+        private const val KEY_PICKING = "picking"
+
+        /** Re-creates a wizard saved by [saveState], e.g. after a rotation; call [restore] on it. */
+        fun fromState(
+            context: Context, state: Bundle,
+            pickProfile: () -> Unit, onCreated: (Int) -> Unit, openEditor: (Intent) -> Unit,
+        ) = RouteWizard(
+            context, state.getInt(KEY_UID), state.getString(KEY_PACKAGE), pickProfile, onCreated, openEditor
+        )
     }
+
+    private var dialog: AlertDialog? = null
+    private var appLabel = ""
+    private var candidates: List<Candidate> = emptyList()
+    private var noData = false
+    private var outbound = 0L
+    private var otherName: String? = null
+    private var picking = false
+    private var outboundButtons: List<MaterialRadioButton> = emptyList()
 
     fun start(service: ISagerNetService?) {
         runOnDefaultDispatcher {
@@ -79,9 +111,82 @@ class RouteWizard(
                 // the page may have been left while the connections were collected
                 val activity = context as? Activity
                 if (activity != null && (activity.isFinishing || activity.isDestroyed)) return@onMainDispatcher
-                show(appLabel, candidates, connections.isEmpty())
+                this@RouteWizard.appLabel = appLabel
+                this@RouteWizard.candidates = candidates
+                noData = connections.isEmpty()
+                show(0)
             }
         }
+    }
+
+    /** The open dialog's state (checked items, outbound, pending node pick), or null when it is not shown. */
+    fun saveState(): Bundle? {
+        if (dialog?.isShowing != true) return null
+        return Bundle().apply {
+            putInt(KEY_UID, uid)
+            putString(KEY_PACKAGE, packageName)
+            putString(KEY_APP_LABEL, appLabel)
+            putIntArray(KEY_TYPES, candidates.map { it.type }.toIntArray())
+            putStringArray(KEY_VALUES, candidates.map { it.value }.toTypedArray())
+            putStringArray(KEY_LABELS, candidates.map { it.label }.toTypedArray())
+            putBooleanArray(KEY_CHECKED, candidates.map { it.checked }.toBooleanArray())
+            putBoolean(KEY_NO_DATA, noData)
+            putInt(KEY_OUTBOUND_INDEX, outboundButtons.indexOfFirst { it.isChecked }.coerceAtLeast(0))
+            putLong(KEY_OUTBOUND, outbound)
+            putString(KEY_OTHER_NAME, otherName)
+            putBoolean(KEY_PICKING, picking)
+        }
+    }
+
+    /** Shows the dialog again from [saveState], without querying the connections again. */
+    fun restore(state: Bundle) {
+        appLabel = state.getString(KEY_APP_LABEL) ?: "UID $uid"
+        val types = state.getIntArray(KEY_TYPES) ?: IntArray(0)
+        val values = state.getStringArray(KEY_VALUES) ?: emptyArray()
+        val labels = state.getStringArray(KEY_LABELS) ?: emptyArray()
+        val checked = state.getBooleanArray(KEY_CHECKED) ?: BooleanArray(0)
+        val count = minOf(types.size, values.size, labels.size, checked.size)
+        candidates = List(count) { Candidate(types[it], values[it], labels[it], checked[it]) }
+        noData = state.getBoolean(KEY_NO_DATA)
+        outbound = state.getLong(KEY_OUTBOUND)
+        otherName = state.getString(KEY_OTHER_NAME)
+        picking = state.getBoolean(KEY_PICKING)
+        show(state.getInt(KEY_OUTBOUND_INDEX))
+    }
+
+    /** Result of [pickProfile]; 0 when the pick was cancelled. */
+    fun onProfilePicked(profileId: Long) {
+        picking = false
+        if (profileId <= 0L) return
+        runOnDefaultDispatcher {
+            val profile = ProfileManager.getProfile(profileId)
+            onMainDispatcher {
+                if (dialog?.isShowing != true) return@onMainDispatcher
+                if (profile != null) {
+                    outbound = profile.id
+                    otherName = profile.displayName()
+                    updateOtherLabel()
+                } else {
+                    outboundButtons.getOrNull(0)?.isChecked = true
+                }
+            }
+        }
+    }
+
+    fun dismiss() {
+        dialog?.dismiss()
+        dialog = null
+    }
+
+    private fun launchPick() {
+        picking = true
+        pickProfile()
+    }
+
+    private fun updateOtherLabel() {
+        val button = outboundButtons.getOrNull(3) ?: return
+        val base = context.getString(R.string.route_wizard_other)
+        button.text = otherName?.let { base.removeSuffix("…") + "：" + it } ?: base
     }
 
     private fun buildCandidates(connections: List<ConnectionInfo>, appLabel: String): List<Candidate> {
@@ -133,7 +238,9 @@ class RouteWizard(
         return if (result.size > 101) result.subList(0, 101) else result
     }
 
-    private fun show(appLabel: String, candidates: List<Candidate>, noData: Boolean) {
+    private fun show(outboundIndex: Int) {
+        val appLabel = appLabel
+        val candidates = candidates
         val padding = dp2px(20)
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -166,36 +273,31 @@ class RouteWizard(
             context.getString(R.string.route_wizard_other),
         )
         val outboundValues = listOf(0L, -1L, -2L)
-        var outbound = 0L
         val group = RadioGroup(context)
+        val checkedIndex = outboundIndex.coerceIn(0, outboundLabels.size - 1)
         val buttons = outboundLabels.mapIndexed { index, label ->
             MaterialRadioButton(context).apply {
                 id = android.view.View.generateViewId()
                 text = label
                 group.addView(this)
-                if (index == 0) isChecked = true
+                if (index == checkedIndex) isChecked = true
             }
+        }
+        outboundButtons = buttons
+        if (checkedIndex in 0..2) {
+            outbound = outboundValues[checkedIndex]
+            otherName = null
+        } else {
+            updateOtherLabel()
         }
         val otherButton = buttons[3]
-        fun launchPick() {
-            pickProfile { profileId ->
-                runOnDefaultDispatcher {
-                    val profile = ProfileManager.getProfile(profileId)
-                    onMainDispatcher {
-                        if (profile != null) {
-                            outbound = profile.id
-                            otherButton.text = context.getString(R.string.route_wizard_other).removeSuffix("…") + "：" + profile.displayName()
-                        } else {
-                            buttons[0].isChecked = true
-                        }
-                    }
-                }
-            }
-        }
+        // set after the initial (restored) check, so restoring does not launch the picker again
         group.setOnCheckedChangeListener { _, checkedId ->
             val index = buttons.indexOfFirst { it.id == checkedId }
             if (index in 0..2) {
                 outbound = outboundValues[index]
+                otherName = null
+                updateOtherLabel()
             } else if (index == 3) {
                 outbound = 0L
                 launchPick()
@@ -219,6 +321,7 @@ class RouteWizard(
             .setNegativeButton(android.R.string.cancel, null)
             .setNeutralButton(R.string.route_wizard_open_editor, null)
             .show()
+        this.dialog = dialog
 
         fun selected(type: Int) = candidates.filter { it.type == type && it.checked }.map { it.value }
         fun otherPending() = buttons[3].isChecked && outbound <= 0L
@@ -235,7 +338,7 @@ class RouteWizard(
                 launchPick()
                 return@setOnClickListener
             }
-            dialog.dismiss()
+            dismiss()
             save(appLabel, app, domains, ips, outbound)
         }
         dialog.getButton(android.content.DialogInterface.BUTTON_NEUTRAL).setOnClickListener {
@@ -243,7 +346,7 @@ class RouteWizard(
                 launchPick()
                 return@setOnClickListener
             }
-            dialog.dismiss()
+            dismiss()
             val app = selected(TYPE_APP).isNotEmpty()
             openEditor(Intent(context, RouteSettingsActivity::class.java).apply {
                 if (app && packageName != null) {

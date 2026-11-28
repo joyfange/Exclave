@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?><!-- Protocol tag of the two-column profile card -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <corners android:radius="4dp" />
-    <solid android:color="#26888888" />
-</shape>
