@@ -44,6 +44,12 @@
             app:dialogMessage="@string/one_per_line"
             app:useSimpleSummaryProvider="true" />
         <EditTextPreference
+            app:icon="@drawable/ic_baseline_layers_24"
+            app:key="routeRuleSets"
+            app:title="@string/route_rule_sets"
+            app:dialogMessage="@string/route_rule_sets_message"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             app:icon="@drawable/ic_maps_directions_boat"

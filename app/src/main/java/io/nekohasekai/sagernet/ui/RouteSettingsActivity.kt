@@ -48,6 +48,7 @@ import io.nekohasekai.sagernet.database.ProfileManager
 import io.nekohasekai.sagernet.database.RuleEntity
 import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.database.preference.OnPreferenceDataStoreChangeListener
+import io.nekohasekai.sagernet.fmt.RuleSetManager
 import io.nekohasekai.sagernet.ktx.Logs
 import io.nekohasekai.sagernet.ktx.listByLineOrComma
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
@@ -87,6 +88,16 @@ class RouteSettingsActivity(
                 PackageCache.awaitLoadSync()
                 name = getString(R.string.route_for, PackageCache.loadLabel(packageName))
             }
+            // prefilled from the Traffic page
+            intent.getStringExtra(EXTRA_CUSTOM_PACKAGE_NAME_OR_UID)?.takeIf { it.isNotEmpty() }?.let {
+                customPackageNames = listOf(it)
+                if (name.isEmpty()) name = getString(R.string.route_for, "UID $it")
+            }
+            intent.getStringExtra(EXTRA_DOMAINS)?.let { domains = it }
+            intent.getStringExtra(EXTRA_IPS)?.let { ip = it }
+            if (intent.hasExtra(EXTRA_OUTBOUND)) {
+                outbound = intent.getLongExtra(EXTRA_OUTBOUND, 0L)
+            }
         }.init()
     }
 
@@ -111,6 +122,7 @@ class RouteSettingsActivity(
         DataStore.routeCustomPackageNameOrUid = customPackageNames.joinToString("\n")
         DataStore.routeNetworkType = networkType
         DataStore.routeSSID = ssid
+        DataStore.routeRuleSets = ruleSets
     }
 
     fun RuleEntity.serialize() {
@@ -133,6 +145,7 @@ class RouteSettingsActivity(
         customPackageNames = DataStore.routeCustomPackageNameOrUid.listByLineOrComma()
         networkType = DataStore.routeNetworkType
         ssid = DataStore.routeSSID
+        ruleSets = RuleSetManager.parseUrls(DataStore.routeRuleSets).joinToString("\n")
 
         if (DataStore.editingId == 0L) {
             enabled = true
@@ -141,11 +154,14 @@ class RouteSettingsActivity(
 
     fun needSave(): Boolean {
         if (!dirty) return false
-        if (DataStore.routePackages.isEmpty() && DataStore.routeCustomPackageNameOrUid.isEmpty() && DataStore.routeDomain.isEmpty() && DataStore.routeIP.isEmpty() && DataStore.routePort.isEmpty() && DataStore.routeSourcePort.isEmpty() && DataStore.routeNetwork.isEmpty() && DataStore.routeSource.isEmpty() && DataStore.routeProtocol.isEmpty() && DataStore.routeAttrs.isEmpty() && DataStore.routeNetworkType.isEmpty()) {
+        if (DataStore.routePackages.isEmpty() && DataStore.routeCustomPackageNameOrUid.isEmpty() && DataStore.routeDomain.isEmpty() && DataStore.routeIP.isEmpty() && DataStore.routePort.isEmpty() && DataStore.routeSourcePort.isEmpty() && DataStore.routeNetwork.isEmpty() && DataStore.routeSource.isEmpty() && DataStore.routeProtocol.isEmpty() && DataStore.routeAttrs.isEmpty() && DataStore.routeNetworkType.isEmpty() && DataStore.routeRuleSets.isBlank()) {
             return false
         }
         return true
     }
+
+    fun isPrefilled() = intent.hasExtra(EXTRA_PACKAGE_NAME) || intent.hasExtra(EXTRA_CUSTOM_PACKAGE_NAME_OR_UID) ||
+            intent.hasExtra(EXTRA_DOMAINS) || intent.hasExtra(EXTRA_IPS)
 
     fun PreferenceFragmentCompat.createPreferences(
         savedInstanceState: Bundle?,
@@ -283,6 +299,10 @@ class RouteSettingsActivity(
     companion object {
         const val EXTRA_ROUTE_ID = "id"
         const val EXTRA_PACKAGE_NAME = "pkg"
+        const val EXTRA_CUSTOM_PACKAGE_NAME_OR_UID = "custom_pkg"
+        const val EXTRA_DOMAINS = "domains"
+        const val EXTRA_IPS = "ips"
+        const val EXTRA_OUTBOUND = "outbound"
         const val KEY_DIRTY = "dirty"
     }
 
@@ -302,6 +322,11 @@ class RouteSettingsActivity(
             runOnDefaultDispatcher {
                 if (editingId == 0L) {
                     init(intent.getStringExtra(EXTRA_PACKAGE_NAME))
+                    if (isPrefilled()) onMainDispatcher {
+                        // a prefilled rule can be saved as is
+                        dirty = true
+                        onBackPressedCallback.isEnabled = true
+                    }
                 } else {
                     val ruleEntity = SagerDatabase.rulesDao.getById(editingId)
                     if (ruleEntity == null) {
@@ -349,11 +374,12 @@ class RouteSettingsActivity(
 
         val editingId = DataStore.editingId
         if (editingId == 0L) {
-            if (intent.hasExtra(EXTRA_PACKAGE_NAME)) {
+            if (isPrefilled()) {
                 setResult(RESULT_OK, Intent())
             }
 
-            ProfileManager.createRule(RuleEntity().apply { serialize() })
+            val rule = ProfileManager.createRule(RuleEntity().apply { serialize() })
+            RuleSetManager.prefetch(rule.ruleSets)
         } else {
             val entity = SagerDatabase.rulesDao.getById(DataStore.editingId)
             if (entity == null) {
@@ -361,6 +387,7 @@ class RouteSettingsActivity(
                 return
             }
             ProfileManager.updateRule(entity.apply { serialize() })
+            RuleSetManager.prefetch(entity.ruleSets)
         }
 
         finish()

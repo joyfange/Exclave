@@ -85,6 +85,9 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
 
     override fun onMenuItemClick(item: MenuItem): Boolean {
         when (item.itemId) {
+            R.id.action_all_connections -> {
+                startActivity(Intent(requireContext(), ConnectionsActivity::class.java))
+            }
             R.id.action_clear_traffic_statistics -> {
                 (requireActivity() as MainActivity).connection.service?.resetTrafficStats()
                 runOnDefaultDispatcher {
@@ -142,6 +145,17 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
         }
     }
 
+    private var profilePicked: ((Long) -> Unit)? = null
+
+    val selectProfile = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        val callback = profilePicked
+        profilePicked = null
+        if (it.resultCode == Activity.RESULT_OK) {
+            val id = it.data?.getLongExtra(ProfileSelectActivity.EXTRA_PROFILE_ID, 0L) ?: 0L
+            if (id > 0L) callback?.invoke(id)
+        }
+    }
+
     inner class ItemMenuListener(val stats: AppStats, val packageName: String?) : PopupMenu.OnMenuItemClickListener {
         override fun onMenuItemClick(item: MenuItem): Boolean {
             when (item.itemId) {
@@ -159,13 +173,18 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
                     }
                 }
                 R.id.create_rule -> {
-                    packageName?.let {
-                        createRule.launch(Intent(
-                            requireContext(), RouteSettingsActivity::class.java
-                        ).apply {
-                            putExtra(RouteSettingsActivity.EXTRA_PACKAGE_NAME, it)
-                        })
-                    }
+                    RouteWizard(
+                        requireContext(), stats.uid, packageName,
+                        pickProfile = { callback ->
+                            profilePicked = callback
+                            selectProfile.launch(Intent(requireContext(), ProfileSelectActivity::class.java))
+                        },
+                        onCreated = { count ->
+                            snackbar(getString(R.string.route_wizard_created, count)).show()
+                            (requireActivity() as MainActivity).ruleCreated()
+                        },
+                        openEditor = { intent -> createRule.launch(intent) },
+                    ).start((requireActivity() as MainActivity).connection.service)
                 }
             }
             return true

@@ -520,6 +520,9 @@ class MainActivity : ThemedActivity(),
                 val message = markwon.toMarkdown("Ignored $routeName because all packages are uninstalled.")
                 Toast.makeText(this, message, Toast.LENGTH_LONG).show()
             }
+            Alerts.ROUTE_ALERT_RULE_SET_UNAVAILABLE -> {
+                Toast.makeText(this, getString(R.string.route_rule_set_unavailable, routeName), Toast.LENGTH_LONG).show()
+            }
         }
     }
 

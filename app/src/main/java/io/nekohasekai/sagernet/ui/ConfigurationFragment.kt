@@ -1129,6 +1129,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                 onViewCreated(requireView(), null)
             }
             checkOrderMenu()
+            applyColumns()
 
             if (showBackup) {
                 (parentFragment as? ToolbarFragment)
@@ -1183,6 +1184,47 @@ class ConfigurationFragment @JvmOverloads constructor(
                 updateTo(GroupOrder.BY_DELAY)
                 true
             }
+
+            val layoutSingle = menu.findItem(R.id.action_layout_single)
+            val layoutDouble = menu.findItem(R.id.action_layout_double)
+            if (DataStore.profileListColumns >= 2) {
+                layoutDouble.isChecked = true
+            } else {
+                layoutSingle.isChecked = true
+            }
+            layoutSingle.setOnMenuItemClickListener {
+                it.isChecked = true
+                DataStore.profileListColumns = 1
+                applyColumns()
+                true
+            }
+            layoutDouble.setOnMenuItemClickListener {
+                it.isChecked = true
+                DataStore.profileListColumns = 2
+                applyColumns()
+                true
+            }
+        }
+
+        var columns = 1
+
+        private fun createLayoutManager(): LinearLayoutManager {
+            columns = DataStore.profileListColumns.coerceIn(1, 2)
+            return if (columns > 1) {
+                FixedGridLayoutManager(configurationListView, columns)
+            } else {
+                FixedLinearLayoutManager(configurationListView)
+            }
+        }
+
+        fun applyColumns() {
+            if (!::configurationListView.isInitialized || !::layoutManager.isInitialized) return
+            if (DataStore.profileListColumns.coerceIn(1, 2) == columns) return
+            val position = layoutManager.findFirstVisibleItemPosition()
+            layoutManager = createLayoutManager()
+            configurationListView.layoutManager = layoutManager
+            if (::adapter.isInitialized) adapter.notifyDataSetChanged()
+            if (position >= 0) layoutManager.scrollToPosition(position)
         }
 
         override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -1202,7 +1244,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                 )
                 insets
             }
-            layoutManager = FixedLinearLayoutManager(configurationListView)
+            layoutManager = createLayoutManager()
             configurationListView.layoutManager = layoutManager
             adapter = ConfigurationAdapter()
             ProfileManager.addListener(adapter)
@@ -1230,7 +1272,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                         viewHolder: RecyclerView.ViewHolder,
                     ) = if (isEnabled && !actionButtonPressed) super.getDragDirs(
                         recyclerView, viewHolder
-                    ) else 0
+                    ) or (if (columns > 1) ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT else 0) else 0
 
                     override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
                     }
@@ -1681,6 +1723,12 @@ class ConfigurationFragment @JvmOverloads constructor(
                 editButton.isGone = parent.select
                 deleteButton.isGone = parent.select
                 shareButton.isGone = parent.select
+
+                // narrower action buttons in the two-column layout
+                val buttonPadding = dp2px(if (columns > 1) 6 else 12)
+                editButton.setPadding(buttonPadding, buttonPadding, buttonPadding, buttonPadding)
+                shareLayer.setPadding(buttonPadding, buttonPadding, buttonPadding, buttonPadding)
+                deleteButton.setPadding(buttonPadding, buttonPadding, buttonPadding, buttonPadding)
 
                 updateState(proxyEntity)
                 updateSelectionState(proxyEntity.id)

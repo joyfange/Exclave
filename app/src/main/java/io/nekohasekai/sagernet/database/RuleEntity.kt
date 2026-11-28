@@ -46,10 +46,11 @@ data class RuleEntity(
     @ColumnInfo(defaultValue = "") var ssid: String = "",
     @ColumnInfo(defaultValue = "") var networkType: Set<String> = emptySet(),
     @ColumnInfo(defaultValue = "") var customPackageNames: List<String> = listOf(),
+    @ColumnInfo(defaultValue = "") var ruleSets: String = "",
 ) : Parcelable {
 
     fun isBypassRule(): Boolean {
-        return (domains.isNotEmpty() && ip.isEmpty() || ip.isNotEmpty() && domains.isEmpty()) && port.isEmpty() && sourcePort.isEmpty() && network.isEmpty() && source.isEmpty() && protocol.isEmpty() && attrs.isEmpty() && outbound == -1L && packages.isEmpty() && customPackageNames.isEmpty()  && ssid.isEmpty() && networkType.isEmpty()
+        return (domains.isNotEmpty() && ip.isEmpty() || ip.isNotEmpty() && domains.isEmpty()) && port.isEmpty() && sourcePort.isEmpty() && network.isEmpty() && source.isEmpty() && protocol.isEmpty() && attrs.isEmpty() && outbound == -1L && packages.isEmpty() && customPackageNames.isEmpty()  && ssid.isEmpty() && networkType.isEmpty() && ruleSets.isEmpty()
     }
 
     fun isProxyRule(): Boolean {
@@ -64,6 +65,7 @@ data class RuleEntity(
         var summary = ""
         if (domains.isNotEmpty()) summary += "$domains\n"
         if (ip.isNotEmpty()) summary += "$ip\n"
+        if (ruleSets.isNotEmpty()) summary += "$ruleSets\n"
         if (port.isNotEmpty()) summary += "$port\n"
         if (sourcePort.isNotEmpty()) summary += "$sourcePort\n"
         if (network.isNotEmpty()) summary += "$network\n"

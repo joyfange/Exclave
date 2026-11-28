@@ -19,6 +19,7 @@
 
 package io.nekohasekai.sagernet.ui
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -100,6 +101,7 @@ class ActiveFragment : Fragment(R.layout.layout_traffic_list) {
                 binding.trafficList.isVisible = true
             }
 
+            val routeSummaries = loadRouteSummaries()
             val now = System.currentTimeMillis() / 1000
             val list = statsList.filter { it.deactivateAt == 0 || now - it.deactivateAt < 5 }
                 .toSortedSet { a, b ->
@@ -119,10 +121,26 @@ class ActiveFragment : Fragment(R.layout.layout_traffic_list) {
                 }
                 .toList()
             binding.trafficList.post {
+                adapter.routeSummaries = routeSummaries
                 adapter.data = list
                 adapter.notifyDataSetChanged()
             }
         }
+    }
+
+    /** uid -> "代理 · node / 直连", from the active connections (or the latest closed ones). */
+    private fun loadRouteSummaries(): Map<Int, String> {
+        val service = (activity as? MainActivity)?.connection?.service ?: return emptyMap()
+        val connections = try {
+            service.getConnections(-1, true, true)?.data ?: return emptyMap()
+        } catch (e: Exception) {
+            return emptyMap()
+        }
+        val outboundResolver = OutboundNameResolver()
+        return connections.groupBy { it.uid }.mapValues { (_, list) ->
+            val active = list.filter { it.isActive }
+            outboundResolver.summarize(active.ifEmpty { list.sortedByDescending { it.end }.take(10) })
+        }.filterValues { it.isNotEmpty() }
     }
 
     inner class ActiveAdapter : RecyclerView.Adapter<ActiveViewHolder>() {
@@ -132,6 +150,7 @@ class ActiveFragment : Fragment(R.layout.layout_traffic_list) {
         }
 
         lateinit var data: List<AppStats>
+        var routeSummaries: Map<Int, String> = emptyMap()
 
         override fun getItemId(position: Int): Long {
             return data[position].uid.toLong()
@@ -144,7 +163,7 @@ class ActiveFragment : Fragment(R.layout.layout_traffic_list) {
         }
 
         override fun onBindViewHolder(holder: ActiveViewHolder, position: Int) {
-            holder.bind(data[position])
+            holder.bind(data[position], routeSummaries[data[position].uid])
         }
 
         override fun getItemCount(): Int {
@@ -157,12 +176,20 @@ class ActiveFragment : Fragment(R.layout.layout_traffic_list) {
         binding.root
     ) {
 
-        fun bind(stats: AppStats) {
+        fun bind(stats: AppStats, routeSummary: String?) {
             PackageCache.awaitLoadSync()
 
             val packageName = when (stats.uid) {
                 1000 -> "android"
                 else -> PackageCache.uidMap[stats.uid]?.iterator()?.next()
+            }
+
+            binding.routeSummary.isVisible = !routeSummary.isNullOrEmpty()
+            binding.routeSummary.text = routeSummary
+            binding.root.setOnClickListener {
+                startActivity(Intent(requireContext(), ConnectionsActivity::class.java).apply {
+                    putExtra(ConnectionsActivity.EXTRA_UID, stats.uid)
+                })
             }
 
             binding.menu.setOnClickListener {

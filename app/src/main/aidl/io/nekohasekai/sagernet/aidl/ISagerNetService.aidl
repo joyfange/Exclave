@@ -20,6 +20,7 @@
 package io.nekohasekai.sagernet.aidl;
 
 import io.nekohasekai.sagernet.aidl.ISagerNetServiceCallback;
+import io.nekohasekai.sagernet.aidl.ConnectionInfoList;
 
 interface ISagerNetService {
   int getState();
@@ -35,4 +36,6 @@ interface ISagerNetService {
   int urlTest();
   oneway void resetTrafficStats();
   boolean getTrafficStatsEnabled();
+  ConnectionInfoList getConnections(int uid, boolean active, boolean closed);
+  boolean closeConnection(long id);
 }

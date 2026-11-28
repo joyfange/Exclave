@@ -286,6 +286,7 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var requireDnsInbound by configurationStore.boolean(Key.REQUIRE_DNS_INBOUND)
     var connectionTestURL by configurationStore.string(Key.CONNECTION_TEST_URL) { CONNECTION_TEST_URL }
     var alwaysShowAddress by configurationStore.boolean(Key.ALWAYS_SHOW_ADDRESS)
+    var profileListColumns by configurationStore.int(Key.PROFILE_LIST_COLUMNS) { 1 }
     var showGroupName by configurationStore.boolean(Key.SHOW_GROUP_NAME)
 
     var tunImplementation by configurationStore.stringToInt(Key.TUN_IMPLEMENTATION) { TunImplementation.GVISOR }
@@ -463,6 +464,7 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var routeCustomPackageNameOrUid by profileCacheStore.string(Key.ROUTE_CUSTOM_PACKAGE_NAME_OR_UID)
     var routeNetworkType by profileCacheStore.stringSet(Key.ROUTE_NETWORK_TYPE)
     var routeSSID by profileCacheStore.string(Key.ROUTE_SSID)
+    var routeRuleSets by profileCacheStore.string(Key.ROUTE_RULE_SETS)
 
     var frontProxyOutbound by profileCacheStore.long(Key.GROUP_FRONT_PROXY_OUTBOUND)
     var landingProxyOutbound by profileCacheStore.long(Key.GROUP_LANDING_PROXY_OUTBOUND)

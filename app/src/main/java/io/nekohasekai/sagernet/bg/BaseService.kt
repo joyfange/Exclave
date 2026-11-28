@@ -30,6 +30,8 @@ import io.nekohasekai.sagernet.Action
 import io.nekohasekai.sagernet.BootReceiver
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.aidl.AppStatsList
+import io.nekohasekai.sagernet.aidl.ConnectionInfo
+import io.nekohasekai.sagernet.aidl.ConnectionInfoList
 import io.nekohasekai.sagernet.aidl.ISagerNetService
 import io.nekohasekai.sagernet.aidl.ISagerNetServiceCallback
 import io.nekohasekai.sagernet.aidl.TrafficStats
@@ -348,6 +350,44 @@ class BaseService {
 
         override fun getTrafficStatsEnabled(): Boolean {
             return (data?.proxy?.service as? VpnService)?.tun?.trafficStatsEnabled ?: false
+        }
+
+        override fun getConnections(uid: Int, active: Boolean, closed: Boolean): ConnectionInfoList {
+            val tun = (data?.proxy?.service as? VpnService)?.tun ?: return ConnectionInfoList(emptyList())
+            val list = ArrayList<ConnectionInfo>()
+            try {
+                tun.readConnections(uid, active, closed) {
+                    list.add(
+                        ConnectionInfo(
+                            it.id,
+                            it.uid,
+                            it.network,
+                            it.inbound,
+                            it.source,
+                            it.destination,
+                            it.domain,
+                            it.protocol,
+                            it.outbound,
+                            it.start,
+                            it.end,
+                            it.uplink,
+                            it.downlink,
+                        )
+                    )
+                }
+            } catch (e: Exception) {
+                Logs.w(e)
+            }
+            // keep the binder transaction small
+            if (list.size > 1000) {
+                list.sortByDescending { it.start }
+                return ConnectionInfoList(list.subList(0, 1000).toList())
+            }
+            return ConnectionInfoList(list)
+        }
+
+        override fun closeConnection(id: Long): Boolean {
+            return (data?.proxy?.service as? VpnService)?.tun?.closeConnection(id) ?: false
         }
 
         override fun close() {

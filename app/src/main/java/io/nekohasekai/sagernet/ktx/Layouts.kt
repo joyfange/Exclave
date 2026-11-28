@@ -20,6 +20,7 @@
 package io.nekohasekai.sagernet.ktx
 
 import android.graphics.Rect
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import io.nekohasekai.sagernet.FabStyle
@@ -80,6 +81,45 @@ class FixedLinearLayoutManager(val recyclerView: RecyclerView) :
                 return scrollRange
             }*/
 
+            activity.binding.fab.apply {
+                if (!isShown) show()
+            }
+        }
+        return scrollRange
+    }
+
+}
+
+/** Grid variant of [FixedLinearLayoutManager], used for the two-column profile list. */
+class FixedGridLayoutManager(val recyclerView: RecyclerView, spanCount: Int) :
+    GridLayoutManager(recyclerView.context, spanCount, RecyclerView.VERTICAL, false) {
+
+    override fun onLayoutChildren(recycler: RecyclerView.Recycler?, state: RecyclerView.State?) {
+        try {
+            super.onLayoutChildren(recycler, state)
+        } catch (ignored: IndexOutOfBoundsException) {
+        }
+    }
+
+    override fun scrollVerticallyBy(
+        dx: Int, recycler: RecyclerView.Recycler,
+        state: RecyclerView.State
+    ): Int {
+        val scrollRange = super.scrollVerticallyBy(dx, recycler, state)
+        if (DataStore.fabStyle == FabStyle.Shadowsocks) return scrollRange
+        val activity = recyclerView.context as? MainActivity ?: return scrollRange
+        if (dx - scrollRange > 0) {
+            val view = (recyclerView.findViewHolderForAdapterPosition(findLastVisibleItemPosition())
+                ?: return scrollRange).itemView
+            val itemLocation = Rect().also { view.getGlobalVisibleRect(it) }
+            val fabLocation = Rect().also { activity.binding.fab.getGlobalVisibleRect(it) }
+            if (!Rect.intersects(itemLocation, fabLocation)) {
+                return scrollRange
+            }
+            activity.binding.fab.apply {
+                if (isShown) hide()
+            }
+        } else {
             activity.binding.fab.apply {
                 if (!isShown) show()
             }

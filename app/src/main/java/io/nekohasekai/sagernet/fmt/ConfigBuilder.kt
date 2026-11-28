@@ -354,6 +354,14 @@ fun buildV2RayConfig(
                     statsOutboundUplink = true
                 }
             }
+
+            if (!forTest && !forExport && DataStore.appTrafficStatistics && DataStore.serviceMode == Key.MODE_VPN) {
+                // let the dispatcher record the routed (sniffed) destination and the outbound
+                // into the access message, which the per-connection tracker reads
+                (system ?: PolicyObject.SystemPolicyObject().also { system = it }).apply {
+                    overrideAccessLogDest = true
+                }
+            }
         }
         inbounds = mutableListOf()
 
@@ -2409,7 +2417,7 @@ fun buildV2RayConfig(
                     continue
                 }
             }
-            routing.rules.add(RoutingObject.RuleObject().apply {
+            val makeRule = { RoutingObject.RuleObject().apply {
                 type = "field"
                 if (uidList.isNotEmpty()) {
                     uid = uidList
@@ -2502,7 +2510,30 @@ fun buildV2RayConfig(
                         }
                     }
                 }
-            })
+            } }
+            if (rule.ruleSets.isBlank()) {
+                routing.rules.add(makeRule())
+                continue
+            }
+            // sing-box rule sets: their domain and IP entries are alternatives of each other,
+            // while v2ray ANDs domain and ip conditions of one rule, so they go to separate rules
+            val ruleSetUrls = RuleSetManager.parseUrls(rule.ruleSets)
+            val ruleSets = ruleSetUrls.mapNotNull { RuleSetManager.load(it) }
+            if (ruleSets.size < ruleSetUrls.size) {
+                alerts.add(Alerts.ROUTE_ALERT_RULE_SET_UNAVAILABLE to rule.displayName())
+            }
+            val ruleSetDomains = ruleSets.flatMap { it.domains }.distinct()
+            val ruleSetIPs = ruleSets.flatMap { it.ips }.distinct()
+            if (ruleSetDomains.isNotEmpty()) {
+                routing.rules.add(makeRule().apply {
+                    domains = (domains ?: emptyList()) + ruleSetDomains
+                })
+            }
+            if (ruleSetIPs.isNotEmpty()) {
+                routing.rules.add(makeRule().apply {
+                    ip = (ip ?: emptyList()) + ruleSetIPs
+                })
+            }
         }
 
         if (requireWs) {

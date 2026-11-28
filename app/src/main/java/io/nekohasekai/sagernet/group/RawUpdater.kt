@@ -90,7 +90,12 @@ object RawUpdater : GroupUpdater() {
             proxies = parseRaw(response.contentString)
                 ?: error(app.getString(R.string.no_proxies_found))
 
-            val subscriptionUserinfo = response.getHeader("Subscription-Userinfo")
+            var subscriptionUserinfo = response.getHeader("Subscription-Userinfo")
+            if (subscriptionUserinfo.isEmpty()) {
+                // Some providers only send Subscription-Userinfo to Clash clients (and return a
+                // different body for them), so ask for the header alone with a Clash user agent.
+                subscriptionUserinfo = fetchUserinfoAsClash(subscription)
+            }
             if (subscriptionUserinfo.isNotEmpty()) {
                 fun get(regex: String): String? {
                     return regex.toRegex().findAll(subscriptionUserinfo).mapNotNull {
@@ -240,6 +245,39 @@ object RawUpdater : GroupUpdater() {
         if (byUser && userInterface != null) {
             userInterface.onUpdateSuccess(proxyGroup, changed, added, updated, deleted, duplicate)
         }
+    }
+
+    private fun fetchUserinfoAsClash(subscription: SubscriptionBean): String {
+        val userAgent = subscription.customUserAgent.ifEmpty { USER_AGENT }
+        if (userAgent.contains("clash", ignoreCase = true)) return ""
+        for (method in listOf("HEAD", "GET")) {
+            try {
+                val response = Libexclavecore.newHttpClient().apply {
+                    if (SagerNet.started && DataStore.startedProfile > 0) {
+                        useUDS(SagerNet.deviceStorage.noBackupFilesDir.toString() + "/ipc.sock")
+                    }
+                }.newRequest().apply {
+                    setURL(subscription.link)
+                    setMethod(method)
+                    setUserAgent("ClashMeta")
+                    if (subscription.httpHeaders.isNotEmpty()) {
+                        for (header in subscription.httpHeaders.replace("\r\n", "\n").split("\n")) {
+                            if (header.isEmpty() || !header.contains(":")) continue
+                            setHeader(header.substringBefore(":"), header.substringAfter(":").trimStart())
+                        }
+                    }
+                }.execute()
+                val userinfo = response.getHeader("Subscription-Userinfo")
+                try {
+                    response.content // drain and close the body
+                } catch (_: Exception) {
+                }
+                if (userinfo.isNotEmpty()) return userinfo
+            } catch (e: Exception) {
+                Logs.w(e)
+            }
+        }
+        return ""
     }
 
     @Suppress("UNCHECKED_CAST")

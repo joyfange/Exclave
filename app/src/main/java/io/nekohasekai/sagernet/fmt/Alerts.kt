@@ -27,6 +27,7 @@ object Alerts {
     const val ROUTE_ALERT_LOCATION_DISABLED = 2
 
     const val ROUTE_ALERT_ALL_PACKAGES_UNINSTALLED = 5
+    const val ROUTE_ALERT_RULE_SET_UNAVAILABLE = 6
 
     class RouteAlertException(val alert: Int, val routeName: String) : Exception()
 }

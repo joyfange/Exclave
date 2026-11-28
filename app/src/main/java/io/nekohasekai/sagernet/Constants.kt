@@ -312,6 +312,8 @@ object Key {
     const val ROUTE_CUSTOM_PACKAGE_NAME_OR_UID = "routeCustomPackageNameOrUid"
     const val ROUTE_NETWORK_TYPE = "routeNetworkType"
     const val ROUTE_SSID = "routeSSID"
+    const val ROUTE_RULE_SETS = "routeRuleSets"
+    const val PROFILE_LIST_COLUMNS = "profileListColumns"
 
     const val GROUP_NAME = "groupName"
     const val GROUP_TYPE = "groupType"

@@ -206,6 +206,8 @@
         <activity
             android:name="io.nekohasekai.sagernet.ui.RouteSettingsActivity" />
         <activity
+            android:name="io.nekohasekai.sagernet.ui.ConnectionsActivity" />
+        <activity
             android:name="io.nekohasekai.sagernet.ui.AssetsActivity" />
         <activity
             android:name="io.nekohasekai.sagernet.ui.AssetEditActivity" />
