@@ -386,6 +386,8 @@
     <string name="invalid_backup_file">无效的备份文件</string>
     <string name="backup_import_summary">导入将覆盖现有的数据。</string>
     <string name="backup_importing">正在导入……</string>
+    <string name="backup_no_profiles">此备份不包含分组和配置，导入后不会恢复节点。</string>
+    <string name="backup_import_failed">导入失败：%s</string>
     <string name="tasker_settings">Tasker 设置</string>
     <string name="tasker_action_start_service">启动服务</string>
     <string name="tasker_action_stop_service">停止服务</string>

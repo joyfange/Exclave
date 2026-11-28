@@ -420,6 +420,8 @@
     <string name="backup_import">Import</string>
     <string name="backup_import_summary">Importing will overwrite existing data.</string>
     <string name="backup_importing">Importing…</string>
+    <string name="backup_no_profiles">This backup contains no groups or profiles, so nodes will not be restored from it.</string>
+    <string name="backup_import_failed">Import failed: %s</string>
     <string name="use_local_dns_as_direct_dns">Use system DNS as direct DNS</string>
     <string name="tasker_settings">Tasker settings</string>
     <string name="tasker_action">Action</string>

@@ -251,12 +251,13 @@ object RawUpdater : GroupUpdater() {
         val userAgent = subscription.customUserAgent.ifEmpty { USER_AGENT }
         if (userAgent.contains("clash", ignoreCase = true)) return ""
         for (method in listOf("HEAD", "GET")) {
+            val client = Libexclavecore.newHttpClient().apply {
+                if (SagerNet.started && DataStore.startedProfile > 0) {
+                    useUDS(SagerNet.deviceStorage.noBackupFilesDir.toString() + "/ipc.sock")
+                }
+            }
             try {
-                val response = Libexclavecore.newHttpClient().apply {
-                    if (SagerNet.started && DataStore.startedProfile > 0) {
-                        useUDS(SagerNet.deviceStorage.noBackupFilesDir.toString() + "/ipc.sock")
-                    }
-                }.newRequest().apply {
+                val response = client.newRequest().apply {
                     setURL(subscription.link)
                     setMethod(method)
                     setUserAgent("ClashMeta")
@@ -275,6 +276,8 @@ object RawUpdater : GroupUpdater() {
                 if (userinfo.isNotEmpty()) return userinfo
             } catch (e: Exception) {
                 Logs.w(e)
+            } finally {
+                client.close()
             }
         }
         return ""

@@ -50,14 +50,29 @@ func UrlTest(instance *V2RayInstance, inbound string, link string, timeout int32
 			return http.ErrUseLastResponse
 		},
 	}
+	// GET like sing-box/NekoBox (some servers and CDNs mishandle HEAD); any HTTP response counts
+	// as reachable. One retry, each attempt with the full timeout, so a single slow first
+	// handshake (cold DNS, TLS) does not mark a working node as unavailable.
+	var lastErr error
+	for attempt := 0; attempt < 2; attempt++ {
+		delay, err := urlTestOnce(httpClient, link, timeout)
+		if err == nil {
+			return delay, nil
+		}
+		lastErr = err
+	}
+	return 0, lastErr
+}
+
+func urlTestOnce(httpClient *http.Client, link string, timeout int32) (int32, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Duration(timeout)*time.Millisecond)
 	defer cancel()
-	req, err := http.NewRequest("HEAD", link, nil)
+	req, err := http.NewRequestWithContext(ctx, "GET", link, nil)
 	if err != nil {
 		return 0, err
 	}
 	start := time.Now()
-	resp, err := httpClient.Do(req.WithContext(ctx))
+	resp, err := httpClient.Do(req)
 	if err != nil {
 		return 0, err
 	}

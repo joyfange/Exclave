@@ -152,7 +152,10 @@ func (t *connTracker) finish(c *trackedConn) {
 		t.closed = append(t.closed, c)
 	}
 	if len(t.closed) > maxClosedConnections {
-		t.closed = append([]*trackedConn(nil), t.closed[len(t.closed)-maxClosedConnections:]...)
+		// drop the oldest without copying the whole history on every closed connection;
+		// append reallocates (and frees the dropped prefix) only when the capacity runs out
+		t.closed[0] = nil
+		t.closed = t.closed[1:]
 	}
 	t.mu.Unlock()
 }

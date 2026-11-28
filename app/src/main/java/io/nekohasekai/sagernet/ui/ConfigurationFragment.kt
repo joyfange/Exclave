@@ -1343,10 +1343,15 @@ class ConfigurationFragment @JvmOverloads constructor(
                 viewType: Int,
             ): ConfigurationHolder {
                 return ConfigurationHolder(
-                    LayoutInflater.from(parent.context)
-                        .inflate(R.layout.layout_profile, parent, false)
+                    LayoutInflater.from(parent.context).inflate(
+                        if (viewType > 1) R.layout.layout_profile_grid else R.layout.layout_profile,
+                        parent,
+                        false
+                    )
                 )
             }
+
+            override fun getItemViewType(position: Int) = columns
 
             override fun getItemId(position: Int): Long {
                 return configurationIdList[position]
@@ -1798,6 +1803,8 @@ class ConfigurationFragment @JvmOverloads constructor(
                     }
                 }
 
+                applyGridLines(proxyEntity, showTraffic, tx, rx)
+
                 profileStatus.isClickable = proxyEntity.status == 3
 
                 if (!parent.select) {
@@ -1873,6 +1880,26 @@ class ConfigurationFragment @JvmOverloads constructor(
                         profileStatus.text = ""
                     }
                 }
+
+                applyGridLines(proxyEntity, showTraffic, tx, rx)
+            }
+
+            /**
+             * Two-column card: fixed lines (traffic on its own line, address only when enabled)
+             * so that both cards of a row have the same height and nothing is cut off.
+             */
+            private fun applyGridLines(proxyEntity: ProxyEntity, showTraffic: Boolean, tx: Long, rx: Long) {
+                if (columns <= 1) return
+                val parent = parent ?: return
+                (trafficText.parent as View).isVisible = true
+                profileAddress.isVisible = parent.alwaysShowAddress
+                trafficText.isVisible = true
+                trafficText.text = if (showTraffic) view.context.getString(
+                    R.string.traffic,
+                    FormatFileSizeCompat.formatFileSize(view.context, tx, DataStore.useIECUnit),
+                    FormatFileSizeCompat.formatFileSize(view.context, rx, DataStore.useIECUnit)
+                ) else ""
+                if (proxyEntity.status <= 0) profileStatus.text = ""
             }
 
             fun showCode(link: String) {

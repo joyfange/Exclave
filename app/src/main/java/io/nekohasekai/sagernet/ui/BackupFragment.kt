@@ -25,6 +25,7 @@ import android.os.Parcel
 import android.os.Parcelable
 import android.provider.OpenableColumns
 import android.view.View
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.FileProvider
@@ -215,13 +216,12 @@ class BackupFragment : NamedFragment(R.layout.layout_backup) {
         }
 
         suspend fun invalid() = onMainDispatcher {
-            onMainDispatcher {
-                snackbar(getString(R.string.invalid_backup_file)).show()
-            }
+            Toast.makeText(app, R.string.invalid_backup_file, Toast.LENGTH_LONG).show()
         }
 
         val content = try {
-            parseJson((requireContext().contentResolver.openInputStream(file) ?: return).use {
+            parseJson((requireContext().contentResolver.openInputStream(file)
+                ?: error("cannot open $fileName")).use {
                 it.bufferedReader().readText()
             }).asJsonObject
         } catch (e: Exception) {
@@ -229,7 +229,11 @@ class BackupFragment : NamedFragment(R.layout.layout_backup) {
             invalid()
             return
         }
-        val version = content.getInt("version")
+        val version = try {
+            content.getInt("version")
+        } catch (e: Exception) {
+            null
+        }
         if (version == null || version != 1) {
             invalid()
             return
@@ -247,6 +251,10 @@ class BackupFragment : NamedFragment(R.layout.layout_backup) {
                 import.backupSettings.isVisible = false
             }
             MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.backup_import)
+                .apply {
+                    // make it clear that this file cannot restore nodes and groups
+                    if (!content.contains("profiles")) setMessage(R.string.backup_no_profiles)
+                }
                 .setView(import.root)
                 .setPositiveButton(R.string.backup_import) { _, _ ->
                     SagerNet.stopService()
@@ -271,7 +279,11 @@ class BackupFragment : NamedFragment(R.layout.layout_backup) {
                         }.onFailure {
                             Logs.w(it)
                             onMainDispatcher {
-                                snackbar(it.readableMessage).show()
+                                Toast.makeText(
+                                    app,
+                                    app.getString(R.string.backup_import_failed, it.readableMessage),
+                                    Toast.LENGTH_LONG
+                                ).show()
                             }
                         }
 
@@ -316,7 +328,9 @@ class BackupFragment : NamedFragment(R.layout.layout_backup) {
         if (rule && content.contains("rules")) {
             val rules = mutableListOf<RuleEntity>()
             content.getStringArray("rules")?.forEach {
-                val data = Base64.decode(it)
+                // backups made before RuleEntity.ruleSets existed end before that field:
+                // pad with zeros so it reads as an empty string instead of failing
+                val data = Base64.decode(it) + ByteArray(8)
                 val parcel = Parcel.obtain()
                 parcel.unmarshall(data, 0, data.size)
                 parcel.setDataPosition(0)
