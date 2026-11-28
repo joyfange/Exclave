@@ -101,9 +101,10 @@ class ActiveFragment : Fragment(R.layout.layout_traffic_list) {
                 binding.trafficList.isVisible = true
             }
 
-            val routeSummaries = loadRouteSummaries()
             val now = System.currentTimeMillis() / 1000
-            val list = statsList.filter { it.deactivateAt == 0 || now - it.deactivateAt < 5 }
+            val shown = statsList.filter { it.deactivateAt == 0 || now - it.deactivateAt < 5 }
+            val routeSummaries = loadRouteSummaries(shown)
+            val list = shown
                 .toSortedSet { a, b ->
                     val dataA = a.uplink + a.downlink
                     val dataB = b.uplink + b.downlink
@@ -128,11 +129,20 @@ class ActiveFragment : Fragment(R.layout.layout_traffic_list) {
         }
     }
 
+    private var lastRouteSummaries: Map<Int, String> = emptyMap()
+
     /** uid -> "代理 · node / 直连", from the active connections (or the latest closed ones). */
-    private fun loadRouteSummaries(): Map<Int, String> {
+    private fun loadRouteSummaries(shown: List<AppStats>): Map<Int, String> {
+        // the 统计 tab next to this one also receives the stats; skip the connection query while
+        // this tab is not the one on screen
+        if (!isResumed) return lastRouteSummaries
         val service = (activity as? MainActivity)?.connection?.service ?: return emptyMap()
         val connections = try {
-            service.getConnections(-1, true, true)?.data ?: return emptyMap()
+            val active = service.getConnections(-1, true, false)?.data ?: return emptyMap()
+            val activeUids = active.mapTo(HashSet()) { it.uid }
+            // closed connections are only needed for apps that just went idle
+            if (shown.all { it.uid in activeUids }) active
+            else active + (service.getConnections(-1, false, true)?.data ?: emptyList())
         } catch (e: Exception) {
             return emptyMap()
         }
@@ -140,7 +150,7 @@ class ActiveFragment : Fragment(R.layout.layout_traffic_list) {
         return connections.groupBy { it.uid }.mapValues { (_, list) ->
             val active = list.filter { it.isActive }
             outboundResolver.summarize(active.ifEmpty { list.sortedByDescending { it.end }.take(10) })
-        }.filterValues { it.isNotEmpty() }
+        }.filterValues { it.isNotEmpty() }.also { lastRouteSummaries = it }
     }
 
     inner class ActiveAdapter : RecyclerView.Adapter<ActiveViewHolder>() {

@@ -34,6 +34,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.core.widget.TextViewCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -74,6 +75,7 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
 
     companion object {
         const val EXTRA_UID = "uid"
+        private const val STATE_SORT = "sort"
 
         private const val SORT_TIME = 0
         private const val SORT_UPLOAD = 1
@@ -124,6 +126,7 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
         setContentView(binding.root)
 
         uid = intent.getIntExtra(EXTRA_UID, -1)
+        sort = savedInstanceState?.getInt(STATE_SORT, SORT_TIME) ?: SORT_TIME
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.connectionList) { v, insets ->
             val bars = insets.getInsets(
@@ -185,12 +188,18 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
     }
 
     override fun onServiceConnected(service: ISagerNetService) {
-        startPolling()
+        // the bind can complete after the page was already left: poll only while it is visible
+        if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) startPolling()
     }
 
     override fun onServiceDisconnected() {
         poller?.cancel()
         poller = null
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_SORT, sort)
     }
 
     override fun onStart() {

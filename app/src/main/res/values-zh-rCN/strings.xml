@@ -53,7 +53,7 @@
 \n直连：%3$s↑ %4$s↓</string>
     <string name="speed">%s/s</string>
     <string name="connection_test_testing">测试中……</string>
-    <string name="connection_test_available">连接成功：HTTPS 握手耗时 %d 毫秒</string>
+    <string name="connection_test_available">连接成功：HTTPS 延迟 %d 毫秒</string>
     <string name="connection_test_error">失败：%s</string>
     <!-- proxy category -->
     <string name="profile_name">配置名称</string>
@@ -202,7 +202,7 @@
     <string name="transproxy_mode">透明代理模式</string>
     <string name="port_transproxy">透明代理端口</string>
     <string name="connection_test_url">连接测试 URL</string>
-    <string name="connection_test_available_http">连接成功：HTTP 握手耗时 %d 毫秒</string>
+    <string name="connection_test_available_http">连接成功：HTTP 延迟 %d 毫秒</string>
     <string name="certificates">证书（链）</string>
     <string name="pinned_peer_certificate_chain_sha256">固定证书链 SHA-256</string>
     <string name="ignore_battery_optimizations">忽略电池优化</string>

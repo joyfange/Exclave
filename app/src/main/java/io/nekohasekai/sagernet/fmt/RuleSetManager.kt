@@ -73,7 +73,18 @@ object RuleSetManager {
     /** Used while building the config: refreshes a missing or stale file (bounded wait), then parses the cache. */
     fun load(url: String): RuleSet? {
         val file = cacheFile(url)
-        if (isStale(file)) {
+        if (file.isFile && isStale(file)) {
+            // a cached copy exists: start with it and refresh in the background, so that (re)connecting
+            // never waits for the download (up to 20 s per set when the network is slow or not up yet);
+            // the new copy is used from the next connect
+            executor.execute {
+                try {
+                    download(url, file, false)
+                } catch (e: Exception) {
+                    Logs.w("rule set $url: refresh failed, keeping the cached copy", e)
+                }
+            }
+        } else if (isStale(file)) {
             try {
                 executor.submit(Callable { download(url, file, false) }).get(DOWNLOAD_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             } catch (e: Exception) {

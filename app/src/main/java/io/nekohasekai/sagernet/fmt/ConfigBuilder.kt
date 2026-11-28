@@ -336,7 +336,10 @@ fun buildV2RayConfig(
                 LogLevel.ERROR -> "error"
                 else -> "none"
             }
-            if (DataStore.logLevel == LogLevel.NONE) {
+            // The access log writes one line per connection to logcat (and wakes the 日志 page) whatever
+            // the error log level is; keep it only for 信息 / 调试. The per-connection tracker of 活动 reads
+            // the access records before they reach the logger, so it does not need them printed.
+            if (DataStore.logLevel < LogLevel.INFO) {
                 access = "none"
             }
         }
@@ -2308,9 +2311,9 @@ fun buildV2RayConfig(
                     probeURL = balancerBean.probeUrl.ifEmpty {
                         DataStore.connectionTestURL
                     }
-                    if (balancerBean.probeInterval > 0) {
-                        probeInterval = "${balancerBean.probeInterval}s"
-                    }
+                    // 0 / empty would fall back to the core's 10 s, i.e. probing every member every 10 s
+                    // around the clock; use the app's own default (300 s) instead
+                    probeInterval = "${balancerBean.probeInterval.takeIf { it > 0 } ?: 300}s"
                     enableConcurrency = true
                     subjectSelector = HashSet(chainOutbounds.map { it.tag })
                 }

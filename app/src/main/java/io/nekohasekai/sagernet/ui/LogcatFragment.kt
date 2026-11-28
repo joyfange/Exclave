@@ -27,6 +27,7 @@ import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import androidx.lifecycle.Lifecycle
 import io.nekohasekai.sagernet.BuildConfig
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
@@ -68,14 +69,30 @@ class LogcatFragment : ToolbarFragment(R.layout.layout_logcat),
         }
 
         (requireActivity() as? MainActivity)?.onBackPressedCallback?.isEnabled = true
+    }
 
+    // The logcat reader runs only while this page is visible. It used to run from the first visit
+    // until the app process died (one more reader per visit), waking up for every log line.
+    @Volatile
+    private var logcatProcess: Process? = null
+
+    override fun onStart() {
+        super.onStart()
+        // `logcat -T 2048` replays the recent lines again, so start from an empty view
+        binding.logsTextView.text = ""
         runOnIoDispatcher {
             streamingLog()
         }
     }
 
+    override fun onStop() {
+        logcatProcess?.destroy()
+        logcatProcess = null
+        super.onStop()
+    }
+
     private suspend fun streamingLog() = onIoDispatcher {
-        val process = try {
+        val process: Process = try {
             ProcessBuilder(
                 listOf("logcat",
                     "-T", "2048",
@@ -98,6 +115,14 @@ class LogcatFragment : ToolbarFragment(R.layout.layout_logcat),
         } catch (_: Exception) {
             return@onIoDispatcher
         }
+        logcatProcess?.destroy()
+        logcatProcess = process
+        if (!isStarted()) {
+            // stopped before the process was up
+            if (logcatProcess === process) logcatProcess = null
+            process.destroy()
+            return@onIoDispatcher
+        }
         val stdout = BufferedReader(InputStreamReader(process.inputStream))
         val bufferedLogLines = arrayListOf<String>()
         var timeLastNotify = System.nanoTime()
@@ -106,6 +131,7 @@ class LogcatFragment : ToolbarFragment(R.layout.layout_logcat),
         try {
             while (true) {
                 val line = stdout.readLine() ?: break
+                if (logcatProcess !== process) break
                 bufferedLogLines.add(line)
                 val timeNow = System.nanoTime()
                 if (
@@ -133,6 +159,7 @@ class LogcatFragment : ToolbarFragment(R.layout.layout_logcat),
                 }
 
                 onMainDispatcher {
+                    if (logcatProcess !== process) return@onMainDispatcher
                     if (binding.logsTextView.lineCount + lineCount > 2048) {
                         binding.logsTextView.text = ""
                     }
@@ -142,10 +169,14 @@ class LogcatFragment : ToolbarFragment(R.layout.layout_logcat),
                     }
                 }
             }
+        } catch (_: IOException) {
+            // the stream is closed when the page stops
         } finally {
-            process?.destroy()
+            process.destroy()
         }
     }
+
+    private fun isStarted() = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
 
     override fun onMenuItemClick(item: MenuItem): Boolean {
         when (item.itemId) {

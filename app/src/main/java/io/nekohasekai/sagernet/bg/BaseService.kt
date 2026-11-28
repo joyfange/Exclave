@@ -53,6 +53,9 @@ import java.net.UnknownHostException
 import com.github.shadowsocks.plugin.PluginManager as ShadowsocksPluginPluginManager
 import io.nekohasekai.sagernet.aidl.AppStats as AidlAppStats
 
+/** Max. connections returned by getConnections in one binder transaction. */
+private const val MAX_CONNECTIONS = 500
+
 class BaseService {
 
     enum class State(val canStop: Boolean = false) {
@@ -378,10 +381,14 @@ class BaseService {
             } catch (e: Exception) {
                 Logs.w(e)
             }
-            // keep the binder transaction small
-            if (list.size > 1000) {
-                list.sortByDescending { it.start }
-                return ConnectionInfoList(list.subList(0, 1000).toList())
+            // keep the binder transaction well below the 1 MB binder buffer (~0.5 KB per entry):
+            // active connections first, then the most recently closed ones
+            if (list.size > MAX_CONNECTIONS) {
+                val (activeList, closedList) = list.partition { it.isActive }
+                val result = ArrayList<ConnectionInfo>(MAX_CONNECTIONS)
+                activeList.sortedByDescending { it.start }.take(MAX_CONNECTIONS).let { result.addAll(it) }
+                closedList.sortedByDescending { it.end }.take(MAX_CONNECTIONS - result.size).let { result.addAll(it) }
+                return ConnectionInfoList(result)
             }
             return ConnectionInfoList(list)
         }

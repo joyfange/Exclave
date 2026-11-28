@@ -65,6 +65,9 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
             false
         }
         if (supported && ContextCompat.checkSelfPermission(context, GET_INSTALLED_APPS) != PackageManager.PERMISSION_GRANTED) {
+            // ask once per app start, not every time 流量 is opened after the user declined
+            if (appListPermissionAsked) return
+            appListPermissionAsked = true
             requestAppListPermission.launch(GET_INSTALLED_APPS)
         }
     }
@@ -204,8 +207,11 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
                             selectProfile.launch(Intent(requireContext(), ProfileSelectActivity::class.java))
                         },
                         onCreated = { count ->
-                            snackbar(getString(R.string.route_wizard_created, count)).show()
-                            (requireActivity() as MainActivity).ruleCreated()
+                            // the rules are saved in the background; the page may be gone by then
+                            if (isAdded) {
+                                snackbar(getString(R.string.route_wizard_created, count)).show()
+                                (requireActivity() as MainActivity).ruleCreated()
+                            }
                         },
                         openEditor = { intent -> createRule.launch(intent) },
                     ).start((requireActivity() as MainActivity).connection.service)
@@ -219,6 +225,7 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
 
     private companion object {
         const val GET_INSTALLED_APPS = "com.android.permission.GET_INSTALLED_APPS"
+        var appListPermissionAsked = false
     }
 
 }

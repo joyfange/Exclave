@@ -17,6 +17,7 @@
 
 package io.nekohasekai.sagernet.ui
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.widget.LinearLayout
@@ -75,6 +76,9 @@ class RouteWizard(
             val appLabel = packageName?.let { PackageCache.loadLabel(it) } ?: "UID $uid"
             val candidates = buildCandidates(connections, appLabel)
             onMainDispatcher {
+                // the page may have been left while the connections were collected
+                val activity = context as? Activity
+                if (activity != null && (activity.isFinishing || activity.isDestroyed)) return@onMainDispatcher
                 show(appLabel, candidates, connections.isEmpty())
             }
         }
