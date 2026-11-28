@@ -46,6 +46,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
@@ -1730,7 +1731,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                 shareButton.isGone = parent.select
 
                 // narrower action buttons in the two-column layout
-                val buttonPadding = dp2px(if (columns > 1) 6 else 12)
+                val buttonPadding = dp2px(if (columns > 1) 5 else 12)
                 editButton.setPadding(buttonPadding, buttonPadding, buttonPadding, buttonPadding)
                 shareLayer.setPadding(buttonPadding, buttonPadding, buttonPadding, buttonPadding)
                 deleteButton.setPadding(buttonPadding, buttonPadding, buttonPadding, buttonPadding)
@@ -1745,6 +1746,11 @@ class ConfigurationFragment @JvmOverloads constructor(
 
                 selectedView.visibility = if (isSelected) View.VISIBLE else View.INVISIBLE
                 deleteButton.isEnabled = !isStarted
+                if (columns > 1) (view as? MaterialCardView)?.apply {
+                    // two-column card: the selected node also gets a border
+                    strokeColor = if (isSelected) context.getColorAttr(R.attr.selectedColorPrimary) else Color.TRANSPARENT
+                    strokeWidth = if (isSelected) dp2px(2) else 0
+                }
             }
 
             fun updateState(proxyEntity: ProxyEntity) {
@@ -1900,6 +1906,14 @@ class ConfigurationFragment @JvmOverloads constructor(
                     FormatFileSizeCompat.formatFileSize(view.context, rx, DataStore.useIECUnit)
                 ) else ""
                 if (proxyEntity.status <= 0) profileStatus.text = ""
+                if (proxyEntity.status == 1) {
+                    // latency color: green / yellow / red
+                    profileStatus.setTextColor(view.context.getColour(when {
+                        proxyEntity.ping <= 500 -> R.color.material_green_500
+                        proxyEntity.ping <= 1500 -> R.color.material_amber_700
+                        else -> R.color.material_red_500
+                    }))
+                }
             }
 
             fun showCode(link: String) {

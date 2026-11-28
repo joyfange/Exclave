@@ -21,12 +21,14 @@ package io.nekohasekai.sagernet.ui
 
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.Toolbar
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
@@ -46,8 +48,30 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
     lateinit var binding: LayoutTrafficBinding
     lateinit var adapter: TrafficAdapter
 
+    // MIUI / HyperOS hide other apps from the package list until this permission is granted,
+    // which leaves the 活动 / 统计 rows without app names and icons ("UID 10xxx").
+    private val requestAppListPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted && PackageCache.registered.get()) runOnDefaultDispatcher {
+            PackageCache.reload()
+        }
+    }
+
+    private fun checkAppListPermission() {
+        val context = requireContext()
+        val supported = try {
+            context.packageManager.getPermissionInfo(GET_INSTALLED_APPS, 0)
+            true
+        } catch (_: Exception) {
+            false
+        }
+        if (supported && ContextCompat.checkSelfPermission(context, GET_INSTALLED_APPS) != PackageManager.PERMISSION_GRANTED) {
+            requestAppListPermission.launch(GET_INSTALLED_APPS)
+        }
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        if (savedInstanceState == null) checkAppListPermission()
 
         toolbar.setTitle(R.string.menu_traffic)
         toolbar.inflateMenu(R.menu.traffic_menu)
@@ -190,6 +214,11 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
             return true
         }
 
+    }
+
+
+    private companion object {
+        const val GET_INSTALLED_APPS = "com.android.permission.GET_INSTALLED_APPS"
     }
 
 }

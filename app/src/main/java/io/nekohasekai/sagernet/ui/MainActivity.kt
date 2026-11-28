@@ -43,6 +43,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.setPadding
 import androidx.core.view.updatePadding
+import androidx.drawerlayout.widget.DrawerLayout
 import androidx.preference.PreferenceDataStore
 import com.google.android.material.bottomappbar.BottomAppBar.FAB_ALIGNMENT_MODE_CENTER
 import com.google.android.material.bottomappbar.BottomAppBar.FAB_ALIGNMENT_MODE_END
@@ -118,6 +119,15 @@ class MainActivity : ThemedActivity(),
             binding.drawerLayout.removeView(binding.navView)
         }
         navigation.setNavigationItemSelectedListener(this)
+        binding.drawerLayout.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
+            override fun onDrawerClosed(drawerView: View) {
+                val id = pendingNavigationId
+                if (id != 0) {
+                    pendingNavigationId = 0
+                    displayFragmentWithId(id)
+                }
+            }
+        })
         if (resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
             ViewCompat.setOnApplyWindowInsetsListener(navigation) { v, insets ->
                 val bars = insets.getInsets(
@@ -337,8 +347,15 @@ class MainActivity : ThemedActivity(),
             ).show()
     }
 
+    // Page picked in the drawer, shown once the drawer has finished closing so that building
+    // the new page does not stall the close animation.
+    private var pendingNavigationId = 0
+
     override fun onNavigationItemSelected(item: MenuItem): Boolean {
-        if (item.isChecked) binding.drawerLayout.closeDrawers() else {
+        if (item.isChecked) binding.drawerLayout.closeDrawers() else if (binding.drawerLayout.isOpen) {
+            pendingNavigationId = item.itemId
+            binding.drawerLayout.closeDrawers()
+        } else {
             return displayFragmentWithId(item.itemId)
         }
         return true

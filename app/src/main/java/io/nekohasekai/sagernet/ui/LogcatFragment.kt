@@ -117,23 +117,26 @@ class LogcatFragment : ToolbarFragment(R.layout.layout_logcat),
                 timeout = 1000000000L * 5 / 2
                 timeLastNotify = timeNow
 
+                // Build the (colored) text here on the IO thread; the main thread only appends it.
+                val lines = if (bufferedLogLines.size > 2048) {
+                    bufferedLogLines.subList(bufferedLogLines.size - 2048, bufferedLogLines.size)
+                } else {
+                    bufferedLogLines
+                }
+                val lineCount = lines.size
+                val joined = lines.joinToString(separator = "\n", postfix = "\n")
+                bufferedLogLines.clear()
+                val text: CharSequence = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    ColorUtils.ansiEscapeToSpannable(binding.root.context, joined)
+                } else {
+                    joined
+                }
+
                 onMainDispatcher {
-                    if (binding.logsTextView.lineCount + bufferedLogLines.size > 2048) {
+                    if (binding.logsTextView.lineCount + lineCount > 2048) {
                         binding.logsTextView.text = ""
-                        if (bufferedLogLines.size > 2048) {
-                            bufferedLogLines.drop(bufferedLogLines.size - 2048)
-                        }
                     }
-                    binding.logsTextView.append(
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                            ColorUtils.ansiEscapeToSpannable(binding.root.context,
-                                bufferedLogLines.joinToString(separator = "\n", postfix = "\n")
-                            )
-                        } else {
-                            bufferedLogLines.joinToString(separator = "\n", postfix = "\n")
-                        }
-                    )
-                    bufferedLogLines.clear()
+                    binding.logsTextView.append(text)
                     binding.logsScrollView.post {
                         binding.logsScrollView.fullScroll(View.FOCUS_DOWN)
                     }
