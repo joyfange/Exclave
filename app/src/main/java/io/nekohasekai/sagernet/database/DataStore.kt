@@ -296,12 +296,14 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     // 背景皮肤 (see utils/SkinManager); 0 = no image
     var skinImageVersion by configurationStore.long(Key.SKIN_IMAGE_VERSION)
     var skinBlur by configurationStore.int(Key.SKIN_BLUR) { SkinManager.BLUR_DEFAULT }
-    var skinDim by configurationStore.int(Key.SKIN_DIM) { SkinManager.DIM_DEFAULT }
-    var skinCardAlpha by configurationStore.int(Key.SKIN_CARD_ALPHA) { SkinManager.CARD_ALPHA_DEFAULT }
+    var skinDimDay by configurationStore.int(Key.SKIN_DIM_DAY) { SkinManager.DIM_DAY_DEFAULT }
+    var skinDimNight by configurationStore.int(Key.SKIN_DIM_NIGHT) { SkinManager.DIM_NIGHT_DEFAULT }
+    var skinCardStyle by configurationStore.stringToInt(Key.SKIN_CARD_STYLE) { SkinManager.STYLE_FROST }
+    var skinCardTintDay by configurationStore.int(Key.SKIN_CARD_TINT_DAY) { SkinManager.CARD_TINT_DAY_DEFAULT }
+    var skinCardTintNight by configurationStore.int(Key.SKIN_CARD_TINT_NIGHT) { SkinManager.CARD_TINT_NIGHT_DEFAULT }
     var skinScope by configurationStore.stringToInt(Key.SKIN_SCOPE) { SkinManager.SCOPE_MAIN }
     var skinBarAlpha by configurationStore.int(Key.SKIN_BAR_ALPHA) { SkinManager.BAR_ALPHA_DEFAULT }
     var skinDrawerAlpha by configurationStore.int(Key.SKIN_DRAWER_ALPHA) { SkinManager.DRAWER_ALPHA_DEFAULT }
-    var skinTextShadow by configurationStore.boolean(Key.SKIN_TEXT_SHADOW) { true }
     var fontScale by configurationStore.stringToInt(Key.FONT_SCALE) { 100 }
     var showGroupName by configurationStore.boolean(Key.SHOW_GROUP_NAME)
 

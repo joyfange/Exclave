@@ -372,9 +372,12 @@ class MainActivity : ThemedActivity(),
     override fun onSkinStateChanged() {
         if (!::binding.isInitialized) return
         val primary = getColorAttr(androidx.appcompat.R.attr.colorPrimary)
-        val translucent = skinApplied && DataStore.skinBarAlpha < 100
+        val look = skinLook?.takeIf { skinApplied }
+        val translucent = look != null && android.graphics.Color.alpha(look.bottomBarColor) < 255
+        // a plain tint (with the same contrast floor as the top bar): the FAB cradle is part of this
+        // bar's own shape drawable, which a frost drawable would replace
         binding.stats.backgroundTint = android.content.res.ColorStateList.valueOf(
-            if (translucent) SkinManager.barColor(primary) else primary
+            if (translucent) look!!.bottomBarColor else primary
         )
         binding.stats.elevation = if (translucent) 0f else statsElevation
     }

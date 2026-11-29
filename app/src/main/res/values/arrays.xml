@@ -382,6 +382,11 @@
         <item>@string/disable</item>
         <item>@string/auto</item>
     </string-array>
+    <string-array name="skin_card_style">
+        <item>@string/skin_card_style_frost</item>
+        <item>@string/skin_card_style_translucent</item>
+        <item>@string/skin_card_style_solid</item>
+    </string-array>
     <string-array name="skin_scope">
         <item>@string/skin_scope_main</item>
         <item>@string/skin_scope_all</item>

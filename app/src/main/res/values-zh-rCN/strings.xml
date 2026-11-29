@@ -658,25 +658,31 @@
     <string name="route_rule_set_unavailable">已忽略 %s：规则集无法下载或解析</string>
     <string name="route_wizard_save">保存</string>
     <string name="skin_settings">背景皮肤</string>
-    <string name="skin_settings_summary">背景图片、模糊、卡片和工具栏不透明度、字体大小</string>
+    <string name="skin_settings_summary">背景图片、毛玻璃卡片、工具栏不透明度、字体大小</string>
     <string name="skin_image">背景图片</string>
     <string name="skin_pick">选择背景图片</string>
     <string name="skin_pick_summary">未设置</string>
     <string name="skin_pick_set">已设置，点击更换</string>
     <string name="skin_processing">正在处理…</string>
     <string name="skin_clear">清除背景</string>
-    <string name="skin_blur">模糊程度</string>
-    <string name="skin_blur_summary">0 = 不模糊</string>
-    <string name="skin_dim">暗度</string>
-    <string name="skin_dim_summary" formatted="false">图片上的遮罩强度（%），保证文字清晰：日间为浅色遮罩，夜间为更深的黑色遮罩</string>
-    <string name="skin_card_alpha">卡片不透明度</string>
-    <string name="skin_card_alpha_summary" formatted="false">列表卡片的不透明度（%）</string>
+    <string name="skin_blur">背景模糊</string>
+    <string name="skin_blur_summary">卡片之间露出的背景的模糊程度（0 = 清晰）；卡片本身始终是强毛玻璃</string>
     <string name="skin_bar_alpha">工具栏不透明度</string>
     <string name="skin_bar_alpha_summary" formatted="false">顶部工具栏、状态栏区域和底栏的不透明度（%）</string>
     <string name="skin_drawer_alpha">侧边栏不透明度</string>
     <string name="skin_drawer_alpha_summary" formatted="false">侧边导航栏的不透明度（%）</string>
-    <string name="skin_text_shadow">文字阴影</string>
-    <string name="skin_text_shadow_summary">在卡片和工具栏文字后加柔和阴影，卡片透明时也能看清</string>
+    <string name="skin_card_style">卡片样式</string>
+    <string name="skin_card_style_frost">毛玻璃</string>
+    <string name="skin_card_style_translucent">半透明</string>
+    <string name="skin_card_style_solid">纯色</string>
+    <string name="skin_card_tint_day">卡片透明度（白天）</string>
+    <string name="skin_card_tint_day_summary" formatted="false">卡片白色底色的浓度（%，越大越不透明）；图片会影响文字清晰时自动调高。夜间模式有单独的数值</string>
+    <string name="skin_card_tint_night">卡片透明度（夜间）</string>
+    <string name="skin_card_tint_night_summary" formatted="false">卡片深色底色的浓度（%，越大越不透明）；图片会影响文字清晰时自动调高。白天模式有单独的数值</string>
+    <string name="skin_dim_day">背景暗度（白天）</string>
+    <string name="skin_dim_day_summary" formatted="false">白天模式下图片上的浅色薄纱（%），数值低时保留图片原本的颜色。夜间模式有单独的数值</string>
+    <string name="skin_dim_night">背景暗度（夜间）</string>
+    <string name="skin_dim_night_summary" formatted="false">夜间模式下图片上的深色遮罩（%）。白天模式有单独的数值</string>
     <string name="skin_scope">应用范围</string>
     <string name="skin_scope_main">仅主页（节点列表）</string>
     <string name="skin_scope_all">所有页面</string>

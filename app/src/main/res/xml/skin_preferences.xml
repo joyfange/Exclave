@@ -13,35 +13,66 @@
             app:key="skinClear"
             app:persistent="false"
             app:title="@string/skin_clear" />
+        <io.nekohasekai.sagernet.widget.SimpleMenuPreference
+            app:defaultValue="0"
+            app:entries="@array/skin_card_style"
+            app:entryValues="@array/int_array_3"
+            app:icon="@drawable/ic_baseline_layers_24"
+            app:key="skinCardStyle"
+            app:singleLineTitle="false"
+            app:title="@string/skin_card_style"
+            app:useSimpleSummaryProvider="true" />
+        <!-- per mode: only the current mode's slider is shown (SkinSettingsFragment) -->
+        <SeekBarPreference
+            android:max="100"
+            app:defaultValue="72"
+            app:icon="@drawable/ic_baseline_layers_24"
+            app:key="skinCardTintDay"
+            app:min="0"
+            app:showSeekBarValue="true"
+            app:summary="@string/skin_card_tint_day_summary"
+            app:title="@string/skin_card_tint_day"
+            app:updatesContinuously="true" />
+        <SeekBarPreference
+            android:max="100"
+            app:defaultValue="65"
+            app:icon="@drawable/ic_baseline_layers_24"
+            app:key="skinCardTintNight"
+            app:min="0"
+            app:showSeekBarValue="true"
+            app:summary="@string/skin_card_tint_night_summary"
+            app:title="@string/skin_card_tint_night"
+            app:updatesContinuously="true" />
+        <SeekBarPreference
+            android:max="50"
+            app:defaultValue="10"
+            app:icon="@drawable/ic_baseline_wb_sunny_24"
+            app:key="skinDimDay"
+            app:min="0"
+            app:showSeekBarValue="true"
+            app:summary="@string/skin_dim_day_summary"
+            app:title="@string/skin_dim_day"
+            app:updatesContinuously="true" />
+        <SeekBarPreference
+            android:max="80"
+            app:defaultValue="25"
+            app:icon="@drawable/ic_baseline_wb_sunny_24"
+            app:key="skinDimNight"
+            app:min="0"
+            app:showSeekBarValue="true"
+            app:summary="@string/skin_dim_night_summary"
+            app:title="@string/skin_dim_night"
+            app:updatesContinuously="true" />
         <SeekBarPreference
             android:max="25"
-            app:defaultValue="10"
-            app:updatesContinuously="true"
+            app:defaultValue="3"
             app:icon="@drawable/ic_baseline_texture_24"
             app:key="skinBlur"
             app:min="0"
             app:showSeekBarValue="true"
             app:summary="@string/skin_blur_summary"
-            app:title="@string/skin_blur" />
-        <SeekBarPreference
-            android:max="80"
-            app:defaultValue="30"
-            app:updatesContinuously="true"
-            app:icon="@drawable/ic_baseline_wb_sunny_24"
-            app:key="skinDim"
-            app:min="0"
-            app:showSeekBarValue="true"
-            app:summary="@string/skin_dim_summary"
-            app:title="@string/skin_dim" />
-        <SeekBarPreference
-            android:max="100"
-            app:defaultValue="70"
-            app:icon="@drawable/ic_baseline_layers_24"
-            app:key="skinCardAlpha"
-            app:min="0"
-            app:showSeekBarValue="true"
-            app:summary="@string/skin_card_alpha_summary"
-            app:title="@string/skin_card_alpha" />
+            app:title="@string/skin_blur"
+            app:updatesContinuously="true" />
         <SeekBarPreference
             android:max="100"
             app:defaultValue="65"
@@ -61,12 +92,6 @@
             app:showSeekBarValue="true"
             app:summary="@string/skin_drawer_alpha_summary"
             app:title="@string/skin_drawer_alpha" />
-        <SwitchPreference
-            app:defaultValue="true"
-            app:icon="@drawable/ic_baseline_center_focus_weak_24"
-            app:key="skinTextShadow"
-            app:summary="@string/skin_text_shadow_summary"
-            app:title="@string/skin_text_shadow" />
         <io.nekohasekai.sagernet.widget.SimpleMenuPreference
             app:defaultValue="0"
             app:entries="@array/skin_scope"

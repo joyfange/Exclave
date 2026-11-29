@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 背景皮肤: marks frosted cards and the RecyclerView frost decoration (SkinManager) -->
+    <item name="skin_frost" type="id" />
+</resources>

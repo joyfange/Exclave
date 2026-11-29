@@ -22,6 +22,7 @@ package io.nekohasekai.sagernet.ui
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
@@ -37,6 +38,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
+import androidx.preference.PreferenceFragmentCompat
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.snackbar.Snackbar
 import io.nekohasekai.sagernet.database.DataStore
@@ -62,10 +64,10 @@ abstract class ThemedActivity : AppCompatActivity {
 
     private val setNavigationBarColor = DataStore.setNavigationBarColor
 
-    /** True when this activity draws the background skin (then [skinCardColor] is the card color, null = unchanged). */
+    /** True when this activity draws the background skin (then [skinLook] says how cards and bars are drawn). */
     var skinApplied = false
         private set
-    var skinCardColor: Int? = null
+    var skinLook: SkinManager.Look? = null
         private set
     /** True when the window background is the transparent skin overlay (the activity may show the skin). */
     var skinWanted = false
@@ -110,6 +112,14 @@ abstract class ThemedActivity : AppCompatActivity {
                     if (f is ToolbarFragment) setSkinPage(skinAllowsPage(f))
                 }
             }, false)
+            // settings lists (also nested ones) draw their text straight on the background: give them one
+            // frosted panel behind their rows
+            supportFragmentManager.registerFragmentLifecycleCallbacks(object :
+                FragmentManager.FragmentLifecycleCallbacks() {
+                override fun onFragmentViewCreated(fm: FragmentManager, f: Fragment, v: View, savedInstanceState: Bundle?) {
+                    if (f is PreferenceFragmentCompat && skinApplied) SkinManager.stylePanelList(f.listView)
+                }
+            }, true)
         }
         Theme.applyNightTheme()
 
@@ -188,14 +198,14 @@ abstract class ThemedActivity : AppCompatActivity {
         if (bitmap != null) {
             window.setBackgroundDrawable(SkinManager.createDrawable(bitmap))
             skinApplied = true
-            skinCardColor = SkinManager.cardColor(this)
+            skinLook = SkinManager.look(this)
         } else {
             // the image could not be read: plain background instead of a transparent window
             window.setBackgroundDrawable(ColorDrawable(com.google.android.material.color.MaterialColors.getColor(
                 this, android.R.attr.colorBackground, 0
             )))
             skinApplied = false
-            skinCardColor = null
+            skinLook = null
         }
         onSkinStateChanged()
     }
@@ -211,6 +221,24 @@ abstract class ThemedActivity : AppCompatActivity {
         window.setBackgroundDrawable(SkinManager.createDrawable(bitmap, veil))
     }
 
+    /**
+     * A card / toolbar setting changed on this screen (背景皮肤 page): recompute the look, restyle the bars
+     * and redraw the lists, without re-baking or recreating.
+     */
+    fun refreshSkinLook() {
+        if (!skinApplied) return
+        skinLook = SkinManager.look(this)
+        onSkinStateChanged()
+        findViewById<View>(android.R.id.content)?.let { root ->
+            styleSkinBars(root)
+            fun walk(v: View) {
+                if (v is androidx.recyclerview.widget.RecyclerView) v.invalidate()
+                if (v is android.view.ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+            }
+            walk(root)
+        }
+    }
+
     override fun onContentChanged() {
         super.onContentChanged()
         if (skinApplied) findViewById<View>(android.R.id.content)?.let { styleSkinBars(it) }
@@ -223,11 +251,12 @@ abstract class ThemedActivity : AppCompatActivity {
      */
     fun styleSkinBars(root: View) {
         if (!skinApplied) return
+        val look = skinLook ?: return
         val primary = getColorAttr(androidx.appcompat.R.attr.colorPrimary)
-        val translucent = DataStore.skinBarAlpha < 100
-        val color = if (translucent) SkinManager.barColor(primary) else primary
+        val translucent = look.barTranslucent
         root.findViewById<AppBarLayout>(R.id.appbar)?.let { bar ->
-            bar.setBackgroundColor(color)
+            // 毛玻璃: frost + colorPrimary tint lined up with the window; otherwise colorPrimary at 工具栏不透明度
+            if (translucent) bar.background = SkinManager.barBackground(bar, look) else bar.setBackgroundColor(primary)
             if (translucent) {
                 bar.stateListAnimator = null // its elevation shadow would show through
                 bar.elevation = 0f
@@ -236,12 +265,13 @@ abstract class ThemedActivity : AppCompatActivity {
             }
             bar.findViewById<View>(R.id.toolbar)?.let { toolbar ->
                 if (translucent) toolbar.background = null else toolbar.setBackgroundColor(primary)
-                if (translucent) toolbar.post { SkinManager.applyTextShadow(toolbar) }
+                // halo only as a fallback when the bar tint is too thin to carry white text
+                if (look.barShadow) toolbar.post { SkinManager.applyTextShadow(toolbar) }
             }
         }
         for (id in intArrayOf(R.id.group_tab, R.id.tools_tab, R.id.traffic_tab)) {
             root.findViewById<View>(id)?.let { tab ->
-                tab.setBackgroundColor(color)
+                if (translucent) tab.background = SkinManager.barBackground(tab, look) else tab.setBackgroundColor(primary)
                 tab.elevation = if (translucent) 0f else dp2pxf(4)
             }
         }
@@ -252,7 +282,8 @@ abstract class ThemedActivity : AppCompatActivity {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || !setNavigationBarColor) return
         val base = getColorAttr(androidx.appcompat.R.attr.colorPrimaryDark)
         @Suppress("DEPRECATION")
-        window.navigationBarColor = if (skinApplied) SkinManager.barColor(base) else base
+        val alpha = skinLook?.takeIf { skinApplied }?.let { Color.alpha(it.bottomBarColor) } ?: 255
+        window.navigationBarColor = androidx.core.graphics.ColorUtils.setAlphaComponent(base, Color.alpha(base) * alpha / 255)
     }
 
     /**
