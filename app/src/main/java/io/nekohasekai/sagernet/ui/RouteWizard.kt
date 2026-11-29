@@ -36,6 +36,7 @@ import io.nekohasekai.sagernet.aidl.ConnectionInfo
 import io.nekohasekai.sagernet.aidl.ISagerNetService
 import io.nekohasekai.sagernet.database.ProfileManager
 import io.nekohasekai.sagernet.database.RuleEntity
+import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.ktx.Logs
 import io.nekohasekai.sagernet.ktx.dp2px
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
@@ -52,10 +53,12 @@ class RouteWizard(
     private val packageName: String?,
     /** launches ProfileSelectActivity; the host passes the result to [onProfilePicked] */
     private val pickProfile: () -> Unit,
-    /** called on the main thread after rules were saved */
-    private val onCreated: (Int) -> Unit,
+    /** called on the main thread after saving: rules created, entries skipped because identical ones exist */
+    private val onCreated: (Int, Int) -> Unit,
     /** opens the route editor with the given intent */
     private val openEditor: (Intent) -> Unit,
+    /** a host (domain or IP) to pre-check, e.g. from a long-pressed connection; the app is then left unchecked */
+    private val presetHost: String? = null,
 ) {
 
     private class Candidate(val type: Int, val value: String, val label: String, var checked: Boolean)
@@ -77,11 +80,19 @@ class RouteWizard(
         private const val KEY_OUTBOUND = "outbound"
         private const val KEY_OTHER_NAME = "otherName"
         private const val KEY_PICKING = "picking"
+        private const val KEY_TOP = "top"
+
+        /** Snackbar text after saving. */
+        fun resultMessage(context: Context, created: Int, skipped: Int): String = when {
+            created == 0 -> context.getString(R.string.route_wizard_all_exist)
+            skipped > 0 -> context.getString(R.string.route_wizard_created_skipped, created, skipped)
+            else -> context.getString(R.string.route_wizard_created, created)
+        }
 
         /** Re-creates a wizard saved by [saveState], e.g. after a rotation; call [restore] on it. */
         fun fromState(
             context: Context, state: Bundle,
-            pickProfile: () -> Unit, onCreated: (Int) -> Unit, openEditor: (Intent) -> Unit,
+            pickProfile: () -> Unit, onCreated: (Int, Int) -> Unit, openEditor: (Intent) -> Unit,
         ) = RouteWizard(
             context, state.getInt(KEY_UID), state.getString(KEY_PACKAGE), pickProfile, onCreated, openEditor
         )
@@ -94,6 +105,7 @@ class RouteWizard(
     private var outbound = 0L
     private var otherName: String? = null
     private var picking = false
+    private var top = true
     private var outboundButtons: List<MaterialRadioButton> = emptyList()
 
     fun start(service: ISagerNetService?) {
@@ -135,6 +147,7 @@ class RouteWizard(
             putLong(KEY_OUTBOUND, outbound)
             putString(KEY_OTHER_NAME, otherName)
             putBoolean(KEY_PICKING, picking)
+            putBoolean(KEY_TOP, top)
         }
     }
 
@@ -151,6 +164,7 @@ class RouteWizard(
         outbound = state.getLong(KEY_OUTBOUND)
         otherName = state.getString(KEY_OTHER_NAME)
         picking = state.getBoolean(KEY_PICKING)
+        top = state.getBoolean(KEY_TOP, true)
         show(state.getInt(KEY_OUTBOUND_INDEX))
     }
 
@@ -195,7 +209,7 @@ class RouteWizard(
             Candidate(
                 TYPE_APP, packageName ?: uid.toString(),
                 context.getString(R.string.route_wizard_app, if (packageName != null) "$appLabel ($packageName)" else appLabel),
-                true
+                presetHost.isNullOrEmpty()
             )
         )
         val domainCount = LinkedHashMap<String, Int>()
@@ -235,7 +249,28 @@ class RouteWizard(
         for ((ip, count) in ipCount.entries.sortedByDescending { it.value }) {
             result.add(Candidate(TYPE_IP, ip, context.getString(R.string.route_wizard_ip, ip, count), false))
         }
-        return if (result.size > 101) result.subList(0, 101) else result
+        val capped = if (result.size > 101) ArrayList(result.subList(0, 101)) else result
+        val preset = presetHost?.trim()?.lowercase()?.removePrefix("[")?.removeSuffix("]")
+        if (!preset.isNullOrEmpty()) {
+            val isIp = ConnectionUtils.isIP(preset)
+            val value = when {
+                isIp -> preset
+                ConnectionUtils.baseDomain(preset) == preset -> "domain:$preset"
+                else -> "full:$preset"
+            }
+            val existing = capped.firstOrNull { it.value == value }
+            if (existing != null) {
+                existing.checked = true
+            } else {
+                val label = when {
+                    isIp -> context.getString(R.string.route_wizard_ip, preset, 1)
+                    value.startsWith("domain:") -> context.getString(R.string.route_wizard_suffix, preset, 1)
+                    else -> context.getString(R.string.route_wizard_domain, preset, 1)
+                }
+                capped.add(1, Candidate(if (isIp) TYPE_IP else TYPE_DOMAIN, value, label, true))
+            }
+        }
+        return capped
     }
 
     private fun show(outboundIndex: Int) {
@@ -308,6 +343,11 @@ class RouteWizard(
             if (otherButton.isChecked && outbound > 0L) launchPick()
         }
         root.addView(group)
+        root.addView(MaterialCheckBox(context).apply {
+            setText(R.string.route_wizard_top)
+            isChecked = top
+            setOnCheckedChangeListener { _, checked -> top = checked }
+        })
         root.addView(TextView(context).apply {
             setText(R.string.route_wizard_note)
             TextViewCompat.setTextAppearance(this, androidx.appcompat.R.style.TextAppearance_AppCompat_Caption)
@@ -339,7 +379,7 @@ class RouteWizard(
                 return@setOnClickListener
             }
             dismiss()
-            save(appLabel, app, domains, ips, outbound)
+            save(appLabel, app, domains, ips, outbound, top, false)
         }
         dialog.getButton(android.content.DialogInterface.BUTTON_NEUTRAL).setOnClickListener {
             if (otherPending()) {
@@ -361,8 +401,36 @@ class RouteWizard(
         }
     }
 
-    private fun save(appLabel: String, app: Boolean, domains: List<String>, ips: List<String>, outbound: Long) {
+    private fun save(
+        appLabel: String, app: Boolean, domains: List<String>, ips: List<String>, outbound: Long,
+        top: Boolean, shadowConfirmed: Boolean,
+    ) {
         runOnDefaultDispatcher {
+            val appPackages = if (app && packageName != null) setOf(packageName) else emptySet()
+            val appCustom = if (app && packageName == null) setOf(uid.toString()) else emptySet()
+            val existing = try {
+                SagerDatabase.rulesDao.enabledRules()
+            } catch (e: Exception) {
+                Logs.w(e)
+                emptyList()
+            }
+
+            // identical entries: an enabled rule for the same app(s) and outbound without other conditions
+            // already lists them, so adding them again would change nothing
+            val same = existing.filter {
+                it.outbound == outbound && it.packages.toSet() == appPackages &&
+                        it.customPackageNames.toSet() == appCustom && RouteShadow.isPlain(it)
+            }
+            val knownDomains = same.filter { it.ip.isBlank() }.flatMapTo(HashSet()) { RouteShadow.lines(it.domains) }
+            val knownIps = same.filter { it.domains.isBlank() }.flatMapTo(HashSet()) { RouteShadow.lines(it.ip) }
+            val newDomains = domains.filter { it !in knownDomains }
+            val newIps = ips.filter { it !in knownIps }
+            var skipped = (domains.size - newDomains.size) + (ips.size - newIps.size)
+            val appOnly = domains.isEmpty() && ips.isEmpty()
+            if (appOnly && same.any { it.domains.isBlank() && it.ip.isBlank() && it.ruleSets.isBlank() }) {
+                skipped = 1
+            }
+
             fun RuleEntity.applyApp() {
                 if (!app) return
                 if (packageName != null) {
@@ -372,34 +440,67 @@ class RouteWizard(
                 }
             }
             val rules = ArrayList<RuleEntity>()
-            if (domains.isNotEmpty()) {
+            if (newDomains.isNotEmpty()) {
                 rules.add(RuleEntity(
                     name = context.getString(R.string.route_bypass_domain, appLabel),
-                    domains = domains.joinToString("\n"),
+                    domains = newDomains.joinToString("\n"),
                     outbound = outbound,
                     enabled = true,
                 ).apply { applyApp() })
             }
-            if (ips.isNotEmpty()) {
+            if (newIps.isNotEmpty()) {
                 rules.add(RuleEntity(
                     name = context.getString(R.string.route_bypass_ip, appLabel),
-                    ip = ips.joinToString("\n"),
+                    ip = newIps.joinToString("\n"),
                     outbound = outbound,
                     enabled = true,
                 ).apply { applyApp() })
             }
-            if (rules.isEmpty()) {
+            if (appOnly && skipped == 0) {
                 rules.add(RuleEntity(
                     name = context.getString(R.string.route_for, appLabel),
                     outbound = outbound,
                     enabled = true,
                 ).apply { applyApp() })
             }
-            for (rule in rules) {
-                ProfileManager.createRule(rule)
+            if (rules.isEmpty()) {
+                onMainDispatcher { onCreated(0, skipped) }
+                return@runOnDefaultDispatcher
+            }
+
+            if (!top && !shadowConfirmed) {
+                // appended at the end: warn when an earlier enabled rule with another outbound already
+                // catches everything the new rule would match
+                val shadowing = existing.filter { rule ->
+                    rule.outbound != outbound && rules.any { RouteShadow.covers(rule, it) }
+                }.map { it.displayName() }.distinct()
+                if (shadowing.isNotEmpty()) {
+                    onMainDispatcher {
+                        val activity = context as? Activity
+                        if (activity != null && (activity.isFinishing || activity.isDestroyed)) return@onMainDispatcher
+                        val names = shadowing.take(3).joinToString("、") + if (shadowing.size > 3) "…" else ""
+                        MaterialAlertDialogBuilder(context)
+                            .setTitle(R.string.route_wizard_shadow_title)
+                            .setMessage(context.getString(R.string.route_wizard_shadow_message, names))
+                            .setPositiveButton(R.string.route_wizard_top_short) { _, _ ->
+                                save(appLabel, app, domains, ips, outbound, true, true)
+                            }
+                            .setNeutralButton(R.string.route_wizard_save_anyway) { _, _ ->
+                                save(appLabel, app, domains, ips, outbound, false, true)
+                            }
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .show()
+                    }
+                    return@runOnDefaultDispatcher
+                }
+            }
+
+            // inserted at the top in reverse, so the domain rule still comes before the IP rule
+            for (rule in if (top) rules.asReversed() else rules) {
+                ProfileManager.createRule(rule, top = top)
             }
             onMainDispatcher {
-                onCreated(rules.size)
+                onCreated(rules.size, skipped)
             }
         }
     }

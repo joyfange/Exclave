@@ -394,15 +394,18 @@ class MainActivity : ThemedActivity(),
         return true
     }
 
-    fun ruleCreated() {
+    /** @param message shown instead of the generic reload hint, e.g. "已创建 2 条路由" */
+    fun ruleCreated(message: String? = null) {
         navigation.menu.findItem(R.id.nav_route).isChecked = true
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragment_holder, RouteFragment())
             .commitAllowingStateLoss()
         if (SagerNet.started) {
-            snackbar(getString(R.string.restart)).setAction(R.string.apply) {
+            snackbar(message ?: getString(R.string.restart)).setAction(R.string.apply_now) {
                 SagerNet.reloadService()
             }.show()
+        } else if (message != null) {
+            snackbar(message).show()
         }
     }
 

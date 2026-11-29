@@ -175,8 +175,13 @@ object ProfileManager {
         iterator { onUpdated(profileId, stats) }
     }
 
-    suspend fun createRule(rule: RuleEntity, post: Boolean = true): RuleEntity {
-        rule.userOrder = SagerDatabase.rulesDao.nextOrder() ?: 1
+    /** @param top insert before every existing rule (highest priority) instead of after them */
+    suspend fun createRule(rule: RuleEntity, post: Boolean = true, top: Boolean = false): RuleEntity {
+        rule.userOrder = if (top) {
+            SagerDatabase.rulesDao.firstOrder() ?: 1
+        } else {
+            SagerDatabase.rulesDao.nextOrder() ?: 1
+        }
         rule.id = SagerDatabase.rulesDao.createRule(rule)
         if (post) {
             ruleIterator { onAdd(rule) }

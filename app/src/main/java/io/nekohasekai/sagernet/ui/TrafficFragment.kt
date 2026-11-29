@@ -27,6 +27,7 @@ import android.view.MenuItem
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.PopupMenu
+import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -84,6 +85,37 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
         toolbar.setTitle(R.string.menu_traffic)
         toolbar.inflateMenu(R.menu.traffic_menu)
         toolbar.setOnMenuItemClickListener(this)
+        query = savedInstanceState?.getString(STATE_QUERY) ?: ""
+        toolbar.menu.findItem(R.id.action_search)?.let { item ->
+            val searchView = item.actionView as? SearchView ?: return@let
+            searchView.queryHint = getString(R.string.traffic_search_hint)
+            if (query.isNotEmpty()) {
+                // expanding clears the box: put the saved query back afterwards
+                val saved = query
+                view.post {
+                    if (!isAdded) return@post
+                    item.expandActionView()
+                    searchView.setQuery(saved, false)
+                    searchView.clearFocus()
+                }
+            }
+            searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+                override fun onQueryTextSubmit(text: String?): Boolean {
+                    searchView.clearFocus()
+                    return true
+                }
+
+                override fun onQueryTextChange(text: String?): Boolean {
+                    val newQuery = text?.trim() ?: ""
+                    if (newQuery != query) {
+                        query = newQuery
+                        // filter the last stats at once instead of waiting for the next update
+                        emitStats(lastStats)
+                    }
+                    return true
+                }
+            })
+        }
         ViewCompat.setOnApplyWindowInsetsListener(view.findViewById(R.id.traffic_tab)) { v, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars()
@@ -147,7 +179,25 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
 
     val listeners = mutableListOf<(List<AppStats>) -> Unit>()
 
+    /** app name / package filter of the 活动 and 统计 lists */
+    @Volatile
+    var query = ""
+
+    @Volatile
+    private var lastStats: List<AppStats> = emptyList()
+
+    /** Whether the app of [uid] matches [query] by name, package name or UID. Call off the main thread. */
+    fun matches(uid: Int): Boolean {
+        val q = query
+        if (q.isEmpty()) return true
+        if (uid.toString().contains(q)) return true
+        PackageCache.awaitLoadSync()
+        val packages = if (uid == 1000) setOf("android") else PackageCache.uidMap[uid]?.toSet() ?: emptySet()
+        return packages.any { it.contains(q, true) || PackageCache.loadLabel(it).contains(q, true) }
+    }
+
     fun emitStats(statsList: List<AppStats>) {
+        lastStats = statsList
         runOnDefaultDispatcher {
             for (listener in listeners) listener(statsList)
         }
@@ -190,11 +240,15 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
 
     private fun newRouteWizard(uid: Int, packageName: String?, state: Bundle?): RouteWizard {
         val pickProfile = { selectProfile.launch(Intent(requireContext(), ProfileSelectActivity::class.java)) }
-        val onCreated = { count: Int ->
+        val onCreated = { count: Int, skipped: Int ->
             // the rules are saved in the background; the page may be gone by then
             if (isAdded) {
-                snackbar(getString(R.string.route_wizard_created, count)).show()
-                (requireActivity() as MainActivity).ruleCreated()
+                val message = RouteWizard.resultMessage(requireContext(), count, skipped)
+                if (count > 0) {
+                    (requireActivity() as MainActivity).ruleCreated(message)
+                } else {
+                    snackbar(message).show()
+                }
             }
         }
         val editor = { intent: Intent -> createRule.launch(intent) }
@@ -208,6 +262,7 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         routeWizard?.saveState()?.let { outState.putBundle(STATE_ROUTE_WIZARD, it) }
+        outState.putString(STATE_QUERY, query)
     }
 
     inner class ItemMenuListener(val stats: AppStats, val packageName: String?) : PopupMenu.OnMenuItemClickListener {
@@ -242,6 +297,7 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
     private companion object {
         const val GET_INSTALLED_APPS = "com.android.permission.GET_INSTALLED_APPS"
         const val STATE_ROUTE_WIZARD = "routeWizard"
+        const val STATE_QUERY = "query"
         var appListPermissionAsked = false
     }
 

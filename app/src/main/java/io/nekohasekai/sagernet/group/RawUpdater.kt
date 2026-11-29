@@ -114,7 +114,9 @@ object RawUpdater : GroupUpdater() {
                     }
                     val total = get("total=([0-9]+)")?.toLong() ?: -1L
                     subscription.apply {
-                        if (upload > 0L || download > 0L) {
+                        // total > 0 also counts: a fresh plan reports upload=0; download=0 and should
+                        // still show its remaining traffic
+                        if (upload > 0L || download > 0L || total > 0L) {
                             bytesUsed = used
                             bytesRemaining = if (total > 0L) total - used else -1L
                         } else {
@@ -247,10 +249,29 @@ object RawUpdater : GroupUpdater() {
         }
     }
 
+    private const val FALLBACK_KEY_PREFIX = "subscriptionUserinfoFallback."
+    private const val FALLBACK_RETRY_INTERVAL = 7 * 24 * 60 * 60 * 1000L
+
+    /**
+     * Asks for the Subscription-Userinfo header alone with a Clash user agent. Only headers are read:
+     * HEAD first, then a GET with `Range: bytes=0-0` whose body is dropped unread, so a provider that
+     * answers ClashMeta with the whole config does not cost its download.
+     * Remembered per subscription link + UA: the method that worked is tried first next time, and when
+     * neither returned the header the fallback is skipped for 7 days.
+     */
     private fun fetchUserinfoAsClash(subscription: SubscriptionBean): String {
         val userAgent = subscription.customUserAgent.ifEmpty { USER_AGENT }
         if (userAgent.contains("clash", ignoreCase = true)) return ""
-        for (method in listOf("HEAD", "GET")) {
+        val key = FALLBACK_KEY_PREFIX + Integer.toHexString((subscription.link + "\n" + userAgent).hashCode())
+        val remembered = DataStore.configurationStore.getString(key) ?: ""
+        if (remembered.startsWith("none:")) {
+            val since = remembered.removePrefix("none:").toLongOrNull() ?: 0L
+            val age = System.currentTimeMillis() - since
+            if (age in 0 until FALLBACK_RETRY_INTERVAL) return ""
+        }
+        val methods = if (remembered == "GET") listOf("GET", "HEAD") else listOf("HEAD", "GET")
+        var answered = false
+        for (method in methods) {
             val client = Libexclavecore.newHttpClient().apply {
                 if (SagerNet.started && DataStore.startedProfile > 0) {
                     useUDS(SagerNet.deviceStorage.noBackupFilesDir.toString() + "/ipc.sock")
@@ -267,19 +288,26 @@ object RawUpdater : GroupUpdater() {
                             setHeader(header.substringBefore(":"), header.substringAfter(":").trimStart())
                         }
                     }
+                    if (method == "GET") setHeader("Range", "bytes=0-0")
                 }.execute()
+                answered = true
                 val userinfo = response.getHeader("Subscription-Userinfo")
                 try {
-                    response.content // drain and close the body
+                    response.closeBody() // headers only: drop the body unread
                 } catch (_: Exception) {
                 }
-                if (userinfo.isNotEmpty()) return userinfo
+                if (userinfo.isNotEmpty()) {
+                    if (remembered != method) DataStore.configurationStore.putString(key, method)
+                    return userinfo
+                }
             } catch (e: Exception) {
                 Logs.w(e)
             } finally {
                 client.close()
             }
         }
+        // only a provider that answered without the header is skipped next time, not a network failure
+        if (answered) DataStore.configurationStore.putString(key, "none:" + System.currentTimeMillis())
         return ""
     }
 

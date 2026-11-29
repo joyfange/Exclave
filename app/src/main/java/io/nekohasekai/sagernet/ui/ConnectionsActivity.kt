@@ -29,6 +29,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.widget.SearchView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -79,6 +80,7 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
         private const val STATE_SORT = "sort"
         private const val CLOSED_REFRESH_INTERVAL = 10_000L
         private const val STATE_ROUTE_WIZARD = "routeWizard"
+        private const val STATE_QUERY = "query"
 
         private const val SORT_TIME = 0
         private const val SORT_UPLOAD = 1
@@ -103,6 +105,10 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
     private var showClosed = false
     private var sort = SORT_TIME
     private var poller: Job? = null
+    private var closeAllItem: MenuItem? = null
+    /** host / domain / destination filter from the search box (lowercase) */
+    @Volatile
+    private var query = ""
 
     // id -> (uplink, downlink, time) of the previous poll, for speeds
     private val previous = HashMap<Long, Triple<Long, Long, Long>>()
@@ -128,6 +134,7 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
 
         uid = intent.getIntExtra(EXTRA_UID, -1)
         sort = savedInstanceState?.getInt(STATE_SORT, SORT_TIME) ?: SORT_TIME
+        query = savedInstanceState?.getString(STATE_QUERY) ?: ""
         // a 创建路由 dialog that was open before a rotation / config change
         savedInstanceState?.getBundle(STATE_ROUTE_WIZARD)?.let { state ->
             routeWizard = newRouteWizard(state.getInt("uid"), state.getString("package"), state).also { it.restore(state) }
@@ -174,7 +181,8 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
 
         binding.filterGroup.setOnCheckedStateChangeListener { _, checkedIds ->
             showClosed = checkedIds.contains(R.id.filter_closed)
-            invalidateOptionsMenu()
+            // toggled in place: re-creating the menu would collapse the search box and drop its query
+            closeAllItem?.isVisible = !showClosed
             if (poller?.isActive == true) {
                 // restart so the new tab is loaded at once and gets its own interval;
                 // cancelling also drops a still running query of the old tab
@@ -213,6 +221,7 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(STATE_SORT, sort)
+        outState.putString(STATE_QUERY, query)
         routeWizard?.saveState()?.let { outState.putBundle(STATE_ROUTE_WIZARD, it) }
     }
 
@@ -254,6 +263,7 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
         val service = connection.service
         val closed = showClosed
         val sortBy = sort
+        val filter = query
         val rows = withContext(Dispatchers.Default) {
             val list = try {
                 service?.getConnections(uid, !closed, closed)?.data ?: emptyList()
@@ -286,7 +296,12 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
                     previous.clear()
                     list.forEach { previous[it.id] = Triple(it.uplink, it.downlink, now) }
                 }
-            } }
+            } }.let { all ->
+                if (filter.isEmpty()) all else all.filter { row ->
+                    row.info.host.contains(filter, true) || row.info.destination.contains(filter, true) ||
+                            (uid < 0 && row.appLabel.contains(filter, true))
+                }
+            }
             when (sortBy) {
                 SORT_UPLOAD -> rows.sortedByDescending { it.info.uplink }
                 SORT_DOWNLOAD -> rows.sortedByDescending { it.info.downlink }
@@ -306,6 +321,40 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        // re-created on every tab switch: the typed query is kept in [query] and put back
+        menu.add(0, 3, 0, android.R.string.search_go).apply {
+            setIcon(R.drawable.ic_baseline_manage_search_24)
+            setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS or MenuItem.SHOW_AS_ACTION_COLLAPSE_ACTION_VIEW)
+            val searchView = SearchView(supportActionBar?.themedContext ?: this@ConnectionsActivity)
+            searchView.queryHint = getString(R.string.connection_search_hint)
+            actionView = searchView
+            if (query.isNotEmpty()) {
+                // expanding clears the box: put the saved query back afterwards
+                val saved = query
+                val item = this
+                binding.root.post {
+                    if (isFinishing || isDestroyed) return@post
+                    item.expandActionView()
+                    searchView.setQuery(saved, false)
+                    searchView.clearFocus()
+                }
+            }
+            searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+                override fun onQueryTextSubmit(text: String?): Boolean {
+                    searchView.clearFocus()
+                    return true
+                }
+
+                override fun onQueryTextChange(text: String?): Boolean {
+                    val newQuery = text?.trim() ?: ""
+                    if (newQuery != query) {
+                        query = newQuery
+                        refreshNow()
+                    }
+                    return true
+                }
+            })
+        }
         val sortMenu = menu.addSubMenu(0, 0, 0, R.string.group_order)
         val sorts = listOf(
             SORT_TIME to R.string.connection_sort_time,
@@ -333,8 +382,9 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
                 true
             }
         }
-        if (!showClosed) {
-            menu.add(0, 2, 2, R.string.connection_close_all).setOnMenuItemClickListener {
+        closeAllItem = menu.add(0, 2, 2, R.string.connection_close_all).apply {
+            isVisible = !showClosed
+        }.setOnMenuItemClickListener {
                 val ids = adapter.rows.filter { it.info.isActive }.map { it.info.id }
                 val service = connection.service
                 runOnDefaultDispatcher {
@@ -348,7 +398,6 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
                 }
                 true
             }
-        }
         return true
     }
 
@@ -360,37 +409,40 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
         return super.onOptionsItemSelected(item)
     }
 
-    private fun startRouteWizard() {
+    /** @param presetHost pre-checked host, from a long-pressed connection */
+    private fun startRouteWizard(uid: Int = this.uid, presetHost: String? = null) {
         runOnDefaultDispatcher {
             PackageCache.awaitLoadSync()
             val packageName = ConnectionUtils.packageNameOf(uid)
             onMainDispatcher {
                 if (isFinishing || isDestroyed) return@onMainDispatcher
                 routeWizard?.dismiss()
-                routeWizard = newRouteWizard(uid, packageName, null).also { it.start(connection.service) }
+                routeWizard = newRouteWizard(uid, packageName, null, presetHost).also { it.start(connection.service) }
             }
         }
     }
 
-    private fun newRouteWizard(uid: Int, packageName: String?, state: Bundle?): RouteWizard {
+    private fun newRouteWizard(uid: Int, packageName: String?, state: Bundle?, presetHost: String? = null): RouteWizard {
         val pickProfile = { selectProfile.launch(Intent(this, ProfileSelectActivity::class.java)) }
-        val onCreated = { count: Int ->
-            snackbar(getString(R.string.route_wizard_created, count)).show()
-            ruleCreated()
+        val onCreated = { count: Int, skipped: Int ->
+            val message = RouteWizard.resultMessage(this, count, skipped)
+            if (count > 0) ruleCreated(message) else snackbar(message).show()
         }
         val editor = { intent: Intent -> openEditor.launch(intent) }
         return if (state != null) {
             RouteWizard.fromState(this, state, pickProfile, onCreated, editor)
         } else {
-            RouteWizard(this, uid, packageName, pickProfile, onCreated, editor)
+            RouteWizard(this, uid, packageName, pickProfile, onCreated, editor, presetHost)
         }
     }
 
-    private fun ruleCreated() {
+    private fun ruleCreated(message: String? = null) {
         if (SagerNet.started) {
-            snackbar(getString(R.string.restart)).setAction(R.string.apply) {
+            snackbar(message ?: getString(R.string.restart)).setAction(R.string.apply_now) {
                 SagerNet.reloadService()
             }.show()
+        } else if (message != null) {
+            snackbar(message).show()
         }
     }
 
@@ -539,6 +591,14 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
             binding.inbound.text = info.inbound
             binding.outbound.text = row.outbound.label
             binding.root.setOnClickListener { showDetail(row) }
+            binding.root.setOnLongClickListener {
+                // 创建路由 for this connection's app, with its host pre-checked
+                val host = info.host
+                if (host.isNotEmpty() && info.inbound != "dns-in") {
+                    startRouteWizard(info.uid, host)
+                    true
+                } else false
+            }
 
             val rowUid = info.uid
             if (icons.containsKey(rowUid)) {

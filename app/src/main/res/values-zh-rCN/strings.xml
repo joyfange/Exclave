@@ -434,7 +434,7 @@
     <string name="stun_legacy_test">NAT 类型测试</string>
     <string name="stun_legacy_test_summary">使用 STUN 确定客户端的 RFC 3489 中定义的 NAT 类型。</string>
     <string name="nat_external_address">外部地址</string>
-    <string name="subscription_expire">过期：%s</string>
+    <string name="subscription_expire">到期：%s</string>
     <string name="show_group_name_in_notification">在通知中显示分组名称</string>
     <string name="remote_dns_query_strategy">远程 DNS 查询策略</string>
     <string name="direct_dns_query_strategy">直连 DNS 查询策略</string>
@@ -653,8 +653,8 @@
     <string name="route_wizard_created">已创建 %d 条路由</string>
     <string name="profile_layout_single">布局：单列</string>
     <string name="profile_layout_double">布局：双列</string>
-    <string name="route_rule_sets">规则集 (.srs)</string>
-    <string name="route_rule_sets_message">每行一个 sing-box 二进制规则集 (.srs) 链接。其中的域名与 IP 条目会并入本路由，每 24 小时更新一次（代理运行时经代理下载）。</string>
+    <string name="route_rule_sets">规则集 (.srs / .json)</string>
+    <string name="route_rule_sets_message">每行一个 sing-box 规则集：二进制 (.srs) 或 JSON 源格式的链接，或 local:文件名（用下方“添加本地规则集”导入）。其中的域名与 IP 条目会并入本路由；远程规则集每 24 小时更新一次（代理运行时经代理下载）。</string>
     <string name="route_rule_set_unavailable">已忽略 %s：规则集无法下载或解析</string>
     <string name="route_wizard_save">保存</string>
     <string name="skin_settings">背景皮肤</string>
@@ -678,4 +678,41 @@
     <string name="font_scale">字体大小</string>
     <string name="skin_import_failed">无法使用此图片：%s</string>
     <string name="skin_no_picker">没有可用的图片选择器</string>
+    <!-- round 7b -->
+    <string name="apply_now">立即应用</string>
+    <string name="route_wizard_top">插到最前（优先于现有路由）</string>
+    <string name="route_wizard_top_short">插到最前</string>
+    <string name="route_wizard_save_anyway">仍然保存</string>
+    <string name="route_wizard_shadow_title">前面的路由会先匹配</string>
+    <string name="route_wizard_shadow_message">新路由会加在列表末尾，但前面的路由“%s”已经用其他出站匹配了同样的流量，新路由将不会生效。</string>
+    <string name="route_wizard_created_skipped">已创建 %1$d 条路由（跳过 %2$d 个已存在的条目）</string>
+    <string name="route_wizard_all_exist">相同的路由已存在，未创建新路由</string>
+    <string name="connection_search_hint">搜索主机 / 域名</string>
+    <string name="traffic_search_hint">搜索应用名或包名</string>
+    <string name="traffic_search_empty">没有匹配的应用</string>
+    <string name="connection_summary_proxy">代理 %1$d（%2$s）</string>
+    <string name="url_test_timeout_title">URL 测试超时</string>
+    <string name="url_test_concurrency_title">URL 测试并发数</string>
+    <string name="connection_test_sort_after">测试后按延迟排序</string>
+    <string name="connection_test_sort_after_summary">URL 测试完成后，将当前分组切换为按延迟排序</string>
+    <string name="connection_test_url_test_unavailable">URL 测试（仅不可用节点）</string>
+    <string name="connection_test_no_unavailable">当前分组没有不可用的节点</string>
+    <string name="route_rule_sets_status">规则集状态</string>
+    <string name="route_rule_sets_add_local">添加本地规则集</string>
+    <string name="route_rule_sets_add_local_summary">选择 .srs 或 sing-box JSON 规则集文件，复制到应用内使用</string>
+    <string name="route_rule_set_info">%1$d 条，跳过 %2$d · 更新于 %3$s</string>
+    <string name="route_rule_set_invalid">无效：%s</string>
+    <string name="route_rule_set_missing">文件不存在</string>
+    <string name="route_rule_set_not_downloaded">尚未下载</string>
+    <string name="route_rule_sets_tap_to_update">点按立即更新</string>
+    <string name="route_rule_sets_updating">正在更新…</string>
+    <string name="route_rule_sets_updated">规则集已更新</string>
+    <string name="route_rule_sets_update_failed">更新失败</string>
+    <string name="route_rule_sets_import_failed">导入失败</string>
+    <string-array name="connection_test_timeout_entries">
+        <item>2 秒</item>
+        <item>3 秒</item>
+        <item>5 秒</item>
+        <item>10 秒</item>
+    </string-array>
 </resources>

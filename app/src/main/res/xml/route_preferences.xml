@@ -49,6 +49,19 @@
             app:title="@string/route_rule_sets"
             app:dialogMessage="@string/route_rule_sets_message"
             app:useSimpleSummaryProvider="true" />
+        <Preference
+            app:icon="@drawable/ic_baseline_layers_24"
+            app:key="routeRuleSetsStatus"
+            app:persistent="false"
+            app:singleLineTitle="false"
+            app:title="@string/route_rule_sets_status" />
+        <Preference
+            app:icon="@drawable/ic_baseline_layers_24"
+            app:key="routeRuleSetsLocal"
+            app:persistent="false"
+            app:singleLineTitle="false"
+            app:summary="@string/route_rule_sets_add_local_summary"
+            app:title="@string/route_rule_sets_add_local" />
         <EditTextPreference
             android:layout_width="match_parent"
             android:layout_height="match_parent"

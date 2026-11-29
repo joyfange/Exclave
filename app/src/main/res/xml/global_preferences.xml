@@ -232,6 +232,29 @@
             app:key="connectionTestURL"
             app:title="@string/connection_test_url"
             app:useSimpleSummaryProvider="true" />
+        <io.nekohasekai.sagernet.widget.SimpleMenuPreference
+            app:defaultValue="5000"
+            app:entries="@array/connection_test_timeout_entries"
+            app:entryValues="@array/connection_test_timeout_values"
+            app:icon="@drawable/ic_baseline_cast_connected_24"
+            app:key="connectionTestTimeout"
+            app:singleLineTitle="false"
+            app:title="@string/url_test_timeout_title"
+            app:useSimpleSummaryProvider="true" />
+        <io.nekohasekai.sagernet.widget.SimpleMenuPreference
+            app:defaultValue="5"
+            app:entries="@array/connection_test_concurrency_values"
+            app:entryValues="@array/connection_test_concurrency_values"
+            app:icon="@drawable/ic_baseline_cast_connected_24"
+            app:key="connectionTestConcurrency"
+            app:singleLineTitle="false"
+            app:title="@string/url_test_concurrency_title"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreference
+            app:icon="@drawable/ic_baseline_cast_connected_24"
+            app:key="connectionTestSortAfter"
+            app:summary="@string/connection_test_sort_after_summary"
+            app:title="@string/connection_test_sort_after" />
         <SwitchPreference
             app:icon="@drawable/baseline_construction_24"
             app:key="realityDisableX25519Mlkem768"

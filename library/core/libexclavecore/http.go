@@ -57,6 +57,8 @@ type HTTPResponse interface {
 	GetContentString() (string, error)
 	GetHeader(key string) string
 	WriteTo(path string) error
+	// CloseBody drops the body without reading it, e.g. when only the headers are needed.
+	CloseBody()
 }
 
 var (
@@ -161,7 +163,8 @@ func (r *httpRequest) Execute() (HTTPResponse, error) {
 		return nil, err
 	}
 	httpResp := &httpResponse{Response: response}
-	if response.StatusCode != http.StatusOK {
+	// 206 only comes back when the caller asked for a Range (header-only requests)
+	if response.StatusCode != http.StatusOK && !(response.StatusCode == http.StatusPartialContent && r.request.Header.Get("Range") != "") {
 		return nil, errors.New(httpResp.errorString())
 	}
 	return httpResp, nil
@@ -200,6 +203,10 @@ func (h *httpResponse) GetContentString() (string, error) {
 		return "", err
 	}
 	return string(content), nil
+}
+
+func (h *httpResponse) CloseBody() {
+	_ = h.Body.Close()
 }
 
 func (r *httpResponse) GetHeader(key string) string {

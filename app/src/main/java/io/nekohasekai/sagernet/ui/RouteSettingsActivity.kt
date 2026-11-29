@@ -35,7 +35,9 @@ import androidx.annotation.LayoutRes
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.EditTextPreference
+import androidx.preference.Preference
 import androidx.preference.ListPreference
 import androidx.preference.MultiSelectListPreference
 import androidx.preference.PreferenceDataStore
@@ -56,6 +58,13 @@ import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.ktx.runOnMainDispatcher
 import io.nekohasekai.sagernet.utils.PackageCache
 import io.nekohasekai.sagernet.widget.AppListPreference
+import android.provider.OpenableColumns
+import android.text.format.DateUtils
+import android.widget.Toast
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Suppress("UNCHECKED_CAST")
 class RouteSettingsActivity(
@@ -196,6 +205,121 @@ class RouteSettingsActivity(
         apps.postUpdate()
     }
 
+    lateinit var ruleSetsText: EditTextPreference
+    lateinit var ruleSetsStatus: Preference
+    private var ruleSetStatusJob: Job? = null
+    private var ruleSetUpdating = false
+
+    /** 规则集状态: entry count, skipped count and update time per set (files are parsed in the background). */
+    fun updateRuleSetStatus(text: String? = ruleSetsText.text) {
+        if (!::ruleSetsStatus.isInitialized) return
+        val entries = RuleSetManager.parseUrls(text ?: "")
+        ruleSetsStatus.isVisible = entries.isNotEmpty()
+        if (entries.isEmpty()) return
+        ruleSetStatusJob?.cancel()
+        ruleSetStatusJob = lifecycleScope.launch {
+            val lines = withContext(Dispatchers.IO) {
+                entries.map { entry ->
+                    val status = RuleSetManager.status(entry)
+                    val name = if (RuleSetManager.isLocal(entry)) {
+                        entry.removePrefix(RuleSetManager.LOCAL_PREFIX)
+                    } else {
+                        entry.substringAfterLast('/').substringBefore('?').ifEmpty { entry }
+                    }
+                    val detail = when {
+                        status.error != null -> getString(R.string.route_rule_set_invalid, status.error)
+                        status.entries < 0 -> getString(
+                            if (RuleSetManager.isLocal(entry)) R.string.route_rule_set_missing else R.string.route_rule_set_not_downloaded
+                        )
+                        else -> getString(
+                            R.string.route_rule_set_info, status.entries, status.skipped,
+                            DateUtils.formatDateTime(
+                                this@RouteSettingsActivity, status.updated,
+                                DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_NUMERIC_DATE
+                            )
+                        )
+                    }
+                    "$name · $detail"
+                }
+            }
+            val hint = when {
+                ruleSetUpdating -> getString(R.string.route_rule_sets_updating)
+                entries.any { !RuleSetManager.isLocal(it) } -> getString(R.string.route_rule_sets_tap_to_update)
+                else -> null
+            }
+            ruleSetsStatus.summary = (lines + listOfNotNull(hint)).joinToString("\n")
+        }
+    }
+
+    /** 立即更新: downloads every remote set of the rule now. */
+    private fun updateRuleSetsNow() {
+        if (ruleSetUpdating) return
+        val urls = RuleSetManager.parseUrls(ruleSetsText.text ?: "").filter { !RuleSetManager.isLocal(it) }
+        if (urls.isEmpty()) return
+        ruleSetUpdating = true
+        updateRuleSetStatus()
+        lifecycleScope.launch {
+            val failed = withContext(Dispatchers.IO) {
+                urls.mapNotNull { url ->
+                    try {
+                        RuleSetManager.updateNow(url)
+                        null
+                    } catch (e: Exception) {
+                        Logs.w("rule set $url: update failed", e)
+                        url.substringAfterLast('/').ifEmpty { url } + "：" + (e.message ?: e.javaClass.simpleName)
+                    }
+                }
+            }
+            ruleSetUpdating = false
+            updateRuleSetStatus()
+            if (failed.isEmpty()) {
+                Toast.makeText(this@RouteSettingsActivity, R.string.route_rule_sets_updated, Toast.LENGTH_SHORT).show()
+            } else {
+                MaterialAlertDialogBuilder(this@RouteSettingsActivity)
+                    .setTitle(R.string.route_rule_sets_update_failed)
+                    .setMessage(failed.joinToString("\n"))
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show()
+            }
+        }
+    }
+
+    /** 添加本地规则集: the picked file is copied into the app and added as a "local:" entry. */
+    val pickLocalRuleSet = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                try {
+                    val displayName = try {
+                        contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                            if (it.moveToFirst()) it.getString(0) else null
+                        }
+                    } catch (_: Exception) {
+                        null
+                    } ?: uri.lastPathSegment?.substringAfterLast('/') ?: "rule-set"
+                    val input = contentResolver.openInputStream(uri) ?: error("cannot open file")
+                    Result.success(input.use { RuleSetManager.importLocal(it, displayName) })
+                } catch (e: Exception) {
+                    Logs.w(e)
+                    Result.failure(e)
+                }
+            }
+            result.onSuccess { entry ->
+                val current = RuleSetManager.parseUrls(ruleSetsText.text ?: "")
+                if (entry !in current) {
+                    ruleSetsText.text = (current + entry).joinToString("\n")
+                }
+                updateRuleSetStatus()
+            }.onFailure {
+                MaterialAlertDialogBuilder(this@RouteSettingsActivity)
+                    .setTitle(R.string.route_rule_sets_import_failed)
+                    .setMessage(it.message ?: it.javaClass.simpleName)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show()
+            }
+        }
+    }
+
     lateinit var outbound: ListPreference
     lateinit var apps: AppListPreference
     lateinit var customPackageNames: EditTextPreference
@@ -210,6 +334,25 @@ class RouteSettingsActivity(
         customPackageNames = findPreference(Key.ROUTE_CUSTOM_PACKAGE_NAME_OR_UID)!!
         networkType = findPreference(Key.ROUTE_NETWORK_TYPE)!!
         ssid = findPreference(Key.ROUTE_SSID)!!
+        ruleSetsText = findPreference(Key.ROUTE_RULE_SETS)!!
+        ruleSetsStatus = findPreference("routeRuleSetsStatus")!!
+        ruleSetsText.setOnPreferenceChangeListener { _, newValue ->
+            updateRuleSetStatus(newValue as String)
+            true
+        }
+        ruleSetsStatus.setOnPreferenceClickListener {
+            updateRuleSetsNow()
+            true
+        }
+        findPreference<Preference>("routeRuleSetsLocal")!!.setOnPreferenceClickListener {
+            try {
+                pickLocalRuleSet.launch(arrayOf("*/*"))
+            } catch (e: Exception) {
+                Toast.makeText(this@RouteSettingsActivity, R.string.file_manager_missing, Toast.LENGTH_SHORT).show()
+            }
+            true
+        }
+        updateRuleSetStatus()
 
         apps.isEnabled = customPackageNames.text.isNullOrEmpty()
         customPackageNames.setOnPreferenceChangeListener { _, newValue ->

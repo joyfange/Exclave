@@ -41,7 +41,8 @@ import java.util.concurrent.TimeUnit
 import java.util.zip.InflaterInputStream
 
 /**
- * Remote sing-box binary rule sets (.srs) used as route conditions.
+ * sing-box rule sets used as route conditions: binary (.srs) or JSON source (.json), remote URLs or
+ * local files ("local:<name>", copied into files/rule_sets/local/ from the route editor).
  *
  * The core is v2ray based and has no rule-set support, so the files are downloaded,
  * cached and converted into v2ray domain / ip lists when the config is built:
@@ -56,7 +57,15 @@ object RuleSetManager {
     private const val DOWNLOAD_TIMEOUT_SECONDS = 20L
     private const val REFRESH_CHECK_INTERVAL = 60 * 60 * 1000L
 
-    class RuleSet(val domains: List<String>, val ips: List<String>)
+    /** @param skipped rules of the set that could not be converted (other conditions, invert, logical) */
+    class RuleSet(val domains: List<String>, val ips: List<String>, val skipped: Int = 0)
+
+    /** What the route editor shows per rule set; [entries] is -1 when there is no usable copy yet. */
+    class Status(val entry: String, val entries: Int, val skipped: Int, val updated: Long, val error: String?)
+
+    const val LOCAL_PREFIX = "local:"
+
+    fun isLocal(entry: String) = entry.startsWith(LOCAL_PREFIX)
 
     private val executor = Executors.newCachedThreadPool()
 
@@ -65,6 +74,15 @@ object RuleSetManager {
     }
 
     private fun cacheDir() = File(app.filesDir, "rule_sets").apply { mkdirs() }
+
+    private fun localDir() = File(cacheDir(), "local").apply { mkdirs() }
+
+    /** the local copy for "local:<name>" entries, else the download cache of the URL */
+    fun fileOf(entry: String): File = if (isLocal(entry)) {
+        File(localDir(), entry.removePrefix(LOCAL_PREFIX).replace('/', '_').replace('\\', '_'))
+    } else {
+        cacheFile(entry)
+    }
 
     fun cacheFile(url: String): File {
         val digest = MessageDigest.getInstance("SHA-256").digest(url.toByteArray())
@@ -75,6 +93,16 @@ object RuleSetManager {
 
     /** Used while building the config: refreshes a missing or stale file (bounded wait), then parses the cache. */
     fun load(url: String): RuleSet? {
+        if (isLocal(url)) {
+            val local = fileOf(url)
+            if (!local.isFile) return null
+            return try {
+                parseFile(local)
+            } catch (e: Exception) {
+                Logs.w("rule set $url: parse failed", e)
+                null
+            }
+        }
         val file = cacheFile(url)
         if (file.isFile && isStale(file)) {
             // a cached copy exists: start with it and refresh in the background, so that (re)connecting
@@ -96,16 +124,65 @@ object RuleSetManager {
         }
         if (!file.isFile) return null
         return try {
-            file.inputStream().use { parse(it) }
+            parseFile(file)
         } catch (e: Exception) {
             Logs.w("rule set $url: parse failed", e)
             null
         }
     }
 
+    private val statusCache = java.util.concurrent.ConcurrentHashMap<String, Pair<String, Status>>()
+
+    /** Entry / skipped counts and update time of the current copy. Parses the file: call off the main thread. */
+    fun status(entry: String): Status {
+        val file = fileOf(entry)
+        if (!file.isFile) return Status(entry, -1, 0, 0L, null)
+        val stamp = "${file.lastModified()}/${file.length()}"
+        statusCache[entry]?.let { (cachedStamp, status) -> if (cachedStamp == stamp) return status }
+        val status = try {
+            val set = parseFile(file)
+            Status(entry, set.domains.size + set.ips.size, set.skipped, file.lastModified(), null)
+        } catch (e: Exception) {
+            Status(entry, -1, 0, file.lastModified(), e.message ?: e.javaClass.simpleName)
+        }
+        statusCache[entry] = stamp to status
+        return status
+    }
+
+    /**
+     * 立即更新: downloads a remote set now, regardless of its age (through the proxy while it runs).
+     * @return true when the content changed; throws when the download or parse failed
+     */
+    fun updateNow(url: String): Boolean {
+        if (isLocal(url)) return false
+        return download(url, cacheFile(url), SagerNet.started && DataStore.startedProfile > 0)
+    }
+
+    /**
+     * Copies a picked file into files/rule_sets/local/ after checking that it parses.
+     * @return the entry to put in the rule ("local:<name>")
+     */
+    fun importLocal(input: InputStream, displayName: String): String {
+        val name = displayName.trim().replace(Regex("[^\\p{L}\\p{N}._-]"), "_").take(100)
+            .let { if (it.isEmpty() || it.all { c -> c == '.' }) "rule-set" else it }
+        val dir = localDir()
+        val tmp = File.createTempFile("import", ".tmp", dir)
+        try {
+            tmp.outputStream().use { input.copyTo(it) }
+            parseFile(tmp) // throws when it is neither .srs nor JSON source
+            val target = File(dir, name)
+            if (!tmp.renameTo(target)) {
+                tmp.copyTo(target, overwrite = true)
+            }
+            return LOCAL_PREFIX + name
+        } finally {
+            tmp.delete()
+        }
+    }
+
     /** Downloads missing or stale rule sets in the background, e.g. right after a rule was saved. */
     fun prefetch(text: String) {
-        val urls = parseUrls(text)
+        val urls = parseUrls(text).filter { !isLocal(it) }
         if (urls.isEmpty()) return
         runOnDefaultDispatcher {
             for (url in urls) {
@@ -135,7 +212,7 @@ object RuleSetManager {
             // retried an hour later instead of in a tight loop
             delay(REFRESH_CHECK_INTERVAL)
             val urls = try {
-                SagerDatabase.rulesDao.enabledRules().flatMap { parseUrls(it.ruleSets) }.distinct()
+                SagerDatabase.rulesDao.enabledRules().flatMap { parseUrls(it.ruleSets) }.filter { !isLocal(it) }.distinct()
             } catch (e: Exception) {
                 Logs.w(e)
                 continue
@@ -170,7 +247,7 @@ object RuleSetManager {
             try {
                 response.writeTo(tmp.canonicalPath)
                 // validate before replacing the cached copy
-                tmp.inputStream().use { parse(it) }
+                parseFile(tmp)
                 val changed = !file.isFile || !sha256(file).contentEquals(sha256(tmp))
                 if (!changed) {
                     // same content: only mark it fresh
@@ -264,6 +341,73 @@ object RuleSetManager {
     private class Collector {
         val domains = LinkedHashSet<String>()
         val ips = LinkedHashSet<String>()
+        var skipped = 0
+    }
+
+    /** Binary .srs or JSON source rule set, told apart by the content. */
+    fun parseFile(file: File): RuleSet {
+        val first = file.inputStream().use { input ->
+            var b: Int
+            do {
+                b = input.read()
+            } while (b == ' '.code || b == '\n'.code || b == '\r'.code || b == '\t'.code || b == 0xEF || b == 0xBB || b == 0xBF)
+            b
+        }
+        return if (first == '{'.code) {
+            file.reader(Charsets.UTF_8).use { parseJsonSource(it) }
+        } else {
+            file.inputStream().use { parse(it) }
+        }
+    }
+
+    private val supportedJsonKeys = setOf("domain", "domain_suffix", "domain_keyword", "domain_regex", "ip_cidr")
+
+    /**
+     * sing-box source format: {"version": n, "rules": [ {...}, ... ]}. Default rules made only of
+     * domain, domain_suffix, domain_keyword, domain_regex and ip_cidr are converted like the binary
+     * ones; rules with any other field, invert or type "logical" are skipped.
+     */
+    private fun parseJsonSource(reader: java.io.Reader): RuleSet {
+        val root = com.google.gson.JsonParser.parseReader(reader)
+        if (!root.isJsonObject) throw IOException("not a sing-box rule-set")
+        val rules = root.asJsonObject.get("rules")
+        if (rules == null || !rules.isJsonArray) throw IOException("not a sing-box rule-set (no rules)")
+        val collector = Collector()
+        fun values(element: com.google.gson.JsonElement?): List<String> = when {
+            element == null || element.isJsonNull -> emptyList()
+            element.isJsonArray -> element.asJsonArray.mapNotNull {
+                if (it.isJsonPrimitive) it.asString.trim().takeIf { v -> v.isNotEmpty() } else null
+            }
+            element.isJsonPrimitive -> listOfNotNull(element.asString.trim().takeIf { it.isNotEmpty() })
+            else -> emptyList()
+        }
+        for (element in rules.asJsonArray) {
+            if (!element.isJsonObject) {
+                collector.skipped++
+                continue
+            }
+            val rule = element.asJsonObject
+            val type = rule.get("type")?.takeIf { it.isJsonPrimitive }?.asString ?: "default"
+            val invert = rule.get("invert")?.takeIf { it.isJsonPrimitive }?.asBoolean ?: false
+            val keys = rule.keySet() - setOf("type", "invert")
+            if (type != "default" || invert || keys.any { it !in supportedJsonKeys } || keys.isEmpty()) {
+                collector.skipped++
+                continue
+            }
+            values(rule.get("domain")).forEach { collector.domains.add("full:$it") }
+            values(rule.get("domain_suffix")).forEach {
+                if (it.startsWith(".")) {
+                    // subdomains only
+                    collector.domains.add("regexp:" + escapeRegex(it) + "$")
+                } else {
+                    collector.domains.add("domain:$it")
+                }
+            }
+            values(rule.get("domain_keyword")).forEach { collector.domains.add("keyword:$it") }
+            values(rule.get("domain_regex")).forEach { collector.domains.add("regexp:$it") }
+            values(rule.get("ip_cidr")).forEach { collector.ips.add(it) }
+        }
+        return RuleSet(collector.domains.toList(), collector.ips.toList(), collector.skipped)
     }
 
     fun parse(input: InputStream): RuleSet {
@@ -283,7 +427,7 @@ object RuleSetManager {
         for (i in 0 until count) {
             readRule(reader, collector, 0)
         }
-        return RuleSet(collector.domains.toList(), collector.ips.toList())
+        return RuleSet(collector.domains.toList(), collector.ips.toList(), collector.skipped)
     }
 
     private class RuleItems {
@@ -301,6 +445,8 @@ object RuleSetManager {
                 if (!invert && !items.unsupported) {
                     collector.domains.addAll(items.domains)
                     collector.ips.addAll(items.ips)
+                } else {
+                    collector.skipped++
                 }
             }
             1 -> {
@@ -310,6 +456,7 @@ object RuleSetManager {
                 val ignored = Collector()
                 for (i in 0 until n) readRule(reader, ignored, depth + 1)
                 reader.byte() // invert
+                collector.skipped++
             }
             else -> throw IOException("unknown rule type $type")
         }

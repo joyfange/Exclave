@@ -286,6 +286,10 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     // var transproxyMode by configurationStore.stringToInt(Key.TRANSPROXY_MODE)
     var requireDnsInbound by configurationStore.boolean(Key.REQUIRE_DNS_INBOUND)
     var connectionTestURL by configurationStore.string(Key.CONNECTION_TEST_URL) { CONNECTION_TEST_URL }
+    // URL 测试: timeout in ms and nodes tested at a time (defaults = the previous fixed values)
+    var connectionTestTimeout by configurationStore.stringToInt(Key.CONNECTION_TEST_TIMEOUT) { 5000 }
+    var connectionTestConcurrency by configurationStore.stringToInt(Key.CONNECTION_TEST_CONCURRENCY) { 5 }
+    var connectionTestSortAfter by configurationStore.boolean(Key.CONNECTION_TEST_SORT_AFTER)
     var alwaysShowAddress by configurationStore.boolean(Key.ALWAYS_SHOW_ADDRESS)
     var profileListColumns by configurationStore.int(Key.PROFILE_LIST_COLUMNS) { 1 }
 

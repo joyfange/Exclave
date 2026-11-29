@@ -117,6 +117,9 @@ data class RuleEntity(
         @Query("SELECT MAX(userOrder) + 1 FROM rules")
         fun nextOrder(): Long?
 
+        @Query("SELECT MIN(userOrder) - 1 FROM rules")
+        fun firstOrder(): Long?
+
         @Query("SELECT * FROM rules WHERE id = :ruleId")
         fun getById(ruleId: Long): RuleEntity?
 

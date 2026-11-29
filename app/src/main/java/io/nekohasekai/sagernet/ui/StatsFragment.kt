@@ -91,6 +91,9 @@ class StatsFragment : Fragment(R.layout.layout_traffic_list) {
                 data[stats.uid] = stats.toStats()
             }
         }
+        val parent = parentFragment as? TrafficFragment ?: return
+        val unfilteredEmpty = data.isEmpty()
+        if (parent.query.isNotEmpty()) data = data.filterKeys { parent.matches(it) }.toMutableMap()
         for (stats in data.values) {
             stats.tcpConnectionsTotal += stats.tcpConnections
             stats.udpConnectionsTotal += stats.udpConnections
@@ -102,7 +105,9 @@ class StatsFragment : Fragment(R.layout.layout_traffic_list) {
                 binding.holder.isVisible = true
                 binding.trafficList.isVisible = false
 
-                if (!SagerNet.started || DataStore.serviceMode != Key.MODE_VPN) {
+                if (!unfilteredEmpty) {
+                    binding.holder.text = getString(R.string.traffic_search_empty)
+                } else if (!SagerNet.started || DataStore.serviceMode != Key.MODE_VPN) {
                     binding.holder.text = getString(R.string.traffic_holder)
                 } else if ((activity as MainActivity).connection.service?.trafficStatsEnabled != true) {
                     binding.holder.text = getString(R.string.app_statistics_disabled)

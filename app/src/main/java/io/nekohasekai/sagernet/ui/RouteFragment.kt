@@ -445,8 +445,10 @@ class RouteFragment : ToolbarFragment(R.layout.layout_route), Toolbar.OnMenuItem
 
         override suspend fun onAdd(rule: RuleEntity) {
             ruleListView.post {
-                ruleList.add(rule)
-                ruleAdapter.notifyItemInserted(ruleList.size)
+                // rules can be inserted at the top (创建路由 插到最前): keep the list in priority order
+                val index = ruleList.indexOfFirst { it.userOrder > rule.userOrder }.let { if (it < 0) ruleList.size else it }
+                ruleList.add(index, rule)
+                ruleAdapter.notifyItemInserted(index + 1)
                 needReload()
             }
         }

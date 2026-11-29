@@ -684,6 +684,9 @@ class ConfigurationFragment @JvmOverloads constructor(
             R.id.action_connection_url_test -> {
                 urlTest()
             }
+            R.id.action_connection_url_test_unavailable -> {
+                urlTest(onlyUnavailable = true)
+            }
             R.id.action_update_subscription -> {
                 runOnDefaultDispatcher {
                     val currentGroup = DataStore.currentGroup()
@@ -838,8 +841,25 @@ class ConfigurationFragment @JvmOverloads constructor(
         }
     }
 
+    /** @param onlyUnavailable test only the nodes whose last result was 不可用 / an error */
+    fun urlTest(onlyUnavailable: Boolean = false) {
+        if (onlyUnavailable) {
+            // checked before the dialog opens, so an empty run does not flash a dialog
+            runOnDefaultDispatcher {
+                val group = DataStore.currentGroup()
+                val any = SagerDatabase.proxyDao.getByGroup(group.id).any { it.status == 2 || it.status == 3 }
+                onMainDispatcher {
+                    if (!isAdded) return@onMainDispatcher
+                    if (any) startUrlTest(true) else snackbar(R.string.connection_test_no_unavailable).show()
+                }
+            }
+        } else {
+            startUrlTest(false)
+        }
+    }
+
     @Suppress("EXPERIMENTAL_API_USAGE")
-    fun urlTest() {
+    private fun startUrlTest(onlyUnavailable: Boolean) {
         val test = TestDialog()
         val dialog = test.builder.show()
         dialog.getButton(DialogInterface.BUTTON_NEUTRAL).isEnabled = false
@@ -849,7 +869,7 @@ class ConfigurationFragment @JvmOverloads constructor(
             val group = DataStore.currentGroup()
             var profilesUnfiltered = SagerDatabase.proxyDao.getByGroup(group.id)
             profilesUnfiltered = profilesUnfiltered.filter {
-                !it.useBrowserForwarder()
+                !it.useBrowserForwarder() && (!onlyUnavailable || it.status == 2 || it.status == 3)
             }
             val profiles = ConcurrentLinkedQueue(profilesUnfiltered)
 
@@ -858,9 +878,11 @@ class ConfigurationFragment @JvmOverloads constructor(
             //stopService()
 
             val link = DataStore.connectionTestURL
-            val timeout = 5000
+            // 设置 → URL 测试超时 / 并发数 (defaults 5 s / 5, like before)
+            val timeout = DataStore.connectionTestTimeout.takeIf { it in 500..60000 } ?: 5000
+            val concurrency = DataStore.connectionTestConcurrency.coerceIn(1, 32)
 
-            repeat(5) { // 5 nodes at a time, like NekoBox
+            repeat(concurrency) { // nodes tested at a time (5 by default, like NekoBox)
                 testJobs.add(launch {
                     while (isActive) {
                         val profile = profiles.poll() ?: break
@@ -906,9 +928,22 @@ class ConfigurationFragment @JvmOverloads constructor(
 
             testJobs.joinAll()
             test.close()
+            if (DataStore.connectionTestSortAfter && profileCount > 0) {
+                // 测试后按延迟排序: switch the group to 按延迟 (or re-sort when it already is)
+                val current = SagerDatabase.groupDao.getById(group.id)
+                if (current != null && current.order != GroupOrder.BY_DELAY) {
+                    current.order = GroupOrder.BY_DELAY
+                    GroupManager.updateGroup(current, reconfigureUpdater = false)
+                } else {
+                    GroupManager.postReload(group.id)
+                }
+            }
             onMainDispatcher {
                 test.binding.progressCircular.isGone = true
                 dialog.getButton(DialogInterface.BUTTON_NEGATIVE).setText(android.R.string.ok)
+                if (DataStore.connectionTestSortAfter && isAdded) {
+                    adapter.groupFragments[group.id]?.takeIf { it.isAdded }?.checkOrderMenu()
+                }
             }
         }
         test.cancel = {
@@ -1210,8 +1245,14 @@ class ConfigurationFragment @JvmOverloads constructor(
 
         var columns = 1
 
+        /** 单列 = 1; 双列 = 2, or 3 on wide screens (≥ 600dp, e.g. landscape / tablets) */
+        private fun wantedColumns(): Int {
+            if (DataStore.profileListColumns < 2) return 1
+            return if (resources.configuration.screenWidthDp >= 600) 3 else 2
+        }
+
         private fun createLayoutManager(): LinearLayoutManager {
-            columns = DataStore.profileListColumns.coerceIn(1, 2)
+            columns = wantedColumns()
             return if (columns > 1) {
                 FixedGridLayoutManager(configurationListView, columns)
             } else {
@@ -1219,9 +1260,15 @@ class ConfigurationFragment @JvmOverloads constructor(
             }
         }
 
+        override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+            super.onConfigurationChanged(newConfig)
+            // a window resize that does not recreate the activity (e.g. multi-window)
+            applyColumns()
+        }
+
         fun applyColumns() {
             if (!::configurationListView.isInitialized || !::layoutManager.isInitialized) return
-            if (DataStore.profileListColumns.coerceIn(1, 2) == columns) return
+            if (wantedColumns() == columns) return
             val position = layoutManager.findFirstVisibleItemPosition()
             layoutManager = createLayoutManager()
             configurationListView.layoutManager = layoutManager
@@ -1353,7 +1400,8 @@ class ConfigurationFragment @JvmOverloads constructor(
                 )
             }
 
-            override fun getItemViewType(position: Int) = columns
+            // 1 = list card, 2 = grid card (also used for 3 columns)
+            override fun getItemViewType(position: Int) = columns.coerceAtMost(2)
 
             override fun getItemId(position: Int): Long {
                 return configurationIdList[position]

@@ -62,20 +62,39 @@ class OutboundNameResolver {
         return Outbound(Kind.PROXY, node, app.getString(R.string.connection_proxy) + " · " + name)
     }
 
-    /** e.g. "代理 · 🇯🇵日本•移联02 / 直连", most used first. */
+    /**
+     * Per-app split counts, e.g. "代理 5（🇯🇵日本•移联02）· 直连 2": connections per outbound kind,
+     * with the most used proxy nodes (at most two) in brackets.
+     */
     fun summarize(connections: List<ConnectionInfo>): String {
-        val counts = LinkedHashMap<String, Int>()
+        val kindCounts = HashMap<Kind, Int>()
+        val kindLabels = HashMap<Kind, String>()
+        val nodeCounts = LinkedHashMap<String, Int>()
         for (connection in connections) {
             if (connection.inbound == "dns-in") continue
-            val label = resolve(connection.outbound).label
-            counts[label] = (counts[label] ?: 0) + 1
+            val outbound = resolve(connection.outbound)
+            kindCounts[outbound.kind] = (kindCounts[outbound.kind] ?: 0) + 1
+            if (outbound.kind == Kind.PROXY) {
+                val name = outbound.node?.displayName() ?: outbound.label.substringAfter(" · ")
+                nodeCounts[name] = (nodeCounts[name] ?: 0) + 1
+            } else if (outbound.kind !in kindLabels) {
+                kindLabels[outbound.kind] = outbound.label
+            }
         }
-        val labels = counts.entries.sortedByDescending { it.value }.map { it.key }
-        return if (labels.size > 3) {
-            labels.take(3).joinToString(" / ") + " / …"
-        } else {
-            labels.joinToString(" / ")
+        val parts = ArrayList<String>()
+        kindCounts[Kind.PROXY]?.let { count ->
+            val nodes = nodeCounts.entries.sortedByDescending { it.value }.map { it.key }
+            val names = nodes.take(2).joinToString(" / ") + if (nodes.size > 2) " / …" else ""
+            parts.add(
+                if (names.isNotEmpty()) app.getString(R.string.connection_summary_proxy, count, names)
+                else app.getString(R.string.connection_summary_count, app.getString(R.string.connection_proxy), count)
+            )
         }
+        for (kind in listOf(Kind.DIRECT, Kind.BLOCK, Kind.UNKNOWN, Kind.DNS)) {
+            val count = kindCounts[kind] ?: continue
+            parts.add(app.getString(R.string.connection_summary_count, kindLabels[kind] ?: "", count))
+        }
+        return parts.joinToString(" · ")
     }
 }
 

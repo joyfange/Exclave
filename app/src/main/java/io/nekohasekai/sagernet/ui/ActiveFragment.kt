@@ -78,13 +78,17 @@ class ActiveFragment : Fragment(R.layout.layout_traffic_list) {
         emitStats(emptyList())
     }
 
-    fun emitStats(statsList: List<AppStats>) {
+    fun emitStats(allStats: List<AppStats>) {
+        val parent = parentFragment as? TrafficFragment ?: return
+        val statsList = if (parent.query.isEmpty()) allStats else allStats.filter { parent.matches(it.uid) }
         if (statsList.isEmpty()) {
             runOnMainDispatcher {
                 binding.holder.isVisible = true
                 binding.trafficList.isVisible = false
 
-                if (!SagerNet.started || DataStore.serviceMode != Key.MODE_VPN) {
+                if (allStats.isNotEmpty()) {
+                    binding.holder.text = getString(R.string.traffic_search_empty)
+                } else if (!SagerNet.started || DataStore.serviceMode != Key.MODE_VPN) {
                     binding.holder.text = getString(R.string.traffic_holder)
                 } else if ((activity as MainActivity).connection.service?.trafficStatsEnabled != true) {
                     binding.holder.text = getString(R.string.app_statistics_disabled)

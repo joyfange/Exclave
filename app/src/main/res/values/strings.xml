@@ -692,8 +692,8 @@
     <string name="route_wizard_created">Rules created: %d</string>
     <string name="profile_layout_single">Layout: single column</string>
     <string name="profile_layout_double">Layout: two columns</string>
-    <string name="route_rule_sets">Rule sets (.srs)</string>
-    <string name="route_rule_sets_message">One sing-box binary rule-set (.srs) URL per line. Its domain and IP entries are added to this rule and refreshed every 24 hours (downloaded through the proxy while it is running).</string>
+    <string name="route_rule_sets">Rule sets (.srs / .json)</string>
+    <string name="route_rule_sets_message">One sing-box rule set per line: a URL of a binary (.srs) or JSON source rule set, or local:name (imported with \"Add local rule set\" below). Its domain and IP entries are added to this rule; remote sets are refreshed every 24 hours (downloaded through the proxy while it is running).</string>
     <string name="route_rule_set_unavailable">Ignored %s because its rule set could not be downloaded or parsed</string>
     <string name="route_wizard_save">Save</string>
     <string name="skin_settings">Background skin</string>
@@ -717,4 +717,42 @@
     <string name="font_scale">Font size</string>
     <string name="skin_import_failed">Could not use this image: %s</string>
     <string name="skin_no_picker">No image picker available</string>
+    <!-- round 7b -->
+    <string name="apply_now">Apply now</string>
+    <string name="route_wizard_top">Insert at the top (before existing rules)</string>
+    <string name="route_wizard_top_short">Insert at top</string>
+    <string name="route_wizard_save_anyway">Save anyway</string>
+    <string name="route_wizard_shadow_title">An earlier rule matches first</string>
+    <string name="route_wizard_shadow_message">The new rule would go to the end of the list, but %s already matches the same traffic with another outbound, so the new rule would never apply.</string>
+    <string name="route_wizard_created_skipped">Rules created: %1$d (%2$d existing entries skipped)</string>
+    <string name="route_wizard_all_exist">Identical rules already exist, nothing was created</string>
+    <string name="connection_search_hint">Search host</string>
+    <string name="traffic_search_hint">Search app name or package</string>
+    <string name="traffic_search_empty">No matching apps</string>
+    <string name="connection_summary_proxy">Proxy %1$d (%2$s)</string>
+    <string name="url_test_timeout_title">URL test timeout</string>
+    <string name="url_test_concurrency_title">URL test concurrency</string>
+    <string name="connection_test_sort_after">Sort by latency after test</string>
+    <string name="connection_test_sort_after_summary">Switch the group to sort by latency when a URL test finishes</string>
+    <string name="connection_test_url_test_unavailable">URL test (unavailable only)</string>
+    <string name="connection_test_no_unavailable">No unavailable nodes in this group</string>
+    <string name="route_rule_sets_status">Rule set status</string>
+    <string name="route_rule_sets_add_local">Add local rule set</string>
+    <string name="route_rule_sets_add_local_summary">Pick a .srs or sing-box JSON rule-set file; it is copied into the app</string>
+    <string name="route_rule_set_info">%1$d entries, %2$d skipped · updated %3$s</string>
+    <string name="route_rule_set_invalid">Invalid: %s</string>
+    <string name="route_rule_set_missing">File missing</string>
+    <string name="route_rule_set_not_downloaded">Not downloaded yet</string>
+    <string name="route_rule_sets_tap_to_update">Tap to update now</string>
+    <string name="route_rule_sets_updating">Updating…</string>
+    <string name="route_rule_sets_updated">Rule sets updated</string>
+    <string name="route_rule_sets_update_failed">Update failed</string>
+    <string name="route_rule_sets_import_failed">Import failed</string>
+    <string-array name="connection_test_timeout_entries">
+        <item>2 s</item>
+        <item>3 s</item>
+        <item>5 s</item>
+        <item>10 s</item>
+    </string-array>
+    <string name="connection_summary_count" translatable="false">%1$s %2$d</string>
 </resources>
