@@ -2191,6 +2191,11 @@ fun buildV2RayConfig(
                     chainOutbounds.add(currentOutbound)
                     pastExternal = proxyEntity.needExternal()
                     pastOutbound = currentOutbound
+                } else if (isBalancer) {
+                    // The node is already an outbound (shared with an earlier balancer or the selected node):
+                    // reuse that outbound as a member, otherwise this balancer loses the node and, when every
+                    // member is shared, ends up with an empty selector ("empty selector list").
+                    outbounds.find { it.tag == tagIn }?.let { chainOutbounds.add(it) }
                 }
 
             }

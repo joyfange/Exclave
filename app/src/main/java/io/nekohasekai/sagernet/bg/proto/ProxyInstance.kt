@@ -103,6 +103,7 @@ class ProxyInstance(profile: ProxyEntity, val service: BaseService.Interface) : 
 
     val updateTimer = lazy { Timer("Observatory Timer") }
     val updateTasks by lazy { ConcurrentHashMap<Long, TimerTask>() }
+    private val probeFailedLogged: MutableSet<Long> = ConcurrentHashMap.newKeySet()
 
     @Throws(Exception::class)
     override fun onUpdateObservatoryStatus(statusPb: ByteArray?) {
@@ -129,8 +130,12 @@ class ProxyInstance(profile: ProxyEntity, val service: BaseService.Interface) : 
                 // The balancer's background prober (fixed 5 s HTTPS probe of every member at once) is not
                 // allowed to mark a node 不可用 in the list: that verdict comes only from URL 测试.
                 // The balancer itself still uses the probe result inside the core.
-                Logs.d("Observatory: ${profile.displayName()} probe failed: ${status.lastErrorReason}")
+                // Log a dead node once per failure streak, not again on every probe round.
+                if (probeFailedLogged.add(id)) {
+                    Logs.d("Observatory: ${profile.displayName()} probe failed: ${status.lastErrorReason}")
+                }
             } else if (profile != null) {
+                probeFailedLogged.remove(id)
                 val newStatus = if (status.alive) 1 else 3
                 val newDelay = status.delay.toInt()
                 val newErrorReason = status.lastErrorReason
