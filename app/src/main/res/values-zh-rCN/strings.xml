@@ -658,7 +658,7 @@
     <string name="route_rule_set_unavailable">已忽略 %s：规则集无法下载或解析</string>
     <string name="route_wizard_save">保存</string>
     <string name="skin_settings">背景皮肤</string>
-    <string name="skin_settings_summary">背景图片、模糊、卡片不透明度、字体大小</string>
+    <string name="skin_settings_summary">背景图片、模糊、卡片和工具栏不透明度、字体大小</string>
     <string name="skin_image">背景图片</string>
     <string name="skin_pick">选择背景图片</string>
     <string name="skin_pick_summary">未设置</string>
@@ -671,8 +671,14 @@
     <string name="skin_dim_summary" formatted="false">图片上的遮罩强度（%），保证文字清晰：日间为浅色遮罩，夜间为更深的黑色遮罩</string>
     <string name="skin_card_alpha">卡片不透明度</string>
     <string name="skin_card_alpha_summary" formatted="false">列表卡片的不透明度（%）</string>
+    <string name="skin_bar_alpha">工具栏不透明度</string>
+    <string name="skin_bar_alpha_summary" formatted="false">顶部工具栏、状态栏区域和底栏的不透明度（%）</string>
+    <string name="skin_drawer_alpha">侧边栏不透明度</string>
+    <string name="skin_drawer_alpha_summary" formatted="false">侧边导航栏的不透明度（%）</string>
+    <string name="skin_text_shadow">文字阴影</string>
+    <string name="skin_text_shadow_summary">在卡片和工具栏文字后加柔和阴影，卡片透明时也能看清</string>
     <string name="skin_scope">应用范围</string>
-    <string name="skin_scope_main">仅主页</string>
+    <string name="skin_scope_main">仅主页（节点列表）</string>
     <string name="skin_scope_all">所有页面</string>
     <string name="skin_text">文字</string>
     <string name="font_scale">字体大小</string>

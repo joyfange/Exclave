@@ -299,6 +299,9 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var skinDim by configurationStore.int(Key.SKIN_DIM) { SkinManager.DIM_DEFAULT }
     var skinCardAlpha by configurationStore.int(Key.SKIN_CARD_ALPHA) { SkinManager.CARD_ALPHA_DEFAULT }
     var skinScope by configurationStore.stringToInt(Key.SKIN_SCOPE) { SkinManager.SCOPE_MAIN }
+    var skinBarAlpha by configurationStore.int(Key.SKIN_BAR_ALPHA) { SkinManager.BAR_ALPHA_DEFAULT }
+    var skinDrawerAlpha by configurationStore.int(Key.SKIN_DRAWER_ALPHA) { SkinManager.DRAWER_ALPHA_DEFAULT }
+    var skinTextShadow by configurationStore.boolean(Key.SKIN_TEXT_SHADOW) { true }
     var fontScale by configurationStore.stringToInt(Key.FONT_SCALE) { 100 }
     var showGroupName by configurationStore.boolean(Key.SHOW_GROUP_NAME)
 

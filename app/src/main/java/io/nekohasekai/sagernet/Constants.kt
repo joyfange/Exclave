@@ -327,6 +327,9 @@ object Key {
     const val SKIN_DIM = "skinDim"
     const val SKIN_CARD_ALPHA = "skinCardAlpha"
     const val SKIN_SCOPE = "skinScope"
+    const val SKIN_BAR_ALPHA = "skinBarAlpha"
+    const val SKIN_DRAWER_ALPHA = "skinDrawerAlpha"
+    const val SKIN_TEXT_SHADOW = "skinTextShadow"
     const val FONT_SCALE = "fontScale"
 
     const val GROUP_NAME = "groupName"

@@ -41,6 +41,8 @@ open class ToolbarFragment : Fragment {
         toolbar.setNavigationOnClickListener {
             (activity as MainActivity).binding.drawerLayout.openDrawer(GravityCompat.START)
         }
+        // translucent app bar / tab strip while this page shows the background skin
+        (activity as? ThemedActivity)?.styleSkinBars(view)
     }
 
     open fun onKeyDown(ketCode: Int, event: KeyEvent) = false

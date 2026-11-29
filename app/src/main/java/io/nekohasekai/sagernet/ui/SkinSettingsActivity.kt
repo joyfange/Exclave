@@ -64,7 +64,10 @@ class SkinSettingsFragment : PreferenceFragmentCompat() {
 
         pick = findPreference(Key.SKIN_PICK)!!
         clear = findPreference(Key.SKIN_CLEAR)!!
-        dependents = listOf(Key.SKIN_BLUR, Key.SKIN_DIM, Key.SKIN_CARD_ALPHA, Key.SKIN_SCOPE).map {
+        dependents = listOf(
+            Key.SKIN_BLUR, Key.SKIN_DIM, Key.SKIN_CARD_ALPHA, Key.SKIN_BAR_ALPHA,
+            Key.SKIN_DRAWER_ALPHA, Key.SKIN_TEXT_SHADOW, Key.SKIN_SCOPE,
+        ).map {
             findPreference<Preference>(it)!!
         }
 
@@ -87,23 +90,42 @@ class SkinSettingsFragment : PreferenceFragmentCompat() {
             true
         }
 
-        // blur / dim are baked into the saved image: re-process in the background (debounced)
-        val rebuild = Preference.OnPreferenceChangeListener { _, _ ->
+        // blur / dim (updated continuously while dragging): instant preview on this page, then the
+        // full-quality bake in the background once the slider rests (other pages pick it up on resume)
+        findPreference<Preference>(Key.SKIN_BLUR)!!.setOnPreferenceChangeListener { _, newValue ->
+            (activity as? ThemedActivity)?.let { SkinManager.preview(it, newValue as Int, DataStore.skinDim) }
             SkinManager.scheduleRebuild()
             true
         }
-        findPreference<Preference>(Key.SKIN_BLUR)!!.onPreferenceChangeListener = rebuild
-        findPreference<Preference>(Key.SKIN_DIM)!!.onPreferenceChangeListener = rebuild
+        findPreference<Preference>(Key.SKIN_DIM)!!.setOnPreferenceChangeListener { _, newValue ->
+            (activity as? ThemedActivity)?.let { SkinManager.preview(it, DataStore.skinBlur, newValue as Int) }
+            SkinManager.scheduleRebuild()
+            true
+        }
 
-        // card opacity / scope only matter on other pages: they recreate when resumed
+        // toolbar opacity (continuous): applied to this page's toolbar at once, no re-processing
+        findPreference<Preference>(Key.SKIN_BAR_ALPHA)!!.setOnPreferenceChangeListener { _, _ ->
+            listView.post { // after the new value is saved
+                SkinManager.bumpGeneration()
+                (activity as? ThemedActivity)?.let { a ->
+                    a.skinChangedHere()
+                    a.findViewById<View>(android.R.id.content)?.let { a.styleSkinBars(it) }
+                }
+            }
+            true
+        }
+
+        // card / drawer opacity, text shadow: only matter on other pages, they rebuild when resumed
         val other = Preference.OnPreferenceChangeListener { _, _ ->
             listView.post {
                 SkinManager.bumpGeneration()
-                (activity as? ThemedActivity)?.refreshSkin()
+                (activity as? ThemedActivity)?.skinChangedHere()
             }
             true
         }
         findPreference<Preference>(Key.SKIN_CARD_ALPHA)!!.onPreferenceChangeListener = other
+        findPreference<Preference>(Key.SKIN_DRAWER_ALPHA)!!.onPreferenceChangeListener = other
+        findPreference<Preference>(Key.SKIN_TEXT_SHADOW)!!.onPreferenceChangeListener = other
         findPreference<Preference>(Key.SKIN_SCOPE)!!.onPreferenceChangeListener = other
 
         // font size: recreate this page too (posted, so the new value is saved first)
@@ -131,6 +153,7 @@ class SkinSettingsFragment : PreferenceFragmentCompat() {
 
     override fun onStart() {
         super.onStart()
+        SkinManager.startPreviewSession()
         SkinManager.listener = { error ->
             if (error != null && isAdded) {
                 Toast.makeText(requireContext(), getString(R.string.skin_import_failed, error), Toast.LENGTH_LONG).show()
@@ -145,6 +168,7 @@ class SkinSettingsFragment : PreferenceFragmentCompat() {
 
     override fun onStop() {
         SkinManager.listener = null
+        SkinManager.endPreviewSession()
         super.onStop()
     }
 
