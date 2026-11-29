@@ -105,7 +105,7 @@ class RouteWizard(
     private var outbound = 0L
     private var otherName: String? = null
     private var picking = false
-    private var top = true
+    private var insertTop = true
     private var outboundButtons: List<MaterialRadioButton> = emptyList()
 
     fun start(service: ISagerNetService?) {
@@ -147,7 +147,7 @@ class RouteWizard(
             putLong(KEY_OUTBOUND, outbound)
             putString(KEY_OTHER_NAME, otherName)
             putBoolean(KEY_PICKING, picking)
-            putBoolean(KEY_TOP, top)
+            putBoolean(KEY_TOP, insertTop)
         }
     }
 
@@ -164,7 +164,7 @@ class RouteWizard(
         outbound = state.getLong(KEY_OUTBOUND)
         otherName = state.getString(KEY_OTHER_NAME)
         picking = state.getBoolean(KEY_PICKING)
-        top = state.getBoolean(KEY_TOP, true)
+        insertTop = state.getBoolean(KEY_TOP, true)
         show(state.getInt(KEY_OUTBOUND_INDEX))
     }
 
@@ -345,8 +345,8 @@ class RouteWizard(
         root.addView(group)
         root.addView(MaterialCheckBox(context).apply {
             setText(R.string.route_wizard_top)
-            isChecked = top
-            setOnCheckedChangeListener { _, checked -> top = checked }
+            isChecked = insertTop
+            setOnCheckedChangeListener { _, checked -> insertTop = checked }
         })
         root.addView(TextView(context).apply {
             setText(R.string.route_wizard_note)
@@ -379,7 +379,7 @@ class RouteWizard(
                 return@setOnClickListener
             }
             dismiss()
-            save(appLabel, app, domains, ips, outbound, top, false)
+            save(appLabel, app, domains, ips, outbound, insertTop, false)
         }
         dialog.getButton(android.content.DialogInterface.BUTTON_NEUTRAL).setOnClickListener {
             if (otherPending()) {
