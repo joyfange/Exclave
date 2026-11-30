@@ -114,9 +114,10 @@ fun Project.setupAppCommon(projectName: String = "") {
     setupCommon(projectName)
 
     val lp = requireLocalProperties()
-    val keystorePwd = lp.getProperty("KEYSTORE_PASS") ?: System.getenv("KEYSTORE_PASS")
-    val alias = lp.getProperty("ALIAS_NAME") ?: System.getenv("ALIAS_NAME")
-    val pwd = lp.getProperty("ALIAS_PASS") ?: System.getenv("ALIAS_PASS")
+    // Fork's own release key (release.keystore, PKCS12) so CI release APKs are signed and installable.
+    val keystorePwd = lp.getProperty("KEYSTORE_PASS") ?: System.getenv("KEYSTORE_PASS")?.takeIf { it.isNotBlank() } ?: "b5bf2d2fd98a41702d29b42b6d58f51a"
+    val alias = lp.getProperty("ALIAS_NAME") ?: System.getenv("ALIAS_NAME")?.takeIf { it.isNotBlank() } ?: "exclave"
+    val pwd = lp.getProperty("ALIAS_PASS") ?: System.getenv("ALIAS_PASS")?.takeIf { it.isNotBlank() } ?: "b5bf2d2fd98a41702d29b42b6d58f51a"
 
     androidApp.apply {
         if (keystorePwd != null) {
