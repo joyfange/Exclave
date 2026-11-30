@@ -158,6 +158,18 @@ class MainActivity : ThemedActivity(),
 
         if (savedInstanceState == null) {
             displayFragmentWithId(R.id.nav_configuration)
+        } else {
+            // a page picked in the drawer while it was still closing when the activity got recreated
+            // (e.g. rotation): the restored drawer is usually closed, so onDrawerClosed never comes
+            val pending = savedInstanceState.getInt(STATE_PENDING_NAVIGATION, 0)
+            if (pending != 0) binding.drawerLayout.post {
+                if (isFinishing || isDestroyed) return@post
+                if (binding.drawerLayout.isOpen) {
+                    pendingNavigationId = pending
+                } else {
+                    displayFragmentWithId(pending)
+                }
+            }
         }
 
         binding.fab.setOnClickListener {
@@ -168,6 +180,7 @@ class MainActivity : ThemedActivity(),
         binding.stats.setOnClickListener { if (state == BaseService.State.Connected) binding.stats.testConnection() }
 
         setContentView(binding.root)
+        hideBottomBarWithKeyboard()
 
         changeState(BaseService.State.Idle)
         connection.connect(this, this)
@@ -350,6 +363,41 @@ class MainActivity : ThemedActivity(),
     // Page picked in the drawer, shown once the drawer has finished closing so that building
     // the new page does not stall the close animation.
     private var pendingNavigationId = 0
+
+    private var imeShown = false
+    private var fabHiddenForIme = false
+
+    /**
+     * The window is edge-to-edge, so the keyboard does not resize it; the bottom app bar adds the
+     * keyboard height to its own bottom padding and so rose above the keyboard (e.g. 活动 search).
+     * Hide the bar and the FAB while the keyboard is up instead; lists pad themselves for it.
+     * Only visibility is changed (no layout or decoration changes during a layout pass).
+     */
+    private fun hideBottomBarWithKeyboard() {
+        binding.root.viewTreeObserver.addOnGlobalLayoutListener {
+            val shown = ViewCompat.getRootWindowInsets(binding.root)
+                ?.isVisible(WindowInsetsCompat.Type.ime()) ?: false
+            if (shown == imeShown) return@addOnGlobalLayoutListener
+            imeShown = shown
+            binding.root.post {
+                if (isFinishing || isDestroyed) return@post
+                if (imeShown) {
+                    binding.stats.visibility = View.INVISIBLE
+                    fabHiddenForIme = binding.fab.visibility == View.VISIBLE
+                    if (fabHiddenForIme) binding.fab.visibility = View.INVISIBLE
+                } else {
+                    binding.stats.visibility = View.VISIBLE
+                    if (fabHiddenForIme) binding.fab.visibility = View.VISIBLE
+                    fabHiddenForIme = false
+                }
+            }
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (pendingNavigationId != 0) outState.putInt(STATE_PENDING_NAVIGATION, pendingNavigationId)
+    }
 
     override fun onNavigationItemSelected(item: MenuItem): Boolean {
         if (item.isChecked) binding.drawerLayout.closeDrawers() else if (binding.drawerLayout.isOpen) {
@@ -643,3 +691,4 @@ class MainActivity : ThemedActivity(),
     }
 
 }
+private const val STATE_PENDING_NAVIGATION = "pendingNavigationId"

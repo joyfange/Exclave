@@ -107,6 +107,10 @@
         android:layout_height="match_parent"
         android:layout_gravity="start"
         app:itemIconTint="@color/navigation_icon"
+        app:itemShapeAppearance="@style/ShapeAppearance.SagerNet.Pill"
+        app:itemShapeFillColor="@color/navigation_item_pill"
+        app:itemShapeInsetEnd="12dp"
+        app:itemShapeInsetStart="12dp"
         app:itemTextColor="@color/navigation_icon"
         app:itemMaxLines="10"
         app:menu="@menu/main_drawer_menu" />

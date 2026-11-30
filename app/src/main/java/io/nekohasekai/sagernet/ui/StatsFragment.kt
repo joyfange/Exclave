@@ -62,10 +62,12 @@ class StatsFragment : Fragment(R.layout.layout_traffic_list) {
                 WindowInsetsCompat.Type.systemBars()
                         or WindowInsetsCompat.Type.displayCutout()
             )
+            // while the keyboard is up (search) the bottom bar is hidden and the list ends above the keyboard
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
             v.updatePadding(
                 left = bars.left + dp2px(4),
                 right = bars.right + dp2px(4),
-                bottom = bars.bottom + dp2px(64),
+                bottom = maxOf(bars.bottom + dp2px(64), ime + dp2px(8)),
             )
             insets
         }
@@ -74,11 +76,19 @@ class StatsFragment : Fragment(R.layout.layout_traffic_list) {
         binding.trafficList.layoutManager = FixedLinearLayoutManager(binding.trafficList)
         binding.trafficList.adapter = adapter
 
-        (parentFragment as TrafficFragment).listeners.add(::emitStats)
+        (parentFragment as TrafficFragment).listeners.add(statsListener)
 
         runOnDefaultDispatcher {
             emitStats(emptyList())
         }
+    }
+
+    // one instance, so that the same listener is removed again when the view goes away
+    private val statsListener: (List<AppStats>) -> Unit = { emitStats(it) }
+
+    override fun onDestroyView() {
+        (parentFragment as? TrafficFragment)?.listeners?.remove(statsListener)
+        super.onDestroyView()
     }
 
     fun emitStats(statsList: List<AppStats>) {

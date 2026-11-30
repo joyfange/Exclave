@@ -310,6 +310,9 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
                 else -> rows.sortedByDescending { if (closed) it.info.end else it.info.start }
             }
         }
+        // a refresh started before a tab switch, sort change or new search finishes after it:
+        // drop its rows instead of showing the old tab until the next poll
+        if (closed != showClosed || sortBy != sort || filter != query) return
         adapter.submit(rows)
         updateHolder(rows.size)
     }

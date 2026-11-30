@@ -46,6 +46,10 @@
             @style/ThemeOverlay.MaterialComponents.MaterialAlertDialog.SagerNet
         </item>
 
+        <!-- Re-NekoBox look: tonal window background and flat tonal cards (day / night colors) -->
+        <item name="android:colorBackground">@color/window_surface</item>
+        <item name="materialCardViewStyle">@style/Widget.SagerNet.CardView</item>
+
     </style>
 
     <style name="Theme.SagerNet.Dialog" parent="Theme.MaterialComponents.DayNight.Dialog.Alert">
@@ -104,6 +108,8 @@
     </style>
 
     <style name="ThemeOverlay.MaterialComponents.MaterialAlertDialog.SagerNet">
+        <!-- rounder dialogs (Re-NekoBox / Material 3 size) -->
+        <item name="alertDialogStyle">@style/MaterialAlertDialog.SagerNet</item>
         <item name="buttonBarPositiveButtonStyle">
             @style/Widget.MaterialComponents.Button.TextButton.Dialog.Primary
         </item>

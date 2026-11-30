@@ -125,11 +125,12 @@ class ConfigurationFragment @JvmOverloads constructor(
     }
 
     val updateSelectedCallback = object : ViewPager2.OnPageChangeCallback() {
-        override fun onPageScrolled(
-            position: Int, positionOffset: Float, positionOffsetPixels: Int
-        ) {
+        // was onPageScrolled: that wrote the setting to the database on the main thread for every
+        // frame of a swipe, which made switching groups stutter
+        override fun onPageSelected(position: Int) {
             if (adapter.groupList.size > position) {
-                DataStore.selectedGroup = adapter.groupList[position].id
+                val id = adapter.groupList[position].id
+                if (DataStore.selectedGroup != id) DataStore.selectedGroup = id
             }
         }
     }
@@ -222,7 +223,9 @@ class ConfigurationFragment @JvmOverloads constructor(
 
         })
 
-        TabLayoutMediator(tabLayout, groupPager) { tab, position ->
+        // tapping a group name jumps straight to it: a smooth scroll across several groups builds
+        // and lays out every page in between
+        TabLayoutMediator(tabLayout, groupPager, true, false) { tab, position ->
             if (adapter.groupList.size > position) {
                 tab.text = adapter.groupList[position].displayName()
             }
@@ -1095,6 +1098,14 @@ class ConfigurationFragment @JvmOverloads constructor(
         var selected = false
         var scrolled = false
         val showBackup = DataStore.enableProfileBackup
+        // read once per page instead of several database reads for every card bound
+        val useIECUnit = DataStore.useIECUnit
+        val securityAdvisory = DataStore.profileSecurityAdvisory
+
+        // first load of this page's nodes, started as soon as its view exists (also for the
+        // neighbouring pages kept off screen), so a swipe shows a filled page instead of loading it
+        // only once it has become the current one
+        private var initialLoad: kotlinx.coroutines.Job? = null
 
         override fun onCreateView(
             inflater: LayoutInflater,
@@ -1159,7 +1170,9 @@ class ConfigurationFragment @JvmOverloads constructor(
         override fun onResume() {
             super.onResume()
             if (::adapter.isInitialized) {
-                if (adapter.itemCount == 0) runOnDefaultDispatcher { adapter.reloadProfiles() }
+                if (adapter.itemCount == 0 && initialLoad?.isActive != true) {
+                    runOnDefaultDispatcher { adapter.reloadProfiles() }
+                }
                 adapter.refreshSelection()
             } else {
                 onViewCreated(requireView(), null)
@@ -1299,6 +1312,8 @@ class ConfigurationFragment @JvmOverloads constructor(
             GroupManager.addListener(adapter)
             configurationListView.adapter = adapter
             configurationListView.setItemViewCacheSize(20)
+            configurationListView.setHasFixedSize(true)
+            initialLoad = runOnDefaultDispatcher { adapter.reloadProfiles() }
 
             if (!parent.select) {
                 undoManager = UndoSnackbarManager(activity as MainActivity, adapter)
@@ -1471,11 +1486,19 @@ class ConfigurationFragment @JvmOverloads constructor(
 
             private val updated = HashSet<ProxyEntity>()
 
+            // true while a search filter is shown: clearing an unfiltered list (every group switch
+            // calls filter("") for the group being left) no longer re-reads it from the database
+            // on the main thread
+            private var filtered = false
+
             fun filter(name: String) {
                 if (name.isEmpty()) {
+                    if (!filtered) return
+                    filtered = false
                     reloadProfiles()
                     return
                 }
+                filtered = true
                 configurationIdList.clear()
                 val lower = name.lowercase()
                 configurationIdList.addAll(configurationList.filter {
@@ -1620,6 +1643,8 @@ class ConfigurationFragment @JvmOverloads constructor(
                 }
 
                 activeSelectionId = selectedItem?.id ?: DataStore.selectedProxy
+                activeStarted = SagerNet.started
+                activeStartedProfile = DataStore.startedProfile
 
                 var newProfiles = SagerDatabase.proxyDao.getByGroup(proxyGroup.id)
                 newProfiles = newProfiles.filter { it.id !in pendingDeletedIds }
@@ -1788,14 +1813,15 @@ class ConfigurationFragment @JvmOverloads constructor(
 
             fun updateSelectionState(entityId: Long) {
                 val isSelected = entityId == adapter.activeSelectionId
-                val isStarted = SagerNet.started && DataStore.startedProfile == entityId
+                // same values refreshSelection() tracks (and re-binds on change): no database read per card
+                val isStarted = adapter.activeStarted && adapter.activeStartedProfile == entityId
 
                 selectedView.visibility = if (isSelected) View.VISIBLE else View.INVISIBLE
                 deleteButton.isEnabled = !isStarted
                 if (columns > 1) (view as? MaterialCardView)?.apply {
                     // two-column card: outlined; the selected node gets a thicker border in the selection color
-                    strokeColor = if (isSelected) context.getColorAttr(R.attr.selectedColorPrimary) else 0x40888888
-                    strokeWidth = dp2px(if (isSelected) 2 else 1)
+                    strokeColor = if (isSelected) context.getColorAttr(R.attr.selectedColorPrimary) else 0
+                    strokeWidth = if (isSelected) dp2px(2) else 0
                 }
             }
 
@@ -1819,8 +1845,8 @@ class ConfigurationFragment @JvmOverloads constructor(
                 if (showTraffic) {
                     trafficText.text = view.context.getString(
                         R.string.traffic,
-                        FormatFileSizeCompat.formatFileSize(view.context, tx, DataStore.useIECUnit),
-                        FormatFileSizeCompat.formatFileSize(view.context, rx, DataStore.useIECUnit)
+                        FormatFileSizeCompat.formatFileSize(view.context, tx, useIECUnit),
+                        FormatFileSizeCompat.formatFileSize(view.context, rx, useIECUnit)
                     )
                 }
 
@@ -1860,7 +1886,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                 profileStatus.isClickable = proxyEntity.status == 3
 
                 if (!parent.select) {
-                    val isInsecure = DataStore.profileSecurityAdvisory && proxyEntity.requireBean().isInsecure
+                    val isInsecure = securityAdvisory && proxyEntity.requireBean().isInsecure
                     if (isInsecure) {
                         shareLayer.setBackgroundColor(Color.RED)
                         shareButton.setImageResource(R.drawable.ic_baseline_warning_24)
@@ -1947,8 +1973,8 @@ class ConfigurationFragment @JvmOverloads constructor(
                 if (showTraffic) {
                     trafficText.text = view.context.getString(
                         R.string.traffic,
-                        FormatFileSizeCompat.formatFileSize(view.context, tx, DataStore.useIECUnit),
-                        FormatFileSizeCompat.formatFileSize(view.context, rx, DataStore.useIECUnit)
+                        FormatFileSizeCompat.formatFileSize(view.context, tx, useIECUnit),
+                        FormatFileSizeCompat.formatFileSize(view.context, rx, useIECUnit)
                     )
                 }
 
@@ -1984,8 +2010,8 @@ class ConfigurationFragment @JvmOverloads constructor(
                 trafficText.isVisible = true
                 trafficText.text = if (showTraffic) view.context.getString(
                     R.string.traffic,
-                    FormatFileSizeCompat.formatFileSize(view.context, tx, DataStore.useIECUnit),
-                    FormatFileSizeCompat.formatFileSize(view.context, rx, DataStore.useIECUnit)
+                    FormatFileSizeCompat.formatFileSize(view.context, tx, useIECUnit),
+                    FormatFileSizeCompat.formatFileSize(view.context, rx, useIECUnit)
                 ) else ""
                 if (proxyEntity.status <= 0) profileStatus.text = ""
                 if (proxyEntity.status == 1) {

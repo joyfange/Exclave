@@ -300,4 +300,8 @@
     <color name="ansi_bright_magenta">#A36AC7</color>
     <color name="ansi_bright_cyan">#3971ED</color>
     <color name="ansi_bright_white">#ffffff</color>
+
+    <!-- Re-NekoBox-style tonal surfaces (M3 roles of seed #415F91): window = surface, cards = surfaceContainer -->
+    <color name="window_surface">#F9F9FF</color>
+    <color name="card_surface">#EDEDF4</color>
 </resources>
