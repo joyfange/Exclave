@@ -59,8 +59,18 @@ class FloatingToolbar @JvmOverloads constructor(
     private val night = Theme.usingNightMode()
     private val rect = RectF()
 
+    // round 16: the title pill wraps the title (20dp each side, at least [minTitlePill]) instead of
+    // filling the whole space between the navigation button and the actions
+    private val titlePadding = 20 * density
+    private val minTitlePill = 96 * density
+
     init {
         setWillNotDraw(false)
+    }
+
+    override fun inflateMenu(resId: Int) {
+        super.inflateMenu(resId)
+        menu.showIcons() // round 16: icons on every overflow / sub menu row (Re-NekoBox)
     }
 
     private fun pill(canvas: Canvas, left: Float, right: Float) {
@@ -81,7 +91,9 @@ class FloatingToolbar @JvmOverloads constructor(
         val w = width.toFloat()
         var leadEnd = -1f
         var menuStart = -1f
-        var middleContent = !title.isNullOrEmpty() || !subtitle.isNullOrEmpty()
+        var titleEnd = -1f
+        var customContent = false
+        val hasTitle = !title.isNullOrEmpty() || !subtitle.isNullOrEmpty()
         for (i in 0 until childCount) {
             val child = getChildAt(i)
             if (child.visibility != View.VISIBLE || child.width == 0) continue
@@ -94,17 +106,29 @@ class FloatingToolbar @JvmOverloads constructor(
                     pill(canvas, child.left.toFloat(), child.right.toFloat())
                     leadEnd = maxOf(leadEnd, child.right.toFloat())
                 }
-                child is TextView -> {}
-                else -> middleContent = true // expanded action view (search) or custom view
+                child is TextView -> {
+                    // title / subtitle
+                    if (!child.text.isNullOrEmpty()) {
+                        val textEnd = child.left + child.paddingLeft +
+                            minOf(child.layout?.getLineWidth(0) ?: child.width.toFloat(), child.width.toFloat())
+                        titleEnd = maxOf(titleEnd, textEnd)
+                    }
+                }
+                else -> customContent = true // expanded action view (search) or custom view
             }
         }
         if (menuStart >= 0f) {
             menuStart = minOf(menuStart, w - height)
             pill(canvas, menuStart, w)
         }
-        if (middleContent) {
+        if (customContent || hasTitle) {
             val start = if (leadEnd >= 0f) leadEnd + gap else 0f
-            val end = if (menuStart >= 0f) menuStart - gap else w
+            val limit = if (menuStart >= 0f) menuStart - gap else w
+            val end = if (customContent || titleEnd < 0f) {
+                limit // the search box fills the space between the buttons
+            } else {
+                minOf(limit, maxOf(titleEnd + titlePadding, start + minTitlePill))
+            }
             // round 15: a title squeezed to nothing by a wide action view (an always-expanded search
             // box in the actions) left a thin stray bar between the buttons: draw no sliver
             if (end - start >= height) pill(canvas, start, end)

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Round 16 (外观自定义): a Material 3 scheme generated at runtime from a seed color / palette style /
+         contrast (Appearance.applyColors) is written into material's personalized color resources;
+         this overlay points the theme roles at them. -->
+    <style name="ThemeOverlay.SagerNet.GeneratedScheme" parent="ThemeOverlay.Material3.PersonalizedColors">
+        <item name="colorAccent">?attr/colorPrimary</item>
+        <item name="colorPrimaryDark">?attr/colorPrimary</item>
+        <item name="colorMaterial100">?attr/colorPrimary</item>
+        <item name="colorMaterial300">?attr/colorPrimaryContainer</item>
+    </style>
+
+    <!-- Round 16: AMOLED 纯黑模式 (Re-NekoBox / MaterialKolor isAmoled): black background and surface at
+         night, the containers a little above black so cards and pills stay visible. -->
+    <style name="ThemeOverlay.SagerNet.Amoled" parent="">
+        <item name="android:colorBackground">#FF000000</item>
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="colorSurface">#FF000000</item>
+        <item name="colorSurfaceDim">#FF000000</item>
+        <item name="colorSurfaceContainerLowest">#FF000000</item>
+        <item name="colorSurfaceContainerLow">#FF0B0B0C</item>
+        <item name="colorSurfaceContainer">#FF121214</item>
+        <item name="colorSurfaceContainerHigh">#FF1B1B1E</item>
+        <item name="colorSurfaceContainerHighest">#FF252528</item>
+        <item name="colorSurfaceBright">#FF2A2A2E</item>
+    </style>
+</resources>

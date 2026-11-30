@@ -19,7 +19,13 @@
 
 package io.nekohasekai.sagernet.ui
 
+import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Color
+import android.view.Menu
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.os.Build
 import android.os.Bundle
 import android.widget.TextView
@@ -37,6 +43,9 @@ import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ktx.getColorAttr
 import io.nekohasekai.sagernet.utils.Theme
+import io.nekohasekai.sagernet.ui.appearance.AnimatedBackgroundView
+import io.nekohasekai.sagernet.ui.appearance.Appearance
+import io.nekohasekai.sagernet.widget.showIcons
 
 abstract class ThemedActivity : AppCompatActivity {
     constructor() : super()
@@ -54,6 +63,18 @@ abstract class ThemedActivity : AppCompatActivity {
 
     private val setNavigationBarColor = DataStore.setNavigationBarColor
 
+    /** round 16: Re-NekoBox 动态背景 behind this screen (when one is chosen) */
+    open val animatedBackground get() = type == Type.Default
+
+    /** round 16: the animated background shown behind the content, if any */
+    var backgroundView: AnimatedBackgroundView? = null
+        private set
+
+    override fun attachBaseContext(newBase: Context) {
+        // round 16: Re-NekoBox 界面缩放 (display scale / font size / auto scale)
+        super.attachBaseContext(Appearance.wrapScale(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         when (type) {
             Type.Default -> {
@@ -63,6 +84,8 @@ abstract class ThemedActivity : AppCompatActivity {
                 Theme.applyDialog(this)
             }
         }
+        // round 16: custom color / palette style / contrast scheme and AMOLED black (外观自定义)
+        Appearance.applyColors(this)
         Theme.applyNightTheme()
 
         if (Build.VERSION.SDK_INT == Build.VERSION_CODES.VANILLA_ICE_CREAM) {
@@ -114,6 +137,42 @@ abstract class ThemedActivity : AppCompatActivity {
             }
             insets
         }
+    }
+
+    override fun onContentChanged() {
+        super.onContentChanged()
+        installAnimatedBackground()
+    }
+
+    private fun installAnimatedBackground() {
+        if (!animatedBackground) return
+        val content = findViewById<ViewGroup>(android.R.id.content) ?: return
+        val existing = (0 until content.childCount).map { content.getChildAt(it) }
+            .firstOrNull { it is AnimatedBackgroundView } as? AnimatedBackgroundView
+        if (existing != null) {
+            backgroundView = existing
+        } else {
+            val background = Appearance.activeBackground()
+            if (background == Appearance.BackgroundType.NONE) return
+            val view = AnimatedBackgroundView(this, background, DataStore.uiBackgroundParallax)
+            content.addView(
+                view, 0,
+                FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            )
+            backgroundView = view
+        }
+        clearBarBackground(findViewById(R.id.appbar))
+    }
+
+    /** the top bar area shows the animated background (the bar's pills stay opaque) */
+    fun clearBarBackground(appBar: View?) {
+        if (backgroundView == null || appBar == null) return
+        appBar.setBackgroundColor(Color.TRANSPARENT)
+    }
+
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        menu.showIcons() // round 16: an icon on every overflow / sub menu row (Re-NekoBox)
+        return super.onPrepareOptionsMenu(menu)
     }
 
     override fun setTheme(resId: Int) {

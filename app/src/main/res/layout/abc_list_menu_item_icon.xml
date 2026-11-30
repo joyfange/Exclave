@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Round 16: leading icon of a popup menu row (overrides the AppCompat layout of the same name):
+     24dp, 12dp from the start like Re-NekoBox's DropdownMenuItem leadingIcon. -->
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/icon"
+    android:layout_width="24dp"
+    android:layout_height="24dp"
+    android:layout_gravity="center_vertical"
+    android:layout_marginStart="12dp"
+    android:layout_marginLeft="12dp"
+    android:duplicateParentState="true"
+    android:importantForAccessibility="no"
+    android:scaleType="centerInside" />

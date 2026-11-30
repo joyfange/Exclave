@@ -141,6 +141,26 @@ object DataStore : OnPreferenceDataStoreChangeListener {
 
     var appTheme by configurationStore.int(Key.APP_THEME)
     var nightTheme by configurationStore.stringToInt(Key.NIGHT_THEME)
+
+    // round 16: Re-NekoBox appearance settings (see ui/appearance/Appearance.kt)
+    /** Material You colors from the wallpaper (Android 12+); before round 16 a theme entry (21) */
+    var uiDynamicColor by configurationStore.boolean(Key.UI_DYNAMIC_COLOR) { appTheme == 21 }
+    /** custom seed color (ARGB), 0 = the preset of the color scheme */
+    var uiCustomColor by configurationStore.int(Key.UI_CUSTOM_COLOR)
+    var uiPaletteStyle by configurationStore.string(Key.UI_PALETTE_STYLE) { "TonalSpot" }
+    var uiContrast by configurationStore.string(Key.UI_CONTRAST) { "0" }
+    var uiAmoled by configurationStore.boolean(Key.UI_AMOLED)
+    var uiHaptics by configurationStore.boolean(Key.UI_HAPTICS) { true }
+    var uiBackground by configurationStore.string(Key.UI_BACKGROUND) { "NONE" }
+    var uiRandomInterval by configurationStore.string(Key.UI_RANDOM_INTERVAL) { "ON_LAUNCH" }
+    var uiBackgroundParallax by configurationStore.boolean(Key.UI_BACKGROUND_PARALLAX) { true }
+    var uiSeasonalThemes by configurationStore.boolean(Key.UI_SEASONAL_THEMES) { true }
+    var uiLastRandomBackground by configurationStore.string(Key.UI_LAST_RANDOM_BACKGROUND)
+    var uiAutoScale by configurationStore.boolean(Key.UI_AUTO_SCALE)
+    /** percent of the system display size (50..150) */
+    var uiDisplayScale by configurationStore.int(Key.UI_DISPLAY_SCALE) { 100 }
+    /** percent of the default font size (50..200) */
+    var uiFontScale by configurationStore.int(Key.UI_FONT_SCALE) { 100 }
     var serviceMode by configurationStore.string(Key.SERVICE_MODE) { Key.MODE_VPN }
 
     var domainStrategy by configurationStore.string(Key.DOMAIN_STRATEGY) { "AsIs" }

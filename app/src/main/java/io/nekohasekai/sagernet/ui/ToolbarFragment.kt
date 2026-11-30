@@ -41,6 +41,8 @@ open class ToolbarFragment : Fragment {
         toolbar.setNavigationOnClickListener {
             (activity as MainActivity).binding.drawerLayout.openDrawer(GravityCompat.START)
         }
+        // round 16: the animated background shows through the top bar area (the pills stay opaque)
+        (activity as? ThemedActivity)?.clearBarBackground(view.findViewById(R.id.appbar))
     }
 
     open fun onKeyDown(ketCode: Int, event: KeyEvent) = false

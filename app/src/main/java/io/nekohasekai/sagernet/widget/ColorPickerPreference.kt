@@ -109,44 +109,20 @@ class ColorPickerPreference
 
     override fun onClick() {
         super.onClick()
-
-        lateinit var dialog: AlertDialog
-
-        val flexbox = FlexboxLayout(context).apply {
-            layoutParams = ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-            flexWrap = FlexWrap.WRAP
-            justifyContent = JustifyContent.SPACE_BETWEEN
-            val colors = context.resources.getIntArray(R.array.material_colors)
-            // theme ids per entry (the Re-NekoBox default theme comes first, so ids are not index + 1)
-            val ids = context.resources.getIntArray(R.array.material_color_ids)
-            for ((i, color) in colors.withIndex()) {
-                val themeId = ids.getOrElse(i) { i + 1 }
-                val view = getImageViewAtColor(color, 64, 0).apply {
-                    setOnClickListener {
-                        persistInt(themeId)
-                        dialog.dismiss()
-                        callChangeListener(themeId)
-                    }
-                }
-                addView(view)
-            }
+        // round 16: Re-NekoBox 配色方案 sheet (swatches with names); dynamic colors decide the colors
+        if (io.nekohasekai.sagernet.ui.appearance.Appearance.dynamicColor) {
+            android.widget.Toast.makeText(
+                context, R.string.ui_color_scheme_disable_dynamic_toast, android.widget.Toast.LENGTH_SHORT
+            ).show()
+            return
         }
-
-        val scrollView = NestedScrollView(context).apply {
-            setPadding(dp2px(16), dp2px(16), dp2px(16), 0)
-            layoutParams = ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-            addView(flexbox)
+        io.nekohasekai.sagernet.ui.appearance.AppearanceDialogs.showColorSchemeSheet(
+            context, getPersistedInt(io.nekohasekai.sagernet.utils.Theme.RENEKO)
+        ) { themeId ->
+            // a preset replaces the custom color (Re-NekoBox: setCustomSeed(0) + setAccent)
+            io.nekohasekai.sagernet.database.DataStore.uiCustomColor = 0
+            persistInt(themeId)
+            callChangeListener(themeId)
         }
-
-        dialog = MaterialAlertDialogBuilder(context).setTitle(title)
-            .setView(scrollView)
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
     }
 }

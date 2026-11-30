@@ -19,6 +19,7 @@
 
 package io.nekohasekai.sagernet.ui
 
+import io.nekohasekai.sagernet.widget.showWithIcons
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -224,7 +225,7 @@ class ActiveFragment : Fragment(R.layout.layout_traffic_list) {
                 popup.setOnMenuItemClickListener(
                     (requireParentFragment() as TrafficFragment).ItemMenuListener(stats, packageName)
                 )
-                popup.show()
+                popup.showWithIcons()
             }
 
             binding.label.text = packageName?.let {

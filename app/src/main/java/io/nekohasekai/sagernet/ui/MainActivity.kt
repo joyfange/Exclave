@@ -159,6 +159,7 @@ class MainActivity : ThemedActivity(),
         }
 
         binding.fab.setOnClickListener {
+            io.nekohasekai.sagernet.ui.appearance.Appearance.haptic(it) // round 16: 触感反馈
             if (state.canStop) SagerNet.stopService() else connect.launch(
                 null
             )

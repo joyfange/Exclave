@@ -124,6 +124,7 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/traffic_block"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
@@ -140,16 +141,43 @@
                         android:textSize="11sp"
                         tools:text="@string/server_address" />
 
-                    <TextView
-                        android:id="@+id/traffic_text"
+                    <!-- round 16: upload at the start, download at the end of one row -->
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:lines="1"
-                        android:textColor="?android:attr/textColorSecondary"
-                        android:textDirection="locale"
-                        android:textSize="11sp"
-                        tools:text="@string/traffic" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/traffic_text"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:fontFeatureSettings="tnum"
+                            android:lines="1"
+                            android:textAlignment="viewStart"
+                            android:textColor="?android:attr/textColorSecondary"
+                            android:textDirection="locale"
+                            android:textSize="11sp"
+                            tools:text="↑ 1.03 GB" />
+
+                        <TextView
+                            android:id="@+id/traffic_down"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:layout_marginLeft="6dp"
+                            android:ellipsize="end"
+                            android:fontFeatureSettings="tnum"
+                            android:lines="1"
+                            android:textAlignment="viewEnd"
+                            android:textColor="?android:attr/textColorSecondary"
+                            android:textDirection="locale"
+                            android:textSize="11sp"
+                            tools:text="↓ 13.12 GB" />
+
+                    </LinearLayout>
 
                 </LinearLayout>
 

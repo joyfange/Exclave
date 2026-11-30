@@ -11,92 +11,121 @@
         tools:ignore="AlwaysShowAction" />
     <item
         android:alphabeticShortcut="n"
-        android:icon="@drawable/ic_action_note_add"
+        android:icon="@drawable/ic_round_add"
         android:title="@string/add_profile"
         app:showAsAction="always">
         <menu>
             <item
+                android:icon="@drawable/ic_round_qr_code_scanner"
                 android:id="@+id/action_scan_qr_code"
                 android:title="@string/add_profile_methods_scan_qr_code" />
             <item
+                android:icon="@drawable/ic_round_content_paste"
                 android:id="@+id/action_import_clipboard"
                 android:title="@string/action_import" />
             <item
+                android:icon="@drawable/ic_round_file_open"
                 android:id="@+id/action_import_file"
                 android:title="@string/action_import_file" />
-            <item android:title="@string/add_profile_methods_manual_settings">
+            <item
+                android:icon="@drawable/ic_round_tune"
+                android:title="@string/add_profile_methods_manual_settings">
                 <menu>
                     <item
+                        android:icon="@drawable/ic_round_shield"
                         android:id="@+id/action_new_ss"
                         android:title="@string/action_shadowsocks" />
                     <item
+                        android:icon="@drawable/ic_round_vpn_key"
                         android:id="@+id/action_new_trojan"
                         android:title="@string/action_trojan" />
                     <item
+                        android:icon="@drawable/ic_round_hub"
                         android:id="@+id/action_new_vmess"
                         android:title="@string/action_vmess" />
                     <item
+                        android:icon="@drawable/ic_round_bolt"
                         android:id="@+id/action_new_vless"
                         android:title="@string/action_vless" />
                     <item
+                        android:icon="@drawable/ic_round_speed"
                         android:id="@+id/action_new_hysteria2"
                         android:title="@string/action_hysteria2" />
                     <item
+                        android:icon="@drawable/ic_round_https"
                         android:id="@+id/action_new_anytls"
                         android:title="@string/action_anytls" />
                     <item
+                        android:icon="@drawable/ic_round_verified_user"
                         android:id="@+id/action_new_naive"
                         android:title="@string/action_naive" />
                     <item
+                        android:icon="@drawable/ic_round_lan"
                         android:id="@+id/action_new_mieru"
                         android:title="@string/action_mieru" />
                     <item
+                        android:icon="@drawable/ic_round_rocket_launch"
                         android:id="@+id/action_new_tuic5"
                         android:title="@string/action_tuic5" />
                     <item
+                        android:icon="@drawable/ic_round_stream"
                         android:id="@+id/action_new_juicity"
                         android:title="@string/action_juicity" />
                     <item
+                        android:icon="@drawable/ic_round_code"
                         android:id="@+id/action_new_config"
                         android:title="@string/custom_config" />
                     <item
+                        android:icon="@drawable/ic_round_link"
                         android:id="@+id/action_new_chain"
                         android:title="@string/proxy_chain" />
                     <item
+                        android:icon="@drawable/ic_round_layers"
                         android:id="@+id/action_new_balancer"
                         android:title="@string/balancer" />
                     <item
+                        android:icon="@drawable/ic_round_more_horiz"
                         android:title="@string/more">
                         <menu>
                             <item
+                                android:icon="@drawable/ic_round_router"
                                 android:id="@+id/action_new_socks"
                                 android:title="@string/action_socks" />
                             <item
+                                android:icon="@drawable/ic_round_public"
                                 android:id="@+id/action_new_http"
                                 android:title="@string/action_http" />
                             <item
+                                android:icon="@drawable/ic_round_http"
                                 android:id="@+id/action_new_http3"
                                 android:title="@string/action_http3" />
                             <item
+                                android:icon="@drawable/ic_round_security"
                                 android:id="@+id/action_new_trusttunnel"
                                 android:title="TrustTunnel"
                                 tools:ignore="HardcodedText" />
                             <item
+                                android:icon="@drawable/ic_round_wifi_tethering"
                                 android:id="@+id/action_new_snell"
                                 android:title="@string/action_snell" />
                             <item
+                                android:icon="@drawable/ic_round_terminal"
                                 android:id="@+id/action_new_ssh"
                                 android:title="@string/action_ssh" />
                             <item
+                                android:icon="@drawable/ic_round_vpn_lock"
                                 android:id="@+id/action_new_wg"
                                 android:title="@string/action_wireguard" />
                             <item
+                                android:icon="@drawable/ic_round_public_off"
                                 android:id="@+id/action_new_masque"
                                 android:title="@string/action_masque" />
                             <item
+                                android:icon="@drawable/ic_round_bolt"
                                 android:id="@+id/action_new_shadowquic"
                                 android:title="@string/action_shadowquic" />
                             <item
+                                android:icon="@drawable/ic_round_security"
                                 android:id="@+id/action_new_ssr"
                                 android:title="@string/action_shadowsocksr" />
                         </menu>
@@ -104,14 +133,17 @@
                 </menu>
             </item>
             <item
+                android:icon="@drawable/ic_round_restore"
                 android:id="@+id/action_import_backup"
                 android:visible="false"
                 android:title="@string/backup">
                 <menu>
                     <item
+                        android:icon="@drawable/ic_round_content_paste"
                         android:id="@+id/action_import_backup_clipboard"
                         android:title="@string/action_import" />
                     <item
+                        android:icon="@drawable/ic_round_file_open"
                         android:id="@+id/action_import_backup_file"
                         android:title="@string/action_import_file" />
                 </menu>
@@ -119,44 +151,56 @@
         </menu>
     </item>
     <item
+        android:icon="@drawable/ic_round_cleaning_services"
         android:id="@+id/action_clear_traffic_statistics"
         android:title="@string/clear_traffic_statistics" />
     <item
+        android:icon="@drawable/ic_round_layers_clear"
         android:id="@+id/action_remove_duplicate"
         android:title="@string/deduplication" />
     <item
+        android:icon="@drawable/ic_round_network_check"
         android:id="@+id/action_connection_test"
         android:title="@string/connection_test">
         <menu>
             <item
+                android:icon="@drawable/ic_round_network_ping"
                 android:id="@+id/action_connection_url_test"
                 android:title="@string/connection_test_url_test" />
             <item
+                android:icon="@drawable/ic_round_sync_problem"
                 android:id="@+id/action_connection_url_test_unavailable"
                 android:title="@string/connection_test_url_test_unavailable" />
             <item
+                android:icon="@drawable/ic_round_clear_all"
                 android:id="@+id/action_connection_test_clear_results"
                 android:title="@string/connection_test_clear_results" />
             <item
+                android:icon="@drawable/ic_round_delete_sweep"
                 android:id="@+id/action_connection_test_delete_unavailable"
                 android:title="@string/connection_test_delete_unavailable" />
         </menu>
     </item>
     <item
+        android:icon="@drawable/ic_round_cloud_sync"
         android:id="@+id/action_update_subscription"
         android:title="@string/update_subscription" />
     <item
+        android:icon="@drawable/ic_round_sort"
         android:id="@+id/action_order"
         android:title="@string/group_order">
         <menu>
             <group android:checkableBehavior="single">
                 <item
+                    android:icon="@drawable/ic_round_format_list_numbered"
                     android:id="@+id/action_order_origin"
                     android:title="@string/group_order_origin" />
                 <item
+                    android:icon="@drawable/ic_round_sort_by_alpha"
                     android:id="@+id/action_order_by_name"
                     android:title="@string/group_order_by_name" />
                 <item
+                    android:icon="@drawable/ic_round_speed"
                     android:id="@+id/action_order_by_delay"
                     android:title="@string/group_order_by_delay" />
             </group>
@@ -164,9 +208,11 @@
                 android:id="@+id/action_layout_group"
                 android:checkableBehavior="single">
                 <item
+                    android:icon="@drawable/ic_round_view_agenda"
                     android:id="@+id/action_layout_single"
                     android:title="@string/profile_layout_single" />
                 <item
+                    android:icon="@drawable/ic_round_grid_view"
                     android:id="@+id/action_layout_double"
                     android:title="@string/profile_layout_double" />
             </group>

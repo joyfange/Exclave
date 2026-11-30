@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- round 16: tag key of the segment-shaped ripple on preference rows (SegmentedPreferenceDecoration) -->
+    <item name="segment_ripple_shape" type="id" />
+</resources>

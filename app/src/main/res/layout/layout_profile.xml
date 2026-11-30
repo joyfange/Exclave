@@ -114,6 +114,7 @@
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/traffic_block"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
@@ -133,15 +134,32 @@
                     android:textDirection="locale"
                     tools:text="@string/server_address" />
 
+                <!-- round 16: upload and download side by side -->
                 <TextView
                     android:id="@+id/traffic_text"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
+                    android:layout_marginLeft="8dp"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
                     android:textAppearance="?attr/textAppearanceBodySmall"
                     android:textColor="?attr/colorOnSurfaceVariant"
                     android:textDirection="locale"
-                    tools:text="@string/traffic" />
+                    tools:text="↑ 1.03 GB" />
+
+                <TextView
+                    android:id="@+id/traffic_down"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginLeft="12dp"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textDirection="locale"
+                    tools:text="↓ 13.12 GB" />
 
             </LinearLayout>
 

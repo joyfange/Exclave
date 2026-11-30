@@ -122,6 +122,10 @@ class SegmentedPreferenceDecoration(context: Context) : RecyclerView.ItemDecorat
         return preference !is PreferenceCategory
     }
 
+    private val rippleColor = android.content.res.ColorStateList.valueOf(
+        context.getColorAttr(androidx.appcompat.R.attr.colorControlHighlight)
+    )
+
     override fun getItemOffsets(outRect: Rect, view: View, parent: RecyclerView, state: RecyclerView.State) {
         val position = parent.getChildAdapterPosition(view)
         if (position == RecyclerView.NO_POSITION || !isRow(parent, position)) return
@@ -129,6 +133,35 @@ class SegmentedPreferenceDecoration(context: Context) : RecyclerView.ItemDecorat
         outRect.right = side
         if (position == 0) outRect.top = gap * 2
         if (isRow(parent, position + 1)) outRect.bottom = gap
+        val top = if (isRow(parent, position - 1)) inner else outer
+        val bottom = if (isRow(parent, position + 1)) inner else outer
+        shapeRipple(view, top, bottom)
+    }
+
+    /**
+     * Round 16: the rows' press ripple was the plain rectangular selectableItemBackground, so a press
+     * lit up square corners outside the rounded segment drawn behind the row. The row background is
+     * now a ripple masked to the row's own segment shape.
+     */
+    private fun shapeRipple(view: View, top: Float, bottom: Float) {
+        val key = "${top}_${bottom}"
+        if (view.getTag(R.id.segment_ripple_shape) == key) return
+        val current = view.background
+        if (current != null && current !is android.graphics.drawable.RippleDrawable) return
+        val mask = android.graphics.drawable.GradientDrawable().apply {
+            setColor(android.graphics.Color.WHITE)
+            cornerRadii = floatArrayOf(top, top, top, top, bottom, bottom, bottom, bottom)
+        }
+        view.background = android.graphics.drawable.RippleDrawable(rippleColor, null, mask)
+        view.setTag(R.id.segment_ripple_shape, key)
+        // a drop-down row wraps the normal row (with its own rectangular ripple) in a FrameLayout; the
+        // pressed state reaches that inner row too
+        if (view is android.view.ViewGroup) {
+            for (i in 0 until view.childCount) {
+                val child = view.getChildAt(i)
+                if (child.background is android.graphics.drawable.RippleDrawable) child.background = null
+            }
+        }
     }
 
     override fun onDraw(c: Canvas, parent: RecyclerView, state: RecyclerView.State) {

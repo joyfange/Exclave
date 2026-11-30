@@ -9,26 +9,32 @@
         app:showAsAction="always"
         tools:ignore="AlwaysShowAction" />
     <item
+        android:icon="@drawable/ic_round_toggle_off"
         android:id="@+id/action_disable_all"
         android:title="@string/disable_all"
         app:showAsAction="never" />
     <item
+        android:icon="@drawable/ic_round_toggle_on"
         android:id="@+id/action_enable_all"
         android:title="@string/enable_all"
         app:showAsAction="never" />
     <item
+        android:icon="@drawable/ic_round_content_paste"
         android:id="@+id/action_import"
         android:title="@string/action_import"
         app:showAsAction="never" />
     <item
+        android:icon="@drawable/ic_round_content_copy"
         android:id="@+id/action_export"
         android:title="@string/action_export_clipboard"
         app:showAsAction="never" />
     <item
+        android:icon="@drawable/ic_round_restart_alt"
         android:id="@+id/action_reset_route"
         android:title="@string/route_reset"
         app:showAsAction="never" />
     <item
+        android:icon="@drawable/ic_round_folder_open"
         android:id="@+id/action_manage_assets"
         android:title="@string/route_manage_assets"
         app:showAsAction="never" />

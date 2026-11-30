@@ -30,6 +30,11 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import io.nekohasekai.sagernet.ui.appearance.Appearance
+import io.nekohasekai.sagernet.ui.appearance.AppearanceDialogs
+import io.nekohasekai.sagernet.ui.appearance.ColorExtraction
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.app.ActivityCompat
 import androidx.core.os.LocaleListCompat
@@ -92,6 +97,219 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         true
     }
 
+    override fun onPreferenceTreeClick(preference: Preference): Boolean {
+        Appearance.haptic(view) // round 16: 触感反馈
+        return super.onPreferenceTreeClick(preference)
+    }
+
+    /** round 16: applies an appearance change by recreating the screen (theme, background, scale) */
+    private fun recreateActivity() {
+        requireActivity().apply {
+            ActivityCompat.recreate(this)
+        }
+    }
+
+    private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        val context = requireContext()
+        Toast.makeText(context, R.string.ui_reading_image, Toast.LENGTH_SHORT).show()
+        runOnDefaultDispatcher {
+            val colors = try {
+                ColorExtraction.extract(context, uri)
+            } catch (e: Exception) {
+                Logs.w(e)
+                null
+            }
+            onMainDispatcher {
+                if (!isAdded) return@onMainDispatcher
+                when {
+                    colors == null -> Toast.makeText(context, R.string.ui_failed_read_image, Toast.LENGTH_SHORT).show()
+                    colors.isEmpty() -> Toast.makeText(context, R.string.ui_extracted_colors_none, Toast.LENGTH_SHORT).show()
+                    else -> AppearanceDialogs.showExtractedColors(requireContext(), colors) { color ->
+                        DataStore.uiCustomColor = color
+                        recreateActivity()
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Round 16: Re-NekoBox 外观自定义 / 动态背景 / 界面缩放 rows (global_preferences.xml). Each change is
+     * saved to DataStore and applied by recreating the activity (ThemedActivity applies them).
+     */
+    private fun setupAppearance() {
+        val context = requireContext()
+        val schemeSupported = Appearance.schemeSupported
+        val dynamic = findPreference<SwitchPreference>(Key.UI_DYNAMIC_COLOR)!!
+        val colorScheme = findPreference<ColorPickerPreference>(Key.APP_THEME)!!
+        val customColor = findPreference<Preference>(Key.UI_CUSTOM_COLOR)!!
+        val paletteStyle = findPreference<ListPreference>(Key.UI_PALETTE_STYLE)!!
+        val contrast = findPreference<ListPreference>(Key.UI_CONTRAST)!!
+
+        dynamic.isChecked = DataStore.uiDynamicColor && schemeSupported
+        if (!schemeSupported) {
+            for (preference in listOf(dynamic, customColor, paletteStyle, contrast)) {
+                preference.isEnabled = false
+                preference.summaryProvider = null
+                preference.setSummary(R.string.ui_requires_android_12)
+            }
+        } else {
+            val custom = DataStore.uiCustomColor
+            if (custom != 0) {
+                customColor.summary = getString(
+                    R.string.ui_custom_color_active, String.format("#%06X", custom and 0xFFFFFF)
+                )
+            }
+        }
+
+        colorScheme.setOnPreferenceChangeListener { _, _ ->
+            recreateActivity()
+            true
+        }
+        dynamic.setOnPreferenceChangeListener { _, _ ->
+            Appearance.haptic(view)
+            recreateActivity()
+            true
+        }
+        customColor.setOnPreferenceClickListener {
+            if (Appearance.dynamicColor) {
+                Toast.makeText(context, R.string.ui_custom_color_disable_dynamic_toast, Toast.LENGTH_SHORT).show()
+                return@setOnPreferenceClickListener true
+            }
+            val current = DataStore.uiCustomColor
+            val initial = if (current != 0) current else {
+                Appearance.presetSeed(context, DataStore.appTheme) ?: context.getColorAttr(androidx.appcompat.R.attr.colorPrimary)
+            }
+            AppearanceDialogs.showCustomColorDialog(
+                requireContext(),
+                initial,
+                onSave = { color ->
+                    DataStore.uiCustomColor = color or 0xFF000000.toInt()
+                    recreateActivity()
+                },
+                onUsePreset = if (current != 0) {
+                    {
+                        DataStore.uiCustomColor = 0
+                        Toast.makeText(context, R.string.ui_reverted_preset_toast, Toast.LENGTH_SHORT).show()
+                        recreateActivity()
+                    }
+                } else null,
+                onExtract = { pickImage.launch("image/*") },
+            )
+            true
+        }
+        paletteStyle.setOnPreferenceChangeListener { _, _ ->
+            recreateActivity()
+            true
+        }
+        contrast.setOnPreferenceChangeListener { _, _ ->
+            recreateActivity()
+            true
+        }
+        findPreference<SwitchPreference>(Key.UI_AMOLED)!!.setOnPreferenceChangeListener { _, _ ->
+            if (Theme.usingNightMode()) recreateActivity()
+            true
+        }
+        findPreference<SwitchPreference>(Key.UI_HAPTICS)!!.setOnPreferenceChangeListener { _, newValue ->
+            if (newValue == true) view?.let { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY) }
+            true
+        }
+        findPreference<ListPreference>(Key.NIGHT_THEME)!!.setOnPreferenceChangeListener { _, newValue ->
+            Theme.currentNightMode = (newValue as String).toInt()
+            Theme.applyNightTheme()
+            recreateActivity()
+            true
+        }
+
+        // 动态背景
+        val background = findPreference<Preference>(Key.UI_BACKGROUND)!!
+        val randomInterval = findPreference<ListPreference>(Key.UI_RANDOM_INTERVAL)!!
+        val parallax = findPreference<SwitchPreference>(Key.UI_BACKGROUND_PARALLAX)!!
+        val seasonal = findPreference<SwitchPreference>(Key.UI_SEASONAL_THEMES)!!
+        val type = Appearance.backgroundType
+        val none = type == Appearance.BackgroundType.NONE
+        background.summary = "${getString(type.labelRes)}: ${getString(type.descriptionRes)}"
+        randomInterval.isVisible = type == Appearance.BackgroundType.RANDOM
+        parallax.isEnabled = !none
+        seasonal.isEnabled = !none
+        if (none) {
+            parallax.setSummary(R.string.ui_background_pick_first)
+            seasonal.setSummary(R.string.ui_background_pick_first)
+        } else {
+            Appearance.SeasonalEvent.on()?.let { event ->
+                seasonal.summary = getString(R.string.ui_seasonal_themes_active, getString(event.labelRes), event.endLabel)
+            }
+        }
+        background.setOnPreferenceClickListener {
+            AppearanceDialogs.showBackgroundPicker(requireContext()) { picked ->
+                if (picked != Appearance.backgroundType) {
+                    DataStore.uiBackground = picked.name
+                    Appearance.resetRandomPick()
+                    recreateActivity()
+                }
+            }
+            true
+        }
+        randomInterval.setOnPreferenceChangeListener { _, _ ->
+            Appearance.resetRandomPick()
+            recreateActivity()
+            true
+        }
+        parallax.setOnPreferenceChangeListener { _, _ ->
+            recreateActivity()
+            true
+        }
+        seasonal.setOnPreferenceChangeListener { _, _ ->
+            recreateActivity()
+            true
+        }
+
+        // 界面缩放
+        val autoScale = findPreference<SwitchPreference>(Key.UI_AUTO_SCALE)!!
+        val displayScale = findPreference<Preference>(Key.UI_DISPLAY_SCALE)!!
+        val fontScale = findPreference<Preference>(Key.UI_FONT_SCALE)!!
+        fun updateScaleRows(auto: Boolean) {
+            displayScale.isEnabled = !auto
+            fontScale.isEnabled = !auto
+            if (auto) {
+                displayScale.setSummary(R.string.ui_scale_disabled_auto)
+                fontScale.setSummary(R.string.ui_scale_disabled_auto)
+            } else {
+                displayScale.summary = getString(R.string.ui_display_scale_desc, Appearance.displayScalePercent)
+                fontScale.summary = getString(R.string.ui_font_size_desc, Appearance.fontScalePercent)
+            }
+        }
+        updateScaleRows(DataStore.uiAutoScale)
+        autoScale.setOnPreferenceChangeListener { _, newValue ->
+            updateScaleRows(newValue == true)
+            recreateActivity()
+            true
+        }
+        displayScale.setOnPreferenceClickListener {
+            AppearanceDialogs.showScaleDialog(
+                requireContext(), R.drawable.ic_round_zoom_out_map, R.string.ui_display_scale,
+                R.string.ui_display_scale_dialog_desc, Appearance.displayScalePercent,
+                Appearance.UI_SCALE_MIN, Appearance.UI_SCALE_MAX,
+            ) {
+                DataStore.uiDisplayScale = it
+                recreateActivity()
+            }
+            true
+        }
+        fontScale.setOnPreferenceClickListener {
+            AppearanceDialogs.showScaleDialog(
+                requireContext(), R.drawable.ic_round_format_size, R.string.ui_font_size,
+                R.string.ui_font_size_dialog_desc, Appearance.fontScalePercent,
+                Appearance.FONT_SCALE_MIN, Appearance.FONT_SCALE_MAX,
+            ) {
+                DataStore.uiFontScale = it
+                recreateActivity()
+            }
+            true
+        }
+    }
+
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         preferenceManager.preferenceDataStore = DataStore.configurationStore
         DataStore.initGlobal()
@@ -109,23 +327,7 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         // app settings
         findPreference<SwitchPreference>(Key.PERSIST_ACROSS_REBOOT)!!.onPreferenceChangeListener = restartListener
 
-        findPreference<ColorPickerPreference>(Key.APP_THEME)!!.setOnPreferenceChangeListener { _, newTheme ->
-            val theme = Theme.getTheme(newTheme as Int)
-            app.setTheme(theme)
-            requireActivity().apply {
-                ActivityCompat.recreate(this)
-            }
-            true
-        }
-
-        findPreference<ListPreference>(Key.NIGHT_THEME)!!.setOnPreferenceChangeListener { _, newValue ->
-            Theme.currentNightMode = (newValue as String).toInt()
-            Theme.applyNightTheme()
-            requireActivity().apply {
-                ActivityCompat.recreate(this)
-            }
-            true
-        }
+        setupAppearance()
 
         fun getLanguageDisplayName(code: String): String = run {
             return when (code) {

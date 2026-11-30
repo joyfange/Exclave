@@ -22,15 +22,11 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.RippleDrawable
-import android.graphics.drawable.StateListDrawable
 import android.util.AttributeSet
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
-import com.google.android.material.shape.MaterialShapeDrawable
-import com.google.android.material.shape.RelativeCornerSize
-import com.google.android.material.shape.ShapeAppearanceModel
 import com.google.android.material.tabs.TabLayout
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ktx.getColorAttr
@@ -68,6 +64,7 @@ class SegmentedTabLayout @JvmOverloads constructor(
 
     override fun addTab(tab: TabLayout.Tab, position: Int, setSelected: Boolean) {
         super.addTab(tab, position, setSelected)
+        tab.view.setOnClickListener { io.nekohasekai.sagernet.ui.appearance.Appearance.haptic(it) } // round 16: 触感反馈
         restyle()
     }
 
@@ -76,39 +73,20 @@ class SegmentedTabLayout @JvmOverloads constructor(
         restyle()
     }
 
-    private fun shapeFor(index: Int, count: Int): ShapeAppearanceModel {
-        val full = RelativeCornerSize(0.5f)
-        val builder = ShapeAppearanceModel.builder()
-        if (index == 0) {
-            builder.setTopLeftCornerSize(full).setBottomLeftCornerSize(full)
-        } else {
-            builder.setTopLeftCornerSize(innerCorner).setBottomLeftCornerSize(innerCorner)
-        }
-        if (index == count - 1) {
-            builder.setTopRightCornerSize(full).setBottomRightCornerSize(full)
-        } else {
-            builder.setTopRightCornerSize(innerCorner).setBottomRightCornerSize(innerCorner)
-        }
-        return builder.build()
-    }
-
+    /**
+     * Round 16: one drawable per tab that morphs between its position shape (full outer ends, 8dp
+     * corners between tabs) and the selected pill, and fades between the two colors. The old
+     * StateListDrawable swapped two shapes and its ripple mask was the near-rectangular position
+     * shape, so while a tab turned into a pill the old corners (and the ripple's square corners)
+     * showed around it. The ripple now has no mask: it is clipped to what the tab draws.
+     */
     private fun background(index: Int, count: Int): Drawable {
-        val positionShape = shapeFor(index, count)
-        val pill = ShapeAppearanceModel.builder().setAllCornerSizes(RelativeCornerSize(0.5f)).build()
-        val selected = MaterialShapeDrawable(pill).apply {
-            fillColor = ColorStateList.valueOf(selectedColor)
-        }
-        val normal = MaterialShapeDrawable(positionShape).apply {
-            fillColor = ColorStateList.valueOf(normalColor)
-        }
-        val content = StateListDrawable().apply {
-            addState(intArrayOf(android.R.attr.state_selected), selected)
-            addState(intArrayOf(), normal)
-        }
-        val mask = MaterialShapeDrawable(positionShape).apply {
-            fillColor = ColorStateList.valueOf(Color.WHITE)
-        }
-        return RippleDrawable(rippleColor, content, mask)
+        val content = SegmentDrawable(
+            normalColor, selectedColor,
+            startCorner = if (index == 0) -1f else innerCorner,
+            endCorner = if (index == count - 1) -1f else innerCorner,
+        )
+        return RippleDrawable(rippleColor, content, null)
     }
 
     private fun restyle() {
@@ -180,4 +158,105 @@ fun TabLayout.followPager(pager: ViewPager2) {
             sync(position)
         }
     })
+}
+
+/**
+ * Round 16: a connected-button-group segment (Re-NekoBox ExpressiveConnectedButtonGroup): a rounded
+ * rect whose corners animate to a full pill and whose color animates to the selected color while the
+ * view is selected. A corner of -1 is a full (height / 2) corner.
+ */
+class SegmentDrawable(
+    @androidx.annotation.ColorInt private val normalColor: Int,
+    @androidx.annotation.ColorInt private val selectedColor: Int,
+    private val startCorner: Float,
+    private val endCorner: Float,
+) : Drawable() {
+
+    private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private val path = android.graphics.Path()
+    private val rect = android.graphics.RectF()
+    private val radii = FloatArray(8)
+    private var progress = 0f
+    private var target = false
+    private var animator: android.animation.ValueAnimator? = null
+    private var alphaValue = 255
+
+    override fun isStateful() = true
+
+    override fun onStateChange(state: IntArray): Boolean {
+        val selected = state.contains(android.R.attr.state_selected)
+        if (selected == target) return false
+        target = selected
+        animator?.cancel()
+        val to = if (selected) 1f else 0f
+        if (!isVisible || bounds.isEmpty || callback == null) {
+            progress = to
+            invalidateSelf()
+            return true
+        }
+        animator = android.animation.ValueAnimator.ofFloat(progress, to).apply {
+            duration = 220L
+            interpolator = android.view.animation.PathInterpolator(0.4f, 0f, 0.2f, 1f)
+            addUpdateListener {
+                progress = it.animatedValue as Float
+                invalidateSelf()
+            }
+            start()
+        }
+        return true
+    }
+
+    override fun jumpToCurrentState() {
+        animator?.cancel()
+        animator = null
+        progress = if (target) 1f else 0f
+        invalidateSelf()
+    }
+
+    override fun draw(canvas: android.graphics.Canvas) {
+        val b = bounds
+        if (b.isEmpty) return
+        rect.set(b)
+        val full = rect.height() / 2f
+        fun corner(base: Float): Float {
+            val from = if (base < 0f) full else minOf(base, full)
+            return from + (full - from) * progress
+        }
+        val start = corner(startCorner)
+        val end = corner(endCorner)
+        val rtl = androidx.core.graphics.drawable.DrawableCompat.getLayoutDirection(this) ==
+            android.view.View.LAYOUT_DIRECTION_RTL
+        val left = if (rtl) end else start
+        val right = if (rtl) start else end
+        radii[0] = left; radii[1] = left // top left
+        radii[2] = right; radii[3] = right // top right
+        radii[4] = right; radii[5] = right // bottom right
+        radii[6] = left; radii[7] = left // bottom left
+        path.rewind()
+        path.addRoundRect(rect, radii, android.graphics.Path.Direction.CW)
+        val color = androidx.core.graphics.ColorUtils.blendARGB(normalColor, selectedColor, progress)
+        paint.color = color
+        paint.alpha = android.graphics.Color.alpha(color) * alphaValue / 255
+        canvas.drawPath(path, paint)
+    }
+
+    override fun getOutline(outline: android.graphics.Outline) {
+        val b = bounds
+        if (b.isEmpty) return
+        // the ripple is clipped to the drawn shape; the outline only matters for elevation
+        outline.setRoundRect(b, b.height() / 2f * progress)
+    }
+
+    override fun setAlpha(alpha: Int) {
+        alphaValue = alpha
+        invalidateSelf()
+    }
+
+    override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) {
+        paint.colorFilter = colorFilter
+        invalidateSelf()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
 }

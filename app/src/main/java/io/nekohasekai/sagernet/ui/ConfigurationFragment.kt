@@ -19,6 +19,8 @@
 
 package io.nekohasekai.sagernet.ui
 
+import io.nekohasekai.sagernet.ui.appearance.Appearance
+import io.nekohasekai.sagernet.widget.showWithIcons
 import android.app.Activity
 import android.content.DialogInterface
 import android.content.Intent
@@ -1745,7 +1747,10 @@ class ConfigurationFragment @JvmOverloads constructor(
             val profileAddress: TextView = view.findViewById(R.id.profile_address)
             val profileStatus: TextView = view.findViewById(R.id.profile_status)
 
+            // round 16: upload (↑, start) and download (↓, end) side by side in one row
             val trafficText: TextView = view.findViewById(R.id.traffic_text)
+            val trafficDown: TextView = view.findViewById(R.id.traffic_down)
+            val trafficBlock: View = view.findViewById(R.id.traffic_block)
             val selectedView: LinearLayout = view.findViewById(R.id.selected_view)
             val editButton: ImageView = view.findViewById(R.id.edit)
             val shareLayout: LinearLayout = view.findViewById(R.id.share)
@@ -1762,12 +1767,14 @@ class ConfigurationFragment @JvmOverloads constructor(
 
                 if (parent.select) {
                     view.setOnClickListener {
+                        Appearance.haptic(it) // round 16: 触感反馈
                         (requireActivity() as SelectCallback).returnProfile(entity.id)
                     }
                 } else {
                     val pa = activity as MainActivity
 
                     view.setOnClickListener {
+                        Appearance.haptic(it) // round 16: 触感反馈
                         runOnDefaultDispatcher {
                             val id = entity.id
                             var update: Boolean
@@ -1932,13 +1939,9 @@ class ConfigurationFragment @JvmOverloads constructor(
                 }
 
                 val showTraffic = rx + tx != 0L
-                trafficText.isVisible = showTraffic
+                showTrafficTexts(showTraffic)
                 if (showTraffic) {
-                    trafficText.text = view.context.getString(
-                        R.string.traffic,
-                        FormatFileSizeCompat.formatFileSize(view.context, tx, useIECUnit),
-                        FormatFileSizeCompat.formatFileSize(view.context, rx, useIECUnit)
-                    )
+                    setTraffic(tx, rx)
                 }
 
                 var address = proxyEntity.displayAddress()
@@ -1946,14 +1949,14 @@ class ConfigurationFragment @JvmOverloads constructor(
                     address = ""
                 }
                 profileAddress.text = address
-                (trafficText.parent as View).isGone = (!showTraffic || proxyEntity.status <= 0) && address.isEmpty()
+                trafficBlock.isGone = (!showTraffic || proxyEntity.status <= 0) && address.isEmpty()
 
                 when {
                     proxyEntity.status <= 0 -> {
                         if (showTraffic) {
-                            profileStatus.text = trafficText.text
+                            profileStatus.text = trafficSummary(tx, rx)
                             profileStatus.setTextColor(requireContext().getColorAttr(android.R.attr.textColorSecondary))
-                            trafficText.text = ""
+                            showTrafficTexts(false)
                         } else {
                             profileStatus.text = ""
                         }
@@ -2014,9 +2017,10 @@ class ConfigurationFragment @JvmOverloads constructor(
             /** Two-column card: ⋮ menu with 编辑 / 分享 / 删除 (same actions as the row buttons). */
             fun showMore(anchor: View) {
                 val popup = PopupMenu(requireContext(), anchor)
-                popup.menu.add(0, 1, 0, R.string.edit)
-                popup.menu.add(0, 2, 1, R.string.share)
-                popup.menu.add(0, 3, 2, R.string.delete).isEnabled = deleteButton.isEnabled
+                popup.menu.add(0, 1, 0, R.string.edit).setIcon(R.drawable.ic_round_edit)
+                popup.menu.add(0, 2, 1, R.string.share).setIcon(R.drawable.ic_round_share)
+                popup.menu.add(0, 3, 2, R.string.delete).setIcon(R.drawable.ic_round_delete).isEnabled =
+                    deleteButton.isEnabled
                 popup.setOnMenuItemClickListener { item ->
                     when (item.itemId) {
                         1 -> editButton.performClick()
@@ -2025,7 +2029,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                     }
                     true
                 }
-                popup.show()
+                popup.showWithIcons()
             }
 
             fun showShare(anchor: View) {
@@ -2042,7 +2046,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                 }
 
                 popup.setOnMenuItemClickListener(this@ConfigurationHolder)
-                popup.show()
+                popup.showWithIcons()
             }
 
             fun updateTraffic(proxyEntity: ProxyEntity) {
@@ -2061,13 +2065,9 @@ class ConfigurationFragment @JvmOverloads constructor(
                 }
 
                 val showTraffic = rx + tx != 0L
-                trafficText.isVisible = showTraffic
+                showTrafficTexts(showTraffic)
                 if (showTraffic) {
-                    trafficText.text = view.context.getString(
-                        R.string.traffic,
-                        FormatFileSizeCompat.formatFileSize(view.context, tx, useIECUnit),
-                        FormatFileSizeCompat.formatFileSize(view.context, rx, useIECUnit)
-                    )
+                    setTraffic(tx, rx)
                 }
 
                 var address = proxyEntity.displayAddress()
@@ -2075,13 +2075,13 @@ class ConfigurationFragment @JvmOverloads constructor(
                     address = ""
                 }
 
-                (trafficText.parent as View).isGone = (!showTraffic || proxyEntity.status <= 0) && address.isEmpty()
+                trafficBlock.isGone = (!showTraffic || proxyEntity.status <= 0) && address.isEmpty()
 
                 if (proxyEntity.status <= 0) {
                     if (showTraffic) {
-                        profileStatus.text = trafficText.text
+                        profileStatus.text = trafficSummary(tx, rx)
                         profileStatus.setTextColor(requireContext().getColorAttr(android.R.attr.textColorSecondary))
-                        trafficText.text = ""
+                        showTrafficTexts(false)
                     } else {
                         profileStatus.text = ""
                     }
@@ -2098,14 +2098,15 @@ class ConfigurationFragment @JvmOverloads constructor(
             private fun applyGridLines(proxyEntity: ProxyEntity, showTraffic: Boolean, tx: Long, rx: Long) {
                 if (columns <= 1) return
                 val parent = parent ?: return
-                (trafficText.parent as View).isVisible = true
+                trafficBlock.isVisible = true
                 profileAddress.isVisible = parent.alwaysShowAddress
-                trafficText.isVisible = true
-                trafficText.text = if (showTraffic) view.context.getString(
-                    R.string.traffic,
-                    FormatFileSizeCompat.formatFileSize(view.context, tx, useIECUnit),
-                    FormatFileSizeCompat.formatFileSize(view.context, rx, useIECUnit)
-                ) else ""
+                showTrafficTexts(true)
+                if (showTraffic) {
+                    setTraffic(tx, rx)
+                } else {
+                    trafficText.text = ""
+                    trafficDown.text = ""
+                }
                 if (proxyEntity.status <= 0) profileStatus.text = ""
                 if (proxyEntity.status == 1) {
                     // latency color: green / yellow / red
@@ -2116,6 +2117,27 @@ class ConfigurationFragment @JvmOverloads constructor(
                     }))
                 }
             }
+
+            private fun showTrafficTexts(show: Boolean) {
+                trafficText.isVisible = show
+                trafficDown.isVisible = show
+            }
+
+            private fun setTraffic(tx: Long, rx: Long) {
+                trafficText.text = view.context.getString(
+                    R.string.traffic_up, FormatFileSizeCompat.formatFileSize(view.context, tx, useIECUnit)
+                )
+                trafficDown.text = view.context.getString(
+                    R.string.traffic_down, FormatFileSizeCompat.formatFileSize(view.context, rx, useIECUnit)
+                )
+            }
+
+            /** one-line traffic for the status pill of a profile that was not tested */
+            private fun trafficSummary(tx: Long, rx: Long) = view.context.getString(
+                R.string.traffic_summary,
+                FormatFileSizeCompat.formatFileSize(view.context, tx, useIECUnit),
+                FormatFileSizeCompat.formatFileSize(view.context, rx, useIECUnit)
+            )
 
             fun showCode(link: String) {
                 QRCodeDialog(link).showAllowingStateLoss(parentFragmentManager)

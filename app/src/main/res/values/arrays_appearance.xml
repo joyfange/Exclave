@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Round 16: Re-NekoBox appearance lists (Appearance.PaletteStyle / ContrastPreset / RandomInterval) -->
+    <string-array name="ui_palette_style_entries">
+        <item>@string/ui_palette_tonal_spot</item>
+        <item>@string/ui_palette_neutral</item>
+        <item>@string/ui_palette_vibrant</item>
+        <item>@string/ui_palette_expressive</item>
+        <item>@string/ui_palette_rainbow</item>
+        <item>@string/ui_palette_fruit_salad</item>
+        <item>@string/ui_palette_monochrome</item>
+        <item>@string/ui_palette_fidelity</item>
+        <item>@string/ui_palette_content</item>
+    </string-array>
+    <string-array name="ui_palette_style_values" translatable="false">
+        <item>TonalSpot</item>
+        <item>Neutral</item>
+        <item>Vibrant</item>
+        <item>Expressive</item>
+        <item>Rainbow</item>
+        <item>FruitSalad</item>
+        <item>Monochrome</item>
+        <item>Fidelity</item>
+        <item>Content</item>
+    </string-array>
+    <string-array name="ui_contrast_entries">
+        <item>@string/ui_contrast_reduced</item>
+        <item>@string/ui_contrast_standard</item>
+        <item>@string/ui_contrast_medium</item>
+        <item>@string/ui_contrast_high</item>
+    </string-array>
+    <string-array name="ui_contrast_values" translatable="false">
+        <item>-1</item>
+        <item>0</item>
+        <item>0.5</item>
+        <item>1</item>
+    </string-array>
+    <string-array name="ui_random_interval_entries">
+        <item>@string/ui_random_on_launch</item>
+        <item>@string/ui_random_daily</item>
+        <item>@string/ui_random_every_3_days</item>
+    </string-array>
+    <string-array name="ui_random_interval_values" translatable="false">
+        <item>ON_LAUNCH</item>
+        <item>DAILY</item>
+        <item>EVERY_3_DAYS</item>
+    </string-array>
+</resources>

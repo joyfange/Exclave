@@ -8,9 +8,11 @@
         app:showAsAction="always" >
         <menu>
             <item
+                android:icon="@drawable/ic_round_file_open"
                 android:id="@+id/action_import_file"
                 android:title="@string/action_import_file" />
             <item
+                android:icon="@drawable/ic_round_link"
                 android:id="@+id/action_import_url"
                 android:title="@string/route_asset_add_url" />
         </menu>

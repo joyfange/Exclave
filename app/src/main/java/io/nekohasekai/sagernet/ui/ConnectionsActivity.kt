@@ -361,16 +361,19 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
             })
         }
         val sortMenu = menu.addSubMenu(0, 0, 0, R.string.group_order)
+        sortMenu.item.setIcon(R.drawable.ic_round_sort)
+        // round 16: an icon on every menu row (Re-NekoBox)
         val sorts = listOf(
-            SORT_TIME to R.string.connection_sort_time,
-            SORT_UPLOAD to R.string.connection_sort_upload,
-            SORT_DOWNLOAD to R.string.connection_sort_download,
-            SORT_TRAFFIC to R.string.connection_sort_traffic,
-            SORT_SPEED to R.string.connection_sort_speed,
-            SORT_HOST to R.string.connection_sort_host,
+            Triple(SORT_TIME, R.string.connection_sort_time, R.drawable.ic_round_schedule),
+            Triple(SORT_UPLOAD, R.string.connection_sort_upload, R.drawable.ic_round_upload),
+            Triple(SORT_DOWNLOAD, R.string.connection_sort_download, R.drawable.ic_round_download),
+            Triple(SORT_TRAFFIC, R.string.connection_sort_traffic, R.drawable.ic_round_data_usage),
+            Triple(SORT_SPEED, R.string.connection_sort_speed, R.drawable.ic_round_speed),
+            Triple(SORT_HOST, R.string.connection_sort_host, R.drawable.ic_round_dns),
         )
-        for ((value, title) in sorts) {
+        for ((value, title, icon) in sorts) {
             sortMenu.add(1, 100 + value, value, title).apply {
+                setIcon(icon)
                 isChecked = value == sort
                 setOnMenuItemClickListener {
                     sort = value
@@ -382,12 +385,13 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
         }
         sortMenu.setGroupCheckable(1, true, true)
         if (uid >= 0) {
-            menu.add(0, 1, 1, R.string.create_rule).setOnMenuItemClickListener {
+            menu.add(0, 1, 1, R.string.create_rule).setIcon(R.drawable.ic_baseline_add_road_24).setOnMenuItemClickListener {
                 startRouteWizard()
                 true
             }
         }
         closeAllItem = menu.add(0, 2, 2, R.string.connection_close_all).apply {
+            setIcon(R.drawable.ic_round_link_off)
             isVisible = !showClosed
         }.setOnMenuItemClickListener {
                 val ids = adapter.rows.filter { it.info.isActive }.map { it.info.id }

@@ -1,25 +1,119 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
+    <!-- Round 16: Re-NekoBox appearance settings (外观自定义 / 动态背景 / 界面缩放 / 夜间模式), replacing the
+         old 主题 / 夜间模式 rows. Wired in SettingsPreferenceFragment, applied by ThemedActivity. -->
+    <PreferenceCategory
+        app:key="uiCustomizationCategory"
+        app:title="@string/ui_customization">
+        <io.nekohasekai.sagernet.widget.ColorPickerPreference
+            app:icon="@drawable/ic_round_palette"
+            app:key="appTheme"
+            app:summary="@string/ui_color_scheme_desc"
+            app:title="@string/ui_color_scheme" />
+        <Preference
+            app:icon="@drawable/ic_round_colorize"
+            app:key="uiCustomColor"
+            app:summary="@string/ui_custom_color_desc"
+            app:title="@string/ui_custom_color" />
+        <io.nekohasekai.sagernet.widget.SimpleMenuPreference
+            app:defaultValue="TonalSpot"
+            app:entries="@array/ui_palette_style_entries"
+            app:entryValues="@array/ui_palette_style_values"
+            app:icon="@drawable/ic_round_style"
+            app:key="uiPaletteStyle"
+            app:singleLineTitle="false"
+            app:title="@string/ui_palette_style"
+            app:useSimpleSummaryProvider="true" />
+        <io.nekohasekai.sagernet.widget.SimpleMenuPreference
+            app:defaultValue="0"
+            app:entries="@array/ui_contrast_entries"
+            app:entryValues="@array/ui_contrast_values"
+            app:icon="@drawable/ic_round_contrast"
+            app:key="uiContrast"
+            app:singleLineTitle="false"
+            app:title="@string/ui_contrast"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreference
+            app:icon="@drawable/ic_round_wallpaper"
+            app:key="uiDynamicColor"
+            app:summary="@string/ui_dynamic_colors_desc"
+            app:title="@string/ui_dynamic_colors" />
+        <SwitchPreference
+            app:icon="@drawable/ic_round_dark_mode"
+            app:key="uiAmoled"
+            app:summary="@string/ui_amoled_mode_desc"
+            app:title="@string/ui_amoled_mode" />
+        <SwitchPreference
+            app:defaultValue="true"
+            app:icon="@drawable/ic_round_vibration"
+            app:key="uiHaptics"
+            app:summary="@string/ui_haptics_desc"
+            app:title="@string/ui_haptics" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/ui_animated_background">
+        <Preference
+            app:icon="@drawable/ic_round_animation"
+            app:key="uiBackground"
+            app:title="@string/ui_choose_background" />
+        <io.nekohasekai.sagernet.widget.SimpleMenuPreference
+            app:defaultValue="ON_LAUNCH"
+            app:entries="@array/ui_random_interval_entries"
+            app:entryValues="@array/ui_random_interval_values"
+            app:icon="@drawable/ic_round_shuffle"
+            app:key="uiRandomInterval"
+            app:singleLineTitle="false"
+            app:title="@string/ui_random_interval"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreference
+            app:defaultValue="true"
+            app:icon="@drawable/ic_round_screen_rotation"
+            app:key="uiBackgroundParallax"
+            app:summary="@string/ui_background_parallax_desc"
+            app:title="@string/ui_background_parallax" />
+        <SwitchPreference
+            app:defaultValue="true"
+            app:icon="@drawable/ic_round_auto_awesome"
+            app:key="uiSeasonalThemes"
+            app:summary="@string/ui_seasonal_themes_desc"
+            app:title="@string/ui_seasonal_themes" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/ui_scale_group">
+        <SwitchPreference
+            app:icon="@drawable/ic_round_fit_screen"
+            app:key="uiAutoScale"
+            app:summary="@string/ui_auto_scale_desc"
+            app:title="@string/ui_auto_scale" />
+        <Preference
+            app:icon="@drawable/ic_round_zoom_out_map"
+            app:key="uiDisplayScale"
+            app:title="@string/ui_display_scale" />
+        <Preference
+            app:icon="@drawable/ic_round_format_size"
+            app:key="uiFontScale"
+            app:title="@string/ui_font_size" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/ui_night_mode">
+        <io.nekohasekai.sagernet.widget.SimpleMenuPreference
+            app:defaultValue="0"
+            app:entries="@array/night_mode"
+            app:entryValues="@array/int_array_4"
+            app:icon="@drawable/ic_round_brightness_medium"
+            app:key="nightTheme"
+            app:singleLineTitle="false"
+            app:title="@string/night_mode"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
     <PreferenceCategory app:title="@string/general_settings">
         <SwitchPreference
             app:icon="@drawable/ic_communication_phonelink_ring"
             app:key="isAutoConnect"
             app:summary="@string/auto_connect_summary"
             app:title="@string/auto_connect" />
-        <io.nekohasekai.sagernet.widget.ColorPickerPreference
-            android:title="@string/theme"
-            app:icon="@drawable/ic_baseline_color_lens_24"
-            app:key="appTheme" />
-        <io.nekohasekai.sagernet.widget.SimpleMenuPreference
-            app:defaultValue="0"
-            app:entries="@array/night_mode"
-            app:entryValues="@array/int_array_4"
-            app:icon="@drawable/ic_baseline_wb_sunny_24"
-            app:key="nightTheme"
-            app:singleLineTitle="false"
-            app:title="@string/night_mode"
-            app:useSimpleSummaryProvider="true" />
         <io.nekohasekai.sagernet.widget.ReselectableSimpleMenuPreference
             app:defaultValue=""
             app:entries="@array/language_entry"

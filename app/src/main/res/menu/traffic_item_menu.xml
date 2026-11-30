@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
+        android:icon="@drawable/ic_round_content_copy"
         android:id="@+id/copy_label"
         android:title="@string/copy_label" />
     <item
+        android:icon="@drawable/ic_round_android"
         android:id="@+id/copy_package_name"
         android:title="@string/copy_package_name" />
     <item
+        android:icon="@drawable/ic_baseline_add_road_24"
         android:id="@+id/create_rule"
         android:title="@string/create_rule" />
 </menu>

@@ -59,6 +59,10 @@ import io.nekohasekai.sagernet.utils.ZxingQRCodeAnalyzer
 
 class ScannerActivity : ThemedActivity() {
 
+    // round 16: the camera preview fills the screen, no animated background behind it
+    override val animatedBackground get() = false
+
+
     companion object {
         private const val SHORTCUT_ID = "scan"
 

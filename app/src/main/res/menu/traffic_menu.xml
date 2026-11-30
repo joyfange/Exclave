@@ -8,9 +8,11 @@
         app:actionViewClass="androidx.appcompat.widget.SearchView"
         app:showAsAction="always|collapseActionView" />
     <item
+        android:icon="@drawable/ic_round_lan"
         android:id="@+id/action_all_connections"
         android:title="@string/connections_all" />
     <item
+        android:icon="@drawable/ic_round_cleaning_services"
         android:id="@+id/action_clear_traffic_statistics"
         android:title="@string/clear_traffic_statistics" />
 </menu>

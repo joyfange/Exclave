@@ -67,11 +67,21 @@ object Theme {
     }
 
     fun getTheme(): Int {
-        return getTheme(DataStore.appTheme)
+        return getTheme(currentTheme())
     }
 
     fun getDialogTheme(): Int {
-        return getDialogTheme(DataStore.appTheme)
+        return getDialogTheme(currentTheme())
+    }
+
+    /**
+     * Round 16: Material You colors are the 动态取色 switch (Re-NekoBox) instead of a color theme
+     * entry; a color theme left on the old dynamic entry falls back to the default.
+     */
+    fun currentTheme(): Int {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && DataStore.uiDynamicColor) return DYNAMIC
+        val theme = DataStore.appTheme
+        return if (theme == DYNAMIC) defaultTheme() else theme
     }
 
     fun getTheme(theme: Int): Int {

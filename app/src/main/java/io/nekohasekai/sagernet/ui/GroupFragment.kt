@@ -19,6 +19,7 @@
 
 package io.nekohasekai.sagernet.ui
 
+import io.nekohasekai.sagernet.widget.showWithIcons
 import android.content.Intent
 import android.os.Bundle
 import android.text.format.DateUtils
@@ -504,7 +505,7 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
                 }
 
                 popup.setOnMenuItemClickListener(this)
-                popup.show()
+                popup.showWithIcons()
             }
 
             if (group.id in GroupUpdater.updating) {
