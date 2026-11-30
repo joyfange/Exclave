@@ -44,7 +44,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.setPadding
 import androidx.core.view.updatePadding
 import androidx.drawerlayout.widget.DrawerLayout
-import androidx.fragment.app.Fragment
 import androidx.preference.PreferenceDataStore
 import com.google.android.material.bottomappbar.BottomAppBar.FAB_ALIGNMENT_MODE_CENTER
 import com.google.android.material.bottomappbar.BottomAppBar.FAB_ALIGNMENT_MODE_END
@@ -60,7 +59,6 @@ import io.nekohasekai.sagernet.bg.SagerConnection
 import io.nekohasekai.sagernet.database.*
 import io.nekohasekai.sagernet.database.preference.OnPreferenceDataStoreChangeListener
 import io.nekohasekai.sagernet.databinding.LayoutMainBinding
-import io.nekohasekai.sagernet.utils.SkinManager
 import io.nekohasekai.sagernet.fmt.AbstractBean
 import io.nekohasekai.sagernet.fmt.Alerts
 import io.nekohasekai.sagernet.fmt.PluginEntry
@@ -121,19 +119,6 @@ class MainActivity : ThemedActivity(),
             binding.drawerLayout.removeView(binding.navView)
         }
         navigation.setNavigationItemSelectedListener(this)
-        if (skinWanted) {
-            // the drawer's default background is ?android:windowBackground, which the skin overlay makes
-            // transparent: give it its own surface (侧边栏不透明度)
-            val surface = com.google.android.material.color.MaterialColors.getColor(
-                this, android.R.attr.colorBackground, android.graphics.Color.WHITE
-            )
-            val alpha = DataStore.skinDrawerAlpha.coerceIn(0, 100)
-            navigation.setBackgroundColor(
-                androidx.core.graphics.ColorUtils.setAlphaComponent(surface, alpha * 255 / 100)
-            )
-        }
-        statsElevation = binding.stats.elevation
-        onSkinStateChanged()
         binding.drawerLayout.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
             override fun onDrawerClosed(drawerView: View) {
                 val id = pendingNavigationId
@@ -360,26 +345,6 @@ class MainActivity : ThemedActivity(),
                     R.string.profile_requiring_plugin, profileName, getString(pluginEntity.nameId)
                 )
             ).show()
-    }
-
-    private var statsElevation = 0f
-
-    /** 仅主页 = the node list only; 所有页面 = every page. */
-    override fun skinAllowsPage(fragment: Fragment) =
-        DataStore.skinScope == SkinManager.SCOPE_ALL || fragment is ConfigurationFragment
-
-    /** The bottom bar follows 工具栏不透明度 while the current page shows the skin. */
-    override fun onSkinStateChanged() {
-        if (!::binding.isInitialized) return
-        val primary = getColorAttr(androidx.appcompat.R.attr.colorPrimary)
-        val look = skinLook?.takeIf { skinApplied }
-        val translucent = look != null && android.graphics.Color.alpha(look.bottomBarColor) < 255
-        // a plain tint (with the same contrast floor as the top bar): the FAB cradle is part of this
-        // bar's own shape drawable, which a frost drawable would replace
-        binding.stats.backgroundTint = android.content.res.ColorStateList.valueOf(
-            if (translucent) look!!.bottomBarColor else primary
-        )
-        binding.stats.elevation = if (translucent) 0f else statsElevation
     }
 
     // Page picked in the drawer, shown once the drawer has finished closing so that building

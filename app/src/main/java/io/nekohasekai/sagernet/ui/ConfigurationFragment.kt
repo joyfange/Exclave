@@ -68,7 +68,6 @@ import io.nekohasekai.sagernet.group.RawUpdater
 import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.plugin.PluginManager
 import io.nekohasekai.sagernet.ui.profile.*
-import io.nekohasekai.sagernet.utils.SkinManager
 import io.nekohasekai.sagernet.widget.QRCodeDialog
 import io.nekohasekai.sagernet.widget.UndoSnackbarManager
 import kotlinx.coroutines.*
@@ -1396,7 +1395,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                         if (viewType > 1) R.layout.layout_profile_grid else R.layout.layout_profile,
                         parent,
                         false
-                    ).also { SkinManager.styleCard(it) }
+                    )
                 )
             }
 

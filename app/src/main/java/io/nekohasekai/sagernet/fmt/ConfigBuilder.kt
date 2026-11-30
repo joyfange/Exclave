@@ -2526,7 +2526,7 @@ fun buildV2RayConfig(
             // sing-box rule sets: their domain and IP entries are alternatives of each other,
             // while v2ray ANDs domain and ip conditions of one rule, so they go to separate rules
             val ruleSetUrls = RuleSetManager.parseUrls(rule.ruleSets)
-            val ruleSets = ruleSetUrls.mapNotNull { RuleSetManager.load(it) }
+            val ruleSets = ruleSetUrls.mapNotNull { RuleSetManager.load(it, wait = !forExport) }
             if (ruleSets.size < ruleSetUrls.size) {
                 alerts.add(Alerts.ROUTE_ALERT_RULE_SET_UNAVAILABLE to rule.displayName())
             }

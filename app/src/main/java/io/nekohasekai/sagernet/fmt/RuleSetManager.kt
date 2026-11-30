@@ -91,8 +91,12 @@ object RuleSetManager {
 
     private fun isStale(file: File) = !file.isFile || System.currentTimeMillis() - file.lastModified() > UPDATE_INTERVAL
 
-    /** Used while building the config: refreshes a missing or stale file (bounded wait), then parses the cache. */
-    fun load(url: String): RuleSet? {
+    /**
+     * Used while building the config: refreshes a missing or stale file (bounded wait), then parses the cache.
+     * @param wait false when the caller must not block (导出配置 builds the config on the main thread): a
+     *   missing set is then only downloaded in the background and left out of this config
+     */
+    fun load(url: String, wait: Boolean = true): RuleSet? {
         if (isLocal(url)) {
             val local = fileOf(url)
             if (!local.isFile) return null
@@ -104,7 +108,7 @@ object RuleSetManager {
             }
         }
         val file = cacheFile(url)
-        if (file.isFile && isStale(file)) {
+        if (isStale(file) && (file.isFile || !wait)) {
             // a cached copy exists: start with it and refresh in the background, so that (re)connecting
             // never waits for the download (up to 20 s per set when the network is slow or not up yet);
             // the new copy is used from the next connect

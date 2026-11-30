@@ -177,7 +177,9 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
 
     }
 
-    val listeners = mutableListOf<(List<AppStats>) -> Unit>()
+    // added on the main thread (when 活动 / 统计 build their views) while emitStats iterates on a
+    // background thread: a plain list throws ConcurrentModificationException there
+    val listeners = java.util.concurrent.CopyOnWriteArrayList<(List<AppStats>) -> Unit>()
 
     /** app name / package filter of the 活动 and 统计 lists */
     @Volatile

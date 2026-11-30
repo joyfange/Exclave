@@ -60,7 +60,6 @@ import io.nekohasekai.sagernet.utils.CrashHandler
 import io.nekohasekai.sagernet.utils.DefaultNetworkListener
 import io.nekohasekai.sagernet.utils.DeviceStorageApp
 import io.nekohasekai.sagernet.utils.PackageCache
-import io.nekohasekai.sagernet.utils.SkinManager
 import io.nekohasekai.sagernet.utils.Theme
 import kotlinx.coroutines.DEBUG_PROPERTY_NAME
 import kotlinx.coroutines.DEBUG_PROPERTY_VALUE_ON
@@ -136,13 +135,15 @@ class SagerNet : Application(),
             }
         }
 
-        // 背景皮肤: decode the processed image ahead of the first activity (UI process only)
-        if (isMainProcess) SkinManager.prewarm()
-
         if (!isMainProcess) runOnDefaultDispatcher {
             runCatching {
                 SubscriptionUpdater.reconfigureUpdater()
             }
+        }
+
+        // 背景皮肤 was removed: drop the files and settings an earlier version left behind (no-op once gone)
+        if (isMainProcess) runOnDefaultDispatcher {
+            runCatching { removeLeftoverSkin() }.onFailure { Logs.w(it) }
         }
 
         Libexclavecore.setenv("exclave.conf.geoloader", "memconservative")
@@ -173,6 +174,21 @@ class SagerNet : Application(),
                 .penaltyLog()
                 .build()
         )
+    }
+
+    private fun removeLeftoverSkin() {
+        val dir = java.io.File(filesDir, "skin")
+        if (dir.exists()) dir.deleteRecursively()
+        val store = DataStore.configurationStore
+        for (key in arrayOf(
+            "skinImageVersion", "skinBlur", "skinDim", "skinCardAlpha", "skinScope", "skinBarAlpha",
+            "skinDrawerAlpha", "skinTextShadow", "skinSchema", "skinCardStyle", "skinCardTintDay",
+            "skinCardTintNight", "skinDimDay", "skinDimNight", "fontScale",
+        )) {
+            if (store.getLong(key) != null || store.getString(key) != null || store.getBoolean(key) != null) {
+                store.remove(key)
+            }
+        }
     }
 
     override fun certificates(): ByteArray {

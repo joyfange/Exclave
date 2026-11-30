@@ -696,39 +696,6 @@
     <string name="route_rule_sets_message">One sing-box rule set per line: a URL of a binary (.srs) or JSON source rule set, or local:name (imported with \"Add local rule set\" below). Its domain and IP entries are added to this rule; remote sets are refreshed every 24 hours (downloaded through the proxy while it is running).</string>
     <string name="route_rule_set_unavailable">Ignored %s because its rule set could not be downloaded or parsed</string>
     <string name="route_wizard_save">Save</string>
-    <string name="skin_settings">Background skin</string>
-    <string name="skin_settings_summary">Background image, frosted cards, toolbar opacity, font size</string>
-    <string name="skin_image">Background image</string>
-    <string name="skin_pick">Choose background image</string>
-    <string name="skin_pick_summary">Not set</string>
-    <string name="skin_pick_set">Set — tap to change</string>
-    <string name="skin_processing">Processing…</string>
-    <string name="skin_clear">Clear background</string>
-    <string name="skin_blur">Background blur</string>
-    <string name="skin_blur_summary">Blur of the image between the cards (0 = sharp); the cards always use a strong frost</string>
-    <string name="skin_bar_alpha">Toolbar opacity</string>
-    <string name="skin_bar_alpha_summary" formatted="false">Top toolbar, status bar area and bottom bar (%)</string>
-    <string name="skin_drawer_alpha">Side drawer opacity</string>
-    <string name="skin_drawer_alpha_summary" formatted="false">Opacity of the navigation drawer (%)</string>
-    <string name="skin_card_style">Card style</string>
-    <string name="skin_card_style_frost">Frosted glass</string>
-    <string name="skin_card_style_translucent">Translucent</string>
-    <string name="skin_card_style_solid">Solid</string>
-    <string name="skin_card_tint_day">Card transparency (day)</string>
-    <string name="skin_card_tint_day_summary" formatted="false">Strength of the white card tint (%, higher = less see-through). Raised automatically when the image would make text hard to read. Night mode has its own value</string>
-    <string name="skin_card_tint_night">Card transparency (night)</string>
-    <string name="skin_card_tint_night_summary" formatted="false">Strength of the dark card tint (%, higher = less see-through). Raised automatically when the image would make text hard to read. Day mode has its own value</string>
-    <string name="skin_dim_day">Background dim (day)</string>
-    <string name="skin_dim_day_summary" formatted="false">Light veil over the image in day mode (%); low keeps its natural colors. Night mode has its own value</string>
-    <string name="skin_dim_night">Background dim (night)</string>
-    <string name="skin_dim_night_summary" formatted="false">Dark veil over the image in night mode (%). Day mode has its own value</string>
-    <string name="skin_scope">Apply to</string>
-    <string name="skin_scope_main">Main screen only (node list)</string>
-    <string name="skin_scope_all">All screens</string>
-    <string name="skin_text">Text</string>
-    <string name="font_scale">Font size</string>
-    <string name="skin_import_failed">Could not use this image: %s</string>
-    <string name="skin_no_picker">No image picker available</string>
     <!-- round 7b -->
     <string name="apply_now">Apply now</string>
     <string name="route_wizard_top">Insert at the top (before existing rules)</string>

@@ -40,7 +40,6 @@ import io.nekohasekai.sagernet.databinding.LayoutTrafficListBinding
 import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.utils.FormatFileSizeCompat
 import io.nekohasekai.sagernet.utils.PackageCache
-import io.nekohasekai.sagernet.utils.SkinManager
 
 class ActiveFragment : Fragment(R.layout.layout_traffic_list) {
 
@@ -83,6 +82,8 @@ class ActiveFragment : Fragment(R.layout.layout_traffic_list) {
         val statsList = if (parent.query.isEmpty()) allStats else allStats.filter { parent.matches(it.uid) }
         if (statsList.isEmpty()) {
             runOnMainDispatcher {
+                // stats computed in the background can arrive after the page was left
+                if (!isAdded) return@runOnMainDispatcher
                 binding.holder.isVisible = true
                 binding.trafficList.isVisible = false
 
@@ -174,7 +175,6 @@ class ActiveFragment : Fragment(R.layout.layout_traffic_list) {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ActiveViewHolder {
             return ActiveViewHolder(
                 LayoutTrafficItemBinding.inflate(layoutInflater, parent, false)
-                    .also { SkinManager.styleCard(it.root) }
             )
         }
 

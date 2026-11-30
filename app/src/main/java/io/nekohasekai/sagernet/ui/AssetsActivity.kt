@@ -42,7 +42,6 @@ import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.databinding.LayoutAssetItemBinding
 import io.nekohasekai.sagernet.databinding.LayoutAssetsBinding
 import io.nekohasekai.sagernet.ktx.*
-import io.nekohasekai.sagernet.utils.SkinManager
 import io.nekohasekai.sagernet.widget.UndoSnackbarManager
 import libexclavecore.Libexclavecore
 import java.io.File
@@ -221,8 +220,7 @@ class AssetsActivity : ThemedActivity() {
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AssetHolder {
-            return AssetHolder(LayoutAssetItemBinding.inflate(layoutInflater, parent, false)
-                .also { SkinManager.styleCard(it.root) })
+            return AssetHolder(LayoutAssetItemBinding.inflate(layoutInflater, parent, false))
         }
 
         override fun onBindViewHolder(holder: AssetHolder, position: Int) {

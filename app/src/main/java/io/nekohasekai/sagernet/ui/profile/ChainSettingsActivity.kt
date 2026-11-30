@@ -49,7 +49,6 @@ import io.nekohasekai.sagernet.fmt.internal.ChainBean
 import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.ui.ProfileSelectActivity
 import io.nekohasekai.sagernet.utils.FormatFileSizeCompat
-import io.nekohasekai.sagernet.utils.SkinManager
 
 class ChainSettingsActivity : ProfileSettingsActivity<ChainBean>(R.layout.layout_chain_settings) {
 
@@ -217,8 +216,7 @@ class ChainSettingsActivity : ProfileSettingsActivity<ChainBean>(R.layout.layout
             return if (viewType == 0) {
                 AddHolder(LayoutAddEntityBinding.inflate(layoutInflater, parent, false))
             } else {
-                ProfileHolder(LayoutProfileBinding.inflate(layoutInflater, parent, false)
-                    .also { SkinManager.styleCard(it.root) })
+                ProfileHolder(LayoutProfileBinding.inflate(layoutInflater, parent, false))
             }
         }
 

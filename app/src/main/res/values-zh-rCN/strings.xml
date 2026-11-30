@@ -657,39 +657,6 @@
     <string name="route_rule_sets_message">每行一个 sing-box 规则集：二进制 (.srs) 或 JSON 源格式的链接，或 local:文件名（用下方“添加本地规则集”导入）。其中的域名与 IP 条目会并入本路由；远程规则集每 24 小时更新一次（代理运行时经代理下载）。</string>
     <string name="route_rule_set_unavailable">已忽略 %s：规则集无法下载或解析</string>
     <string name="route_wizard_save">保存</string>
-    <string name="skin_settings">背景皮肤</string>
-    <string name="skin_settings_summary">背景图片、毛玻璃卡片、工具栏不透明度、字体大小</string>
-    <string name="skin_image">背景图片</string>
-    <string name="skin_pick">选择背景图片</string>
-    <string name="skin_pick_summary">未设置</string>
-    <string name="skin_pick_set">已设置，点击更换</string>
-    <string name="skin_processing">正在处理…</string>
-    <string name="skin_clear">清除背景</string>
-    <string name="skin_blur">背景模糊</string>
-    <string name="skin_blur_summary">卡片之间露出的背景的模糊程度（0 = 清晰）；卡片本身始终是强毛玻璃</string>
-    <string name="skin_bar_alpha">工具栏不透明度</string>
-    <string name="skin_bar_alpha_summary" formatted="false">顶部工具栏、状态栏区域和底栏的不透明度（%）</string>
-    <string name="skin_drawer_alpha">侧边栏不透明度</string>
-    <string name="skin_drawer_alpha_summary" formatted="false">侧边导航栏的不透明度（%）</string>
-    <string name="skin_card_style">卡片样式</string>
-    <string name="skin_card_style_frost">毛玻璃</string>
-    <string name="skin_card_style_translucent">半透明</string>
-    <string name="skin_card_style_solid">纯色</string>
-    <string name="skin_card_tint_day">卡片透明度（白天）</string>
-    <string name="skin_card_tint_day_summary" formatted="false">卡片白色底色的浓度（%，越大越不透明）；图片会影响文字清晰时自动调高。夜间模式有单独的数值</string>
-    <string name="skin_card_tint_night">卡片透明度（夜间）</string>
-    <string name="skin_card_tint_night_summary" formatted="false">卡片深色底色的浓度（%，越大越不透明）；图片会影响文字清晰时自动调高。白天模式有单独的数值</string>
-    <string name="skin_dim_day">背景暗度（白天）</string>
-    <string name="skin_dim_day_summary" formatted="false">白天模式下图片上的浅色薄纱（%），数值低时保留图片原本的颜色。夜间模式有单独的数值</string>
-    <string name="skin_dim_night">背景暗度（夜间）</string>
-    <string name="skin_dim_night_summary" formatted="false">夜间模式下图片上的深色遮罩（%）。白天模式有单独的数值</string>
-    <string name="skin_scope">应用范围</string>
-    <string name="skin_scope_main">仅主页（节点列表）</string>
-    <string name="skin_scope_all">所有页面</string>
-    <string name="skin_text">文字</string>
-    <string name="font_scale">字体大小</string>
-    <string name="skin_import_failed">无法使用此图片：%s</string>
-    <string name="skin_no_picker">没有可用的图片选择器</string>
     <!-- round 7b -->
     <string name="apply_now">立即应用</string>
     <string name="route_wizard_top">插到最前（优先于现有路由）</string>

@@ -54,7 +54,6 @@ import io.nekohasekai.sagernet.ktx.dp2px
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.utils.PackageCache
-import io.nekohasekai.sagernet.utils.SkinManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -147,8 +146,7 @@ class AppManagerActivity : ThemedActivity() {
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AppViewHolder =
-            AppViewHolder(LayoutAppsItemBinding.inflate(layoutInflater, parent, false)
-                .also { SkinManager.styleCard(it.root) })
+            AppViewHolder(LayoutAppsItemBinding.inflate(layoutInflater, parent, false))
 
         override fun getItemCount(): Int = filteredApps.size
 

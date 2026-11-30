@@ -20,12 +20,6 @@
             app:singleLineTitle="false"
             app:title="@string/night_mode"
             app:useSimpleSummaryProvider="true" />
-        <Preference
-            app:icon="@drawable/ic_image_photo"
-            app:key="skinSettings"
-            app:persistent="false"
-            app:summary="@string/skin_settings_summary"
-            app:title="@string/skin_settings" />
         <io.nekohasekai.sagernet.widget.ReselectableSimpleMenuPreference
             app:defaultValue=""
             app:entries="@array/language_entry"

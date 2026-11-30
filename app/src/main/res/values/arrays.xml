@@ -382,15 +382,6 @@
         <item>@string/disable</item>
         <item>@string/auto</item>
     </string-array>
-    <string-array name="skin_card_style">
-        <item>@string/skin_card_style_frost</item>
-        <item>@string/skin_card_style_translucent</item>
-        <item>@string/skin_card_style_solid</item>
-    </string-array>
-    <string-array name="skin_scope">
-        <item>@string/skin_scope_main</item>
-        <item>@string/skin_scope_all</item>
-    </string-array>
     <string-array name="connection_test_timeout_values" translatable="false">
         <item>2000</item>
         <item>3000</item>
@@ -403,22 +394,6 @@
         <item>5</item>
         <item>10</item>
         <item>20</item>
-    </string-array>
-    <string-array name="font_scale_entries" translatable="false">
-        <item>85%</item>
-        <item>90%</item>
-        <item>100%</item>
-        <item>110%</item>
-        <item>120%</item>
-        <item>130%</item>
-    </string-array>
-    <string-array name="font_scale_values" translatable="false">
-        <item>85</item>
-        <item>90</item>
-        <item>100</item>
-        <item>110</item>
-        <item>120</item>
-        <item>130</item>
     </string-array>
     <string-array name="int_array_4">
         <item>0</item>
