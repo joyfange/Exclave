@@ -22,6 +22,8 @@ import io.nekohasekai.sagernet.aidl.ConnectionInfo
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.ProfileManager
 import io.nekohasekai.sagernet.database.ProxyEntity
+import io.nekohasekai.sagernet.database.SagerDatabase
+import io.nekohasekai.sagernet.fmt.internal.BalancerBean
 import io.nekohasekai.sagernet.fmt.TAG_AGENT
 import io.nekohasekai.sagernet.fmt.TAG_BLOCK
 import io.nekohasekai.sagernet.fmt.TAG_BYPASS
@@ -55,6 +57,71 @@ class OutboundNameResolver {
             else -> profileTag.find(tag)?.let { proxy(ProfileManager.getProfile(it.groupValues[1].toLong()), tag) }
                 ?: if (tag.startsWith(TAG_AGENT)) proxy(null, tag) else Outbound(Kind.UNKNOWN, null, tag)
         }
+    }
+
+    /** Readable outbound name for the detail sheet: the node / profile name, 直连, 拦截, DNS. */
+    fun nameOf(outbound: Outbound): String = when (outbound.kind) {
+        Kind.PROXY -> outbound.node?.displayName() ?: outbound.label.substringAfter(" · ")
+        else -> outbound.label
+    }
+
+    /** Outbound type: the protocol of the node (VLESS, Hysteria 2, 链式代理 name …) or 直连 / 拦截 / DNS. */
+    fun typeOf(outbound: Outbound): String = when (outbound.kind) {
+        Kind.PROXY -> outbound.node?.let {
+            if (it.type == ProxyEntity.TYPE_CHAIN) app.getString(R.string.connection_chain_proxy) else it.displayType()
+        } ?: app.getString(R.string.connection_proxy)
+        Kind.UNKNOWN -> ""
+        else -> outbound.label
+    }
+
+    /**
+     * The 链 row, as far as the app can tell from the outbound tag (the core reports no matched
+     * rule or balancer): the hops of a chain profile, or the node followed by the balancers in use
+     * (the started profile and balancers used by enabled rules) that contain it.
+     * Hits the database: call off the main thread.
+     */
+    fun chainOf(outbound: Outbound): String {
+        val node = outbound.node ?: return nameOf(outbound)
+        if (node.type == ProxyEntity.TYPE_CHAIN) {
+            val hops = try {
+                SagerDatabase.proxyDao.getEntities(node.chainBean!!.proxies)
+                    .associateBy { it.id }
+                    .let { byId -> node.chainBean!!.proxies.mapNotNull { byId[it]?.displayName() } }
+            } catch (_: Exception) {
+                emptyList()
+            }
+            return (listOf(node.displayName()) + hops).joinToString(" → ")
+        }
+        val balancers = try {
+            balancersInUse().filter { (_, members) -> node.id in members }.map { it.first.displayName() }
+        } catch (_: Exception) {
+            emptyList()
+        }
+        return (listOf(node.displayName()) + balancers.distinct().let {
+            if (it.isEmpty()) emptyList() else listOf(it.joinToString(" / "))
+        }).joinToString(" → ")
+    }
+
+    private var balancers: List<Pair<ProxyEntity, Set<Long>>>? = null
+
+    private fun balancersInUse(): List<Pair<ProxyEntity, Set<Long>>> = balancers ?: run {
+        val ids = LinkedHashSet<Long>()
+        (DataStore.startedProfile.takeIf { it > 0L } ?: DataStore.selectedProxy).takeIf { it > 0L }?.let { ids.add(it) }
+        SagerDatabase.rulesDao.enabledRules().forEach { if (it.outbound > 0L) ids.add(it.outbound) }
+        SagerDatabase.proxyDao.getEntities(ids.toList())
+            .filter { it.type == ProxyEntity.TYPE_BALANCER && it.balancerBean != null }
+            .map { it to membersOf(it.balancerBean!!) }
+    }.also { balancers = it }
+
+    // same member selection as ConfigBuilder's balancer
+    private fun membersOf(bean: BalancerBean): Set<Long> {
+        if (bean.type == BalancerBean.TYPE_LIST) return bean.proxies.toSet()
+        val exclude = bean.nameFilter.takeIf { it.isNotEmpty() }?.let { runCatching { Regex(it) }.getOrNull() }
+        val include = bean.nameFilter1.takeIf { it.isNotEmpty() }?.let { runCatching { Regex(it) }.getOrNull() }
+        return SagerDatabase.proxyDao.getByGroup(bean.groupId).filter {
+            val name = it.requireBean().name ?: ""
+            (exclude == null || !exclude.containsMatchIn(name)) && (include == null || include.containsMatchIn(name))
+        }.map { it.id }.toSet()
     }
 
     private fun proxy(node: ProxyEntity?, tag: String): Outbound {

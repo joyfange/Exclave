@@ -26,9 +26,11 @@ import android.content.Context
 import android.os.Build
 import android.util.AttributeSet
 import android.view.View
+import android.view.WindowInsets
 import android.widget.TextView
 import androidx.appcompat.widget.TooltipCompat
 import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -59,6 +61,26 @@ class StatsBar @JvmOverloads constructor(
 
     private val setNavigationBarColor = DataStore.setNavigationBarColor
 
+    /**
+     * The window is edge-to-edge and not resized by the keyboard. BottomAppBar pads itself by the
+     * system window bottom inset, which includes the keyboard, so the bar (and the FAB anchored to
+     * it) rose above the keyboard. Give the bar the insets without the keyboard: it stays at the
+     * bottom, under the keyboard. No visibility changes (those are owned by the hide-on-scroll
+     * behavior, which re-showed the bar while scrolling in round 12).
+     */
+    override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets {
+        val compat = WindowInsetsCompat.toWindowInsetsCompat(insets, this)
+        if (!compat.isVisible(WindowInsetsCompat.Type.ime())) {
+            return super.dispatchApplyWindowInsets(insets)
+        }
+        val withoutIme = WindowInsetsCompat.Builder(compat)
+            .setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE)
+            .build()
+            .toWindowInsets() ?: return super.dispatchApplyWindowInsets(insets)
+        super.dispatchApplyWindowInsets(withoutIme)
+        return insets
+    }
+
     override fun performShow() {
         super.performShow()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !setNavigationBarColor
@@ -66,7 +88,7 @@ class StatsBar @JvmOverloads constructor(
             val activity = context.findActivity<MainActivity>()!!
             val insetController = WindowInsetsControllerCompat(activity.window, activity.window.decorView)
             insetController.isAppearanceLightNavigationBars =
-                if (DataStore.appTheme == Theme.BLACK) !Theme.usingNightMode() else false
+                !Theme.usingNightMode() // surface-colored bars (round 13): dark icons by day
         }
     }
 
@@ -121,7 +143,7 @@ class StatsBar @JvmOverloads constructor(
                     }
                     dyConsumed + dyUnconsumed < 0 -> {
                         insetController.isAppearanceLightNavigationBars =
-                            if (DataStore.appTheme == Theme.BLACK) !Theme.usingNightMode() else false
+                            !Theme.usingNightMode() // surface-colored bars (round 13): dark icons by day
                     }
                 }
             }

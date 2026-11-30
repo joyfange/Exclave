@@ -1101,6 +1101,8 @@ class ConfigurationFragment @JvmOverloads constructor(
         // read once per page instead of several database reads for every card bound
         val useIECUnit = DataStore.useIECUnit
         val securityAdvisory = DataStore.profileSecurityAdvisory
+        // node card colors from the theme, resolved once per page
+        var cardColors: NodeCardColors? = null
 
         // first load of this page's nodes, started as soon as its view exists (also for the
         // neighbouring pages kept off screen), so a swipe shows a filled page instead of loading it
@@ -1816,12 +1818,16 @@ class ConfigurationFragment @JvmOverloads constructor(
                 // same values refreshSelection() tracks (and re-binds on change): no database read per card
                 val isStarted = adapter.activeStarted && adapter.activeStartedProfile == entityId
 
-                selectedView.visibility = if (isSelected) View.VISIBLE else View.INVISIBLE
+                // Re-NekoBox / Material 3 look for both layouts: tonal surfaceContainer card with a hairline
+                // outlineVariant border; the selected node is filled with primaryContainer and gets a 2dp
+                // border in the selection color (replaces the old side stripe / tint overlay)
+                selectedView.visibility = View.INVISIBLE
                 deleteButton.isEnabled = !isStarted
-                if (columns > 1) (view as? MaterialCardView)?.apply {
-                    // two-column card: outlined; the selected node gets a thicker border in the selection color
-                    strokeColor = if (isSelected) context.getColorAttr(R.attr.selectedColorPrimary) else 0
-                    strokeWidth = if (isSelected) dp2px(2) else 0
+                (view as? MaterialCardView)?.apply {
+                    val colors = cardColors ?: NodeCardColors(context).also { cardColors = it }
+                    setCardBackgroundColor(if (isSelected) colors.selectedFill else colors.fill)
+                    strokeColor = if (isSelected) colors.selectedStroke else colors.stroke
+                    strokeWidth = if (isSelected) colors.selectedStrokeWidth else colors.strokeWidth
                 }
             }
 
@@ -2103,4 +2109,14 @@ class ConfigurationFragment @JvmOverloads constructor(
             }
         }
     }
+}
+
+/** Node card colors (round 13, Re-NekoBox / Material 3 look), resolved from the theme once. */
+class NodeCardColors(context: android.content.Context) {
+    val fill = context.getColorAttr(com.google.android.material.R.attr.colorSurfaceContainer)
+    val selectedFill = context.getColorAttr(com.google.android.material.R.attr.colorPrimaryContainer)
+    val stroke = context.getColorAttr(com.google.android.material.R.attr.colorOutlineVariant)
+    val selectedStroke = context.getColorAttr(R.attr.selectedColorPrimary)
+    val strokeWidth = dp2px(1)
+    val selectedStrokeWidth = dp2px(2)
 }

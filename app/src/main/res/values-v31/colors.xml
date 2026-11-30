@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <integer-array name="material_colors" tools:ignore="InconsistentArrays">
+        <item>@color/m3_seed_reneko</item>
         <item>@color/material_red_500</item>
         <item>@color/material_pink_500</item>
         <item>@color/material_purple_500</item>
@@ -24,5 +25,30 @@
         <item>@color/material_blue_grey_500</item>
         <item>@color/material_light_black</item>
         <item>@android:color/system_accent1_600</item>
+    </integer-array>
+    <!-- theme id for each entry of material_colors (Theme.kt) -->
+    <integer-array name="material_color_ids" tools:ignore="InconsistentArrays">
+        <item>22</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>9</item>
+        <item>10</item>
+        <item>11</item>
+        <item>12</item>
+        <item>13</item>
+        <item>14</item>
+        <item>15</item>
+        <item>16</item>
+        <item>17</item>
+        <item>18</item>
+        <item>19</item>
+        <item>20</item>
+        <item>21</item>
     </integer-array>
 </resources>

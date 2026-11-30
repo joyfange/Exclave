@@ -7,7 +7,7 @@
 
     <!-- Re-NekoBox-style flat tonal cards: no shadow, surfaceContainer color, larger corners -->
     <style name="Widget.SagerNet.CardView" parent="Widget.MaterialComponents.CardView">
-        <item name="cardBackgroundColor">@color/card_surface</item>
+        <item name="cardBackgroundColor">?colorSurfaceContainer</item>
         <item name="cardCornerRadius">@dimen/card_corner_radius</item>
         <item name="cardElevation">0dp</item>
     </style>
@@ -24,5 +24,29 @@
 
     <style name="MaterialAlertDialog.SagerNet" parent="MaterialAlertDialog.MaterialComponents">
         <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.SagerNet.Dialog</item>
+    </style>
+
+    <!-- Material 3 top app bar title (Re-NekoBox: titleLarge, bold) -->
+    <style name="TextAppearance.SagerNet.TopBarTitle" parent="TextAppearance.Widget.AppCompat.Toolbar.Title">
+        <item name="android:textSize">22sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?colorOnSurface</item>
+    </style>
+
+    <style name="MaterialAlertDialog.SagerNet.Title" parent="MaterialAlertDialog.MaterialComponents.Title.Text">
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- small pill label (protocol type on node cards), like Re-NekoBox's pill badges -->
+    <style name="Widget.SagerNet.PillBadge" parent="">
+        <item name="android:background">@drawable/pill_badge</item>
+        <item name="android:backgroundTint">?colorSurfaceContainerHighest</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:paddingTop">2dp</item>
+        <item name="android:paddingBottom">2dp</item>
+        <item name="android:textColor">?colorOnSurfaceVariant</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
     </style>
 </resources>

@@ -88,9 +88,9 @@ abstract class ThemedActivity : AppCompatActivity {
             val insetController = WindowCompat.getInsetsController(window, window.decorView)
             if (setNavigationBarColor) {
                 insetController.isAppearanceLightNavigationBars =
-                    if (DataStore.appTheme == Theme.BLACK) !Theme.usingNightMode() else false
+                    !Theme.usingNightMode() // surface-colored bars (round 13): dark icons by day
                 @Suppress("DEPRECATION")
-                window.navigationBarColor = getColorAttr(androidx.appcompat.R.attr.colorPrimaryDark)
+                window.navigationBarColor = getColorAttr(android.R.attr.colorBackground)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     window.isNavigationBarContrastEnforced = true
                 }
@@ -98,7 +98,7 @@ abstract class ThemedActivity : AppCompatActivity {
                 insetController.isAppearanceLightNavigationBars = !Theme.usingNightMode()
             }
             insetController.isAppearanceLightStatusBars =
-                if (DataStore.appTheme == Theme.BLACK) !Theme.usingNightMode() else false
+                !Theme.usingNightMode() // surface-colored bars (round 13): dark icons by day
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { v, insets ->

@@ -120,12 +120,15 @@ class ColorPickerPreference
             flexWrap = FlexWrap.WRAP
             justifyContent = JustifyContent.SPACE_BETWEEN
             val colors = context.resources.getIntArray(R.array.material_colors)
+            // theme ids per entry (the Re-NekoBox default theme comes first, so ids are not index + 1)
+            val ids = context.resources.getIntArray(R.array.material_color_ids)
             for ((i, color) in colors.withIndex()) {
+                val themeId = ids.getOrElse(i) { i + 1 }
                 val view = getImageViewAtColor(color, 64, 0).apply {
                     setOnClickListener {
-                        persistInt(i + 1)
+                        persistInt(themeId)
                         dialog.dismiss()
-                        callChangeListener(i + 1)
+                        callChangeListener(themeId)
                     }
                 }
                 addView(view)

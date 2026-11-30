@@ -209,9 +209,11 @@ fun Context.getColour(@ColorRes colorRes: Int): Int {
 }
 
 fun Context.getColorAttr(@AttrRes resId: Int): Int {
-    return ContextCompat.getColor(this, TypedValue().also {
+    val value = TypedValue().also {
         theme.resolveAttribute(resId, it, true)
-    }.resourceId)
+    }
+    // a theme may give a literal color (#RRGGBB) instead of a color resource
+    return if (value.resourceId != 0) ContextCompat.getColor(this, value.resourceId) else value.data
 }
 
 fun <T> Continuation<T>.tryResume(value: T) {

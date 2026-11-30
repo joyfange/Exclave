@@ -599,7 +599,7 @@
     <string name="kill_and_restart">强制停止并重启应用以生效</string>
     <string name="connection_direct">直连</string>
     <string name="connection_proxy">代理</string>
-    <string name="connection_block">阻断</string>
+    <string name="connection_block">拦截</string>
     <string name="connection_routing">路由中</string>
     <string name="connections_all">所有连接</string>
     <string name="connection_closed">已关闭</string>
@@ -615,7 +615,7 @@
     <string name="connection_process_info">进程信息</string>
     <string name="connection_status">状态</string>
     <string name="connection_created">创建时间</string>
-    <string name="connection_duration">持续时间</string>
+    <string name="connection_duration">时长</string>
     <string name="connection_uplink">上行</string>
     <string name="connection_downlink">下行</string>
     <string name="connection_inbound">入站</string>
@@ -629,6 +629,9 @@
     <string name="connection_outbound">出站</string>
     <string name="connection_outbound_node">出站节点</string>
     <string name="connection_outbound_type">出站类型</string>
+    <string name="connection_ended">关闭时间</string>
+    <string name="connection_chain">链</string>
+    <string name="connection_chain_proxy">链式代理</string>
     <string name="connection_uid">用户 ID</string>
     <string name="connection_package">包名</string>
     <string name="connection_app">应用</string>

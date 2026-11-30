@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- drawer: checked page gets a light primary-tinted pill (Re-NekoBox style) -->
-<selector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
-    <item android:alpha="0.16" android:color="?attr/colorPrimary" android:state_checked="true" app:alpha="0.16" />
+<!-- drawer: checked page in a secondaryContainer pill (Material 3 navigation drawer, Re-NekoBox) -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="?attr/colorSecondaryContainer" android:state_checked="true" />
     <item android:color="@android:color/transparent" />
 </selector>

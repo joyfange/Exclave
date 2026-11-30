@@ -10,4 +10,8 @@
     <attr name="fabColorBackground" format="color" />
     <attr name="selectedColorPrimary" format="color" />
     <attr name="whiteOrTextPrimary" format="color" />
+    <!-- round 13, Material 3 look -->
+    <attr name="topBarColor" format="color" />
+    <attr name="bottomBarColor" format="color" />
+    <attr name="fabColorIcon" format="color" />
 </resources>

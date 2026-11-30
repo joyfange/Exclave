@@ -25,6 +25,7 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
+import android.view.inputmethod.InputMethodManager
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.SearchView
@@ -48,6 +49,8 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
 
     lateinit var binding: LayoutTrafficBinding
     lateinit var adapter: TrafficAdapter
+    private var searchView: SearchView? = null
+    private var imeVisible = false
 
     // MIUI / HyperOS hide other apps from the package list until this permission is granted,
     // which leaves the 活动 / 统计 rows without app names and icons ("UID 10xxx").
@@ -88,6 +91,7 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
         query = savedInstanceState?.getString(STATE_QUERY) ?: ""
         toolbar.menu.findItem(R.id.action_search)?.let { item ->
             val searchView = item.actionView as? SearchView ?: return@let
+            this.searchView = searchView
             searchView.queryHint = getString(R.string.traffic_search_hint)
             if (query.isNotEmpty()) {
                 // expanding clears the box: put the saved query back afterwards
@@ -121,6 +125,11 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
                 WindowInsetsCompat.Type.systemBars()
                         or WindowInsetsCompat.Type.displayCutout()
             )
+            // keyboard dismissed (back / hide key) while the search box still has focus: drop the
+            // focus, otherwise SearchView re-opens the keyboard whenever the window regains focus
+            val ime = insets.isVisible(WindowInsetsCompat.Type.ime())
+            if (imeVisible && !ime) v.post { searchView?.takeIf { it.hasFocus() }?.clearFocus() }
+            imeVisible = ime
             v.updatePadding(
                 left = bars.left,
                 right = bars.right,
@@ -203,6 +212,27 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
         runOnDefaultDispatcher {
             for (listener in listeners) listener(statsList)
         }
+    }
+
+    /**
+     * Leaving the page (e.g. opening a connection list from 活动) with the search box focused made
+     * the keyboard come back on return: AppCompat's SearchView asks for the keyboard again when its
+     * window regains focus. Drop the focus and hide the keyboard on the way out; on return it opens
+     * only when the user taps the search box.
+     */
+    override fun onPause() {
+        super.onPause()
+        val search = searchView ?: return
+        if (search.hasFocus()) {
+            ContextCompat.getSystemService(requireContext(), InputMethodManager::class.java)
+                ?.hideSoftInputFromWindow(search.windowToken, 0)
+            search.clearFocus()
+        }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        searchView = null
     }
 
     override fun onStart() {

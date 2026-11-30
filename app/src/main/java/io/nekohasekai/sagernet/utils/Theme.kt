@@ -53,7 +53,10 @@ object Theme {
 
     const val DYNAMIC = 21
 
-    private fun defaultTheme() = PINK
+    /** Re-NekoBox's tonal blue (seed #415F91), the default since round 13 */
+    const val RENEKO = 22
+
+    private fun defaultTheme() = RENEKO
 
     fun apply(context: Context) {
         context.setTheme(getTheme())
@@ -75,6 +78,7 @@ object Theme {
         return when (theme) {
             RED -> R.style.Theme_SagerNet_Red
             PINK -> R.style.Theme_SagerNet
+            RENEKO -> R.style.Theme_SagerNet_ReNeko
             PURPLE -> R.style.Theme_SagerNet_Purple
             DEEP_PURPLE -> R.style.Theme_SagerNet_DeepPurple
             INDIGO -> R.style.Theme_SagerNet_Indigo
@@ -102,6 +106,7 @@ object Theme {
         return when (theme) {
             RED -> R.style.Theme_SagerNet_Dialog_Red
             PINK -> R.style.Theme_SagerNet_Dialog
+            RENEKO -> R.style.Theme_SagerNet_Dialog_ReNeko
             PURPLE -> R.style.Theme_SagerNet_Dialog_Purple
             DEEP_PURPLE -> R.style.Theme_SagerNet_Dialog_DeepPurple
             INDIGO -> R.style.Theme_SagerNet_Dialog_Indigo

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- dark system bar icons on the light surface -->
+    <bool name="m3_light_system_bars">true</bool>
+</resources>

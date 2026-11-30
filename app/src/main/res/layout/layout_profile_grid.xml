@@ -15,13 +15,15 @@
     android:focusable="true"
     app:cardCornerRadius="@dimen/card_corner_radius_small"
     app:cardElevation="0dp"
-    app:strokeWidth="0dp">
+    app:strokeColor="?attr/colorOutlineVariant"
+    app:strokeWidth="1dp">
 
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
-        <!-- selected node: tinted background (plus a border set in ConfigurationFragment) -->
+        <!-- unused since round 13: the selected card is filled with primaryContainer and gets a
+             primary border in ConfigurationFragment instead -->
         <LinearLayout
             android:id="@+id/selected_view"
             android:layout_width="match_parent"
@@ -63,6 +65,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:ellipsize="end"
+                        android:fontFamily="sans-serif-medium"
                         android:lines="1"
                         android:textColor="?android:attr/textColorPrimary"
                         android:textSize="14sp"
@@ -91,16 +94,16 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
+                    <!-- protocol as a pill badge (Re-NekoBox) -->
                     <TextView
                         android:id="@+id/profile_type"
+                        style="@style/Widget.SagerNet.PillBadge"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
                         android:maxWidth="96dp"
                         android:maxLines="1"
-                        android:textColor="?android:attr/textColorSecondary"
                         android:textDirection="locale"
-                        android:textSize="13sp"
                         tools:text="VLESS" />
 
                     <TextView

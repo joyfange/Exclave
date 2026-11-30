@@ -2,17 +2,19 @@
 <com.google.android.material.appbar.AppBarLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/appbar"
-    android:background="?attr/colorPrimary"
+    android:background="?attr/topBarColor"
     android:layout_width="match_parent"
     android:layout_height="?attr/actionBarSize"
-    android:elevation="4dp">
+    android:elevation="0dp"
+    android:stateListAnimator="@null">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="?attr/colorPrimary"
+        android:background="?attr/topBarColor"
         android:theme="?actionBarTheme"
+        app:titleTextAppearance="@style/TextAppearance.SagerNet.TopBarTitle"
         android:touchscreenBlocksFocus="false"
         app:popupTheme="@style/ThemeOverlay.AppCompat.DayNight"
         app:title="@string/app_name" />

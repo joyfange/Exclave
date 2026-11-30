@@ -40,6 +40,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.snackbar.Snackbar
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
@@ -456,71 +457,101 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
     }
 
     private fun showDetail(row: Row) {
+        // the 链 row needs database lookups (chain hops, balancer members): resolve off the main thread
+        lifecycleScope.launch {
+            val resolver = OutboundNameResolver()
+            val chain = withContext(Dispatchers.Default) {
+                try {
+                    resolver.chainOf(row.outbound)
+                } catch (_: Exception) {
+                    resolver.nameOf(row.outbound)
+                }
+            }
+            if (!isFinishing && !isDestroyed) showDetail(row, resolver, chain)
+        }
+    }
+
+    /** Laid out like the reference sheet: a status card, then 元数据 and 进程信息 cards. */
+    private fun showDetail(row: Row, resolver: OutboundNameResolver, chain: String) {
         val info = row.info
         val detail = LayoutConnectionDetailBinding.inflate(layoutInflater)
         val dialog = BottomSheetDialog(this)
         val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+        lateinit var card: LinearLayout
 
-        fun section(title: Int) {
-            detail.container.addView(TextView(this).apply {
+        fun section(title: Int?) {
+            if (title != null) detail.container.addView(TextView(this).apply {
                 setText(title)
-                TextViewCompat.setTextAppearance(this, androidx.appcompat.R.style.TextAppearance_AppCompat_Body2)
-                setTextColor(getColorAttr(androidx.appcompat.R.attr.colorAccent))
-                setPadding(0, dp2px(16), 0, dp2px(4))
+                TextViewCompat.setTextAppearance(this, androidx.appcompat.R.style.TextAppearance_AppCompat_Subhead)
+                setTextColor(getColorAttr(androidx.appcompat.R.attr.colorPrimary))
+                setPadding(dp2px(4), dp2px(16), dp2px(4), dp2px(8))
             })
+            card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp2px(20), dp2px(10), dp2px(20), dp2px(10))
+            }
+            detail.container.addView(MaterialCardView(this).apply {
+                addView(card)
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
 
-        fun item(label: Int, value: String) {
-            detail.container.addView(LinearLayout(this).apply {
+        fun item(label: Int, value: String, monospace: Boolean = false, color: Int? = null) {
+            card.addView(LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
-                setPadding(0, dp2px(4), 0, dp2px(4))
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                setPadding(0, dp2px(8), 0, dp2px(8))
                 addView(TextView(this@ConnectionsActivity).apply {
                     setText(label)
+                    TextViewCompat.setTextAppearance(this, androidx.appcompat.R.style.TextAppearance_AppCompat_Body1)
                     setTextColor(getColorAttr(android.R.attr.textColorSecondary))
-                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 2f))
+                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
                 addView(TextView(this@ConnectionsActivity).apply {
                     text = value.ifEmpty { "-" }
                     setTextIsSelectable(true)
+                    TextViewCompat.setTextAppearance(this, androidx.appcompat.R.style.TextAppearance_AppCompat_Body1)
+                    if (monospace) typeface = android.graphics.Typeface.MONOSPACE
+                    gravity = android.view.Gravity.END
                     textAlignment = View.TEXT_ALIGNMENT_VIEW_END
-                    setTextColor(getColorAttr(android.R.attr.textColorPrimary))
-                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 3f))
+                    setTextColor(color ?: getColorAttr(android.R.attr.textColorPrimary))
+                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginStart = dp2px(24)
+                })
             })
         }
 
         val outbound = row.outbound
-        val outboundType = when (outbound.kind) {
-            OutboundNameResolver.Kind.PROXY -> getString(R.string.connection_proxy) +
-                    (outbound.node?.let { " · " + it.displayType() } ?: "")
-            OutboundNameResolver.Kind.DIRECT -> getString(R.string.connection_direct)
-            OutboundNameResolver.Kind.BLOCK -> getString(R.string.connection_block)
-            OutboundNameResolver.Kind.DNS -> "DNS"
-            OutboundNameResolver.Kind.UNKNOWN -> ""
-        }
 
-        section(R.string.connection_basic_info)
-        item(R.string.connection_status, getString(if (info.isActive) R.string.traffic_active else R.string.connection_closed))
+        section(null)
+        if (info.isActive) {
+            item(R.string.connection_status, getString(R.string.traffic_active),
+                color = getColorAttr(androidx.appcompat.R.attr.colorPrimary))
+        } else {
+            item(R.string.connection_status, getString(R.string.connection_closed),
+                color = getColorAttr(com.google.android.material.R.attr.colorError))
+        }
         item(R.string.connection_created, dateFormat.format(Date(info.start)))
+        if (!info.isActive && info.end > 0L) item(R.string.connection_ended, dateFormat.format(Date(info.end)))
         item(R.string.connection_duration, formatDuration(info))
         item(R.string.connection_uplink, formatSize(info.uplink))
         item(R.string.connection_downlink, formatSize(info.downlink))
 
         section(R.string.connection_metadata)
-        item(R.string.connection_inbound, info.inbound)
-        item(R.string.connection_inbound_type, "tun")
+        item(R.string.connection_inbound, info.inbound, monospace = true)
+        item(R.string.connection_inbound_type, "tun", monospace = true)
         item(R.string.connection_ip_version, if (info.source.startsWith("[")) "IPv6" else "IPv4")
         item(R.string.connection_network, info.network.uppercase())
-        item(R.string.connection_source, info.source)
-        item(R.string.connection_destination, info.destination)
-        item(R.string.connection_domain, info.domain)
+        item(R.string.connection_source, info.source, monospace = true)
+        item(R.string.connection_destination, info.destination, monospace = true)
+        item(R.string.connection_domain, info.domain, monospace = true)
         item(R.string.connection_protocol, info.protocol)
-        item(R.string.connection_outbound, info.outbound)
-        item(R.string.connection_outbound_node, outbound.node?.displayName() ?: outbound.label)
-        item(R.string.connection_outbound_type, outboundType)
+        item(R.string.connection_outbound, resolver.nameOf(outbound))
+        item(R.string.connection_outbound_type, resolver.typeOf(outbound))
+        item(R.string.connection_chain, chain)
 
         section(R.string.connection_process_info)
-        item(R.string.connection_uid, info.uid.toString())
-        item(R.string.connection_package, ConnectionUtils.packageNameOf(info.uid) ?: "")
+        item(R.string.connection_uid, info.uid.toString(), monospace = true)
         item(R.string.connection_app, row.appLabel)
+        item(R.string.connection_package, ConnectionUtils.packageNameOf(info.uid) ?: "", monospace = true)
 
         detail.actionCopy.setOnClickListener {
             SagerNet.trySetPrimaryClip(info.displayDestination)

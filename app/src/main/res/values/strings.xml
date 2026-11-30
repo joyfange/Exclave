@@ -668,6 +668,9 @@
     <string name="connection_outbound">Outbound</string>
     <string name="connection_outbound_node">Outbound node</string>
     <string name="connection_outbound_type">Outbound type</string>
+    <string name="connection_ended">Closed at</string>
+    <string name="connection_chain">Chain</string>
+    <string name="connection_chain_proxy">Proxy chain</string>
     <string name="connection_uid">User ID</string>
     <string name="connection_package">Package</string>
     <string name="connection_app">App</string>

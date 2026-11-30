@@ -1,82 +1,35 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Theme.SagerNet" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="actionBarStyle">@style/Widget.MaterialComponents.ActionBar.Solid</item>
-        <item name="actionModeCloseDrawable">@drawable/ic_navigation_close</item>
-        <item name="colorButtonNormal">?colorAccent</item>
+    <!-- API-level specific base; values-v26 has its own (transparent system bars) -->
+    <style name="Platform.Theme.SagerNet" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="android:navigationBarColor">?colorPrimaryDark</item>
-        <item name="colorPrimary">@color/material_pink_500</item>
-        <item name="colorPrimaryDark">@color/material_pink_700</item>
-        <item name="colorAccent">@color/material_pink_accent_200</item>
-
-        <item name="colorMaterial100">@color/material_pink_100</item>
-        <item name="colorMaterial300">@color/material_pink_300</item>
-
-        <item name="accentOrTextSecondary">?colorAccent</item>
-        <item name="accentOrTextPrimary">?colorAccent</item>
-        <item name="primaryOrTextSecondary">?colorPrimary</item>
-        <item name="primaryOrTextPrimary">?colorPrimary</item>
-
-        <item name="fabColorBackground">?colorPrimary</item>
-        <item name="selectedColorPrimary">?colorPrimary</item>
-        <item name="actionBarTheme">@style/ThemeOverlay.AppCompat.Dark.ActionBar</item>
-        <item name="tabTextColor">#99FFFFFF</item>
-        <item name="tabSelectedTextColor">@color/white</item>
-        <item name="tabIndicatorColor">@color/white</item>
-        <item name="tabRippleColor">@color/white</item>
-        <item name="whiteOrTextPrimary">@color/white</item>
-
-        <item name="windowActionModeOverlay">true</item>
-
-        <!-- Remove ActionBar but keep styles and themes -->
-        <item name="windowActionBar">false</item>
-        <item name="windowNoTitle">true</item>
-
-        <item name="chipStyle">@style/Widget.MaterialComponents.Chip.Choice.SagerNet</item>
-
-        <item name="itemShapeAppearance">
-            @style/ShapeAppearance.MaterialComponents.MediumComponent
-        </item>
-
-        <item name="alertDialogTheme">
-            @style/ThemeOverlay.MaterialComponents.MaterialAlertDialog.SagerNet
-        </item>
-
-        <item name="materialAlertDialogTheme">
-            @style/ThemeOverlay.MaterialComponents.MaterialAlertDialog.SagerNet
-        </item>
-
-        <!-- Re-NekoBox look: tonal window background and flat tonal cards (day / night colors) -->
-        <item name="android:colorBackground">@color/window_surface</item>
-        <item name="materialCardViewStyle">@style/Widget.SagerNet.CardView</item>
-
     </style>
 
-    <style name="Theme.SagerNet.Dialog" parent="Theme.MaterialComponents.DayNight.Dialog.Alert">
+    <!-- Base application theme. Material Components (Material 2 widgets) with Material 3 tonal
+         colors and surfaces per color theme (round 13, after Re-NekoBox). Platform.Theme.SagerNet
+         holds the API-level specific items (values-v26). -->
+    <style name="Base.Theme.SagerNet" parent="Platform.Theme.SagerNet">
         <item name="actionBarStyle">@style/Widget.MaterialComponents.ActionBar.Solid</item>
         <item name="actionModeCloseDrawable">@drawable/ic_navigation_close</item>
         <item name="colorButtonNormal">?colorAccent</item>
-        <item name="android:navigationBarColor">?colorPrimaryDark</item>
-        <item name="colorPrimary">@color/material_pink_500</item>
-        <item name="colorPrimaryDark">@color/material_pink_700</item>
-        <item name="colorAccent">@color/material_pink_accent_200</item>
-
-        <item name="colorMaterial100">@color/material_pink_100</item>
-        <item name="colorMaterial300">@color/material_pink_300</item>
 
         <item name="accentOrTextSecondary">?colorAccent</item>
         <item name="accentOrTextPrimary">?colorAccent</item>
         <item name="primaryOrTextSecondary">?colorPrimary</item>
         <item name="primaryOrTextPrimary">?colorPrimary</item>
 
-        <item name="fabColorBackground">?colorPrimary</item>
+        <!-- Material 3 look (Re-NekoBox): surface top bar with onSurface title / icons, tonal FAB,
+             surfaceContainer bottom bar, primary tabs on the surface -->
+        <item name="topBarColor">?android:attr/colorBackground</item>
+        <item name="bottomBarColor">?colorSurfaceContainer</item>
+        <item name="fabColorBackground">?colorPrimaryContainer</item>
+        <item name="fabColorIcon">?colorOnPrimaryContainer</item>
         <item name="selectedColorPrimary">?colorPrimary</item>
-        <item name="actionBarTheme">@style/ThemeOverlay.AppCompat.Dark.ActionBar</item>
-        <item name="tabTextColor">#99FFFFFF</item>
-        <item name="tabSelectedTextColor">@color/white</item>
-        <item name="tabIndicatorColor">@color/white</item>
-        <item name="tabRippleColor">@color/white</item>
-        <item name="whiteOrTextPrimary">@color/white</item>
+        <item name="actionBarTheme">@style/ThemeOverlay.SagerNet.TopBar</item>
+        <item name="tabTextColor">?android:attr/textColorSecondary</item>
+        <item name="tabSelectedTextColor">?primaryOrTextPrimary</item>
+        <item name="tabIndicatorColor">?primaryOrTextPrimary</item>
+        <item name="tabRippleColor">?primaryOrTextPrimary</item>
+        <item name="whiteOrTextPrimary">?colorOnPrimary</item>
 
         <item name="windowActionModeOverlay">true</item>
 
@@ -98,8 +51,1246 @@
             @style/ThemeOverlay.MaterialComponents.MaterialAlertDialog.SagerNet
         </item>
 
-        <item name="windowFixedHeightMajor" type="dimen">95%</item>
+        <item name="materialCardViewStyle">@style/Widget.SagerNet.CardView</item>
 
+        <item name="android:windowBackground">?android:attr/colorBackground</item>
+        <!-- dark status / navigation bar icons on the light surface (day), light at night -->
+        <item name="android:windowLightStatusBar" tools:targetApi="m">@bool/m3_light_system_bars</item>
+    </style>
+
+    <style name="Base.Theme.SagerNet.Dialog" parent="Theme.MaterialComponents.DayNight.Dialog.Alert">
+        <item name="android:navigationBarColor">?colorPrimaryDark</item>
+        <item name="actionBarStyle">@style/Widget.MaterialComponents.ActionBar.Solid</item>
+        <item name="actionModeCloseDrawable">@drawable/ic_navigation_close</item>
+        <item name="colorButtonNormal">?colorAccent</item>
+
+        <item name="accentOrTextSecondary">?colorAccent</item>
+        <item name="accentOrTextPrimary">?colorAccent</item>
+        <item name="primaryOrTextSecondary">?colorPrimary</item>
+        <item name="primaryOrTextPrimary">?colorPrimary</item>
+
+        <!-- Material 3 look (Re-NekoBox): surface top bar with onSurface title / icons, tonal FAB,
+             surfaceContainer bottom bar, primary tabs on the surface -->
+        <item name="topBarColor">?android:attr/colorBackground</item>
+        <item name="bottomBarColor">?colorSurfaceContainer</item>
+        <item name="fabColorBackground">?colorPrimaryContainer</item>
+        <item name="fabColorIcon">?colorOnPrimaryContainer</item>
+        <item name="selectedColorPrimary">?colorPrimary</item>
+        <item name="actionBarTheme">@style/ThemeOverlay.SagerNet.TopBar</item>
+        <item name="tabTextColor">?android:attr/textColorSecondary</item>
+        <item name="tabSelectedTextColor">?primaryOrTextPrimary</item>
+        <item name="tabIndicatorColor">?primaryOrTextPrimary</item>
+        <item name="tabRippleColor">?primaryOrTextPrimary</item>
+        <item name="whiteOrTextPrimary">?colorOnPrimary</item>
+
+        <item name="windowActionModeOverlay">true</item>
+
+        <!-- Remove ActionBar but keep styles and themes -->
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+
+        <item name="chipStyle">@style/Widget.MaterialComponents.Chip.Choice.SagerNet</item>
+
+        <item name="itemShapeAppearance">
+            @style/ShapeAppearance.MaterialComponents.MediumComponent
+        </item>
+
+        <item name="alertDialogTheme">
+            @style/ThemeOverlay.MaterialComponents.MaterialAlertDialog.SagerNet
+        </item>
+
+        <item name="materialAlertDialogTheme">
+            @style/ThemeOverlay.MaterialComponents.MaterialAlertDialog.SagerNet
+        </item>
+
+        <item name="materialCardViewStyle">@style/Widget.SagerNet.CardView</item>
+        <item name="windowFixedHeightMajor" type="dimen">95%</item>
+    </style>
+
+    <style name="Theme.SagerNet" parent="Base.Theme.SagerNet">
+        <item name="colorPrimary">@color/m3_pink_primary</item>
+        <item name="colorPrimaryDark">@color/m3_pink_primary_dark</item>
+        <item name="colorAccent">@color/m3_pink_primary</item>
+        <item name="colorOnPrimary">@color/m3_pink_on_primary</item>
+        <item name="colorSecondary">@color/m3_pink_primary</item>
+        <item name="colorOnSecondary">@color/m3_pink_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_pink_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_pink_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_pink_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_pink_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_pink_surface</item>
+        <item name="colorSurface">@color/m3_pink_surface</item>
+        <item name="colorOnSurface">@color/m3_pink_on_surface</item>
+        <item name="colorOnBackground">@color/m3_pink_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_pink_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_pink_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_pink_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_pink_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_pink_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_pink_outline</item>
+        <item name="colorOutlineVariant">@color/m3_pink_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_pink_primary</item>
+        <item name="colorMaterial300">@color/m3_pink_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Dialog" parent="Base.Theme.SagerNet.Dialog">
+        <item name="colorPrimary">@color/m3_pink_primary</item>
+        <item name="colorPrimaryDark">@color/m3_pink_primary_dark</item>
+        <item name="colorAccent">@color/m3_pink_primary</item>
+        <item name="colorOnPrimary">@color/m3_pink_on_primary</item>
+        <item name="colorSecondary">@color/m3_pink_primary</item>
+        <item name="colorOnSecondary">@color/m3_pink_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_pink_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_pink_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_pink_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_pink_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_pink_surface</item>
+        <item name="colorSurface">@color/m3_pink_surface</item>
+        <item name="colorOnSurface">@color/m3_pink_on_surface</item>
+        <item name="colorOnBackground">@color/m3_pink_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_pink_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_pink_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_pink_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_pink_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_pink_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_pink_outline</item>
+        <item name="colorOutlineVariant">@color/m3_pink_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_pink_primary</item>
+        <item name="colorMaterial300">@color/m3_pink_primary_container</item>
+    </style>
+
+    <style name="Theme.SagerNet.Black">
+        <item name="colorPrimary">@color/material_light_black</item>
+        <item name="colorPrimaryDark">@color/black</item>
+        <item name="colorAccent">@color/white</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/white</item>
+        <item name="colorOnSecondary">@color/black</item>
+        <item name="colorMaterial100">@color/fab_color_progress</item>
+        <item name="colorMaterial300">@color/material_light_black</item>
+        <!-- AMOLED: black window and bars, near-black cards -->
+        <item name="android:colorBackground">@color/black</item>
+        <item name="colorSurface">@color/black</item>
+        <item name="colorOnSurface">@color/white</item>
+        <item name="colorOnBackground">@color/white</item>
+        <item name="colorPrimaryContainer">#2E2E2E</item>
+        <item name="colorOnPrimaryContainer">@color/white</item>
+        <item name="colorSecondaryContainer">#2E2E2E</item>
+        <item name="colorOnSecondaryContainer">@color/white</item>
+        <item name="colorSurfaceContainerLow">#0A0A0A</item>
+        <item name="colorSurfaceContainer">#141414</item>
+        <item name="colorSurfaceContainerHigh">#1E1E1E</item>
+        <item name="colorSurfaceContainerHighest">#282828</item>
+        <item name="colorOnSurfaceVariant">#BDBDBD</item>
+        <item name="colorOutline">#757575</item>
+        <item name="colorOutlineVariant">#333333</item>
+
+        <item name="android:textColorLink">?attr/accentOrTextSecondary</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+        <item name="fabColorBackground">@color/material_light_black</item>
+        <item name="fabColorIcon">@color/white</item>
+        <item name="bottomBarColor">@color/material_light_black</item>
+        <item name="selectedColorPrimary">@color/white</item>
+        <item name="whiteOrTextPrimary">@color/white</item>
+        <item name="itemShapeFillColor">#616161</item>
+
+        <item name="accentOrTextSecondary">?android:textColorSecondary</item>
+        <item name="accentOrTextPrimary">?android:textColorPrimary</item>
+        <item name="primaryOrTextSecondary">?android:textColorSecondary</item>
+        <item name="primaryOrTextPrimary">?android:textColorPrimary</item>
+    </style>
+
+    <style name="Theme.SagerNet.LightBlack">
+        <item name="colorPrimary">@color/white</item>
+        <item name="colorPrimaryDark">@color/material_light_white</item>
+        <item name="colorAccent">@color/black</item>
+        <item name="colorOnPrimary">@color/black</item>
+        <item name="colorSecondary">@color/black</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorMaterial100">@color/fab_color_progress</item>
+        <item name="colorMaterial300">@color/white</item>
+        <item name="android:colorBackground">@color/white</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorOnSurface">#1B1B1B</item>
+        <item name="colorOnBackground">#1B1B1B</item>
+        <item name="colorPrimaryContainer">#E3E3E3</item>
+        <item name="colorOnPrimaryContainer">@color/black</item>
+        <item name="colorSecondaryContainer">#E3E3E3</item>
+        <item name="colorOnSecondaryContainer">@color/black</item>
+        <item name="colorSurfaceContainerLow">#F7F7F7</item>
+        <item name="colorSurfaceContainer">#F1F1F1</item>
+        <item name="colorSurfaceContainerHigh">#EBEBEB</item>
+        <item name="colorSurfaceContainerHighest">#E3E3E3</item>
+        <item name="colorOnSurfaceVariant">#474747</item>
+        <item name="colorOutline">#777777</item>
+        <item name="colorOutlineVariant">#D6D6D6</item>
+
+        <item name="actionBarTheme">@style/ThemeOverlay.AppCompat.ActionBar</item>
+        <item name="selectedColorPrimary">@color/black</item>
+        <item name="whiteOrTextPrimary">?android:textColorPrimary</item>
+        <item name="fabColorBackground">@color/white</item>
+        <item name="fabColorIcon">?android:textColorPrimary</item>
+        <item name="bottomBarColor">@color/white</item>
+
+        <item name="tabTextColor">?android:textColorSecondary</item>
+        <item name="tabSelectedTextColor">?android:textColorPrimary</item>
+        <item name="tabIndicatorColor">@color/black</item>
+        <item name="tabRippleColor">@android:color/transparent</item>
+
+        <item name="itemShapeFillColor">#E0E0E0</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
+
+        <item name="android:textColorLink">?attr/accentOrTextSecondary</item>
+
+        <item name="accentOrTextSecondary">?android:textColorSecondary</item>
+        <item name="accentOrTextPrimary">?android:textColorPrimary</item>
+        <item name="primaryOrTextSecondary">?android:textColorSecondary</item>
+        <item name="primaryOrTextPrimary">?android:textColorPrimary</item>
+    </style>
+
+    <style name="Theme.SagerNet.Dialog.Black">
+        <item name="colorPrimary">@color/material_light_black</item>
+        <item name="colorPrimaryDark">@color/black</item>
+        <item name="colorAccent">@color/white</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/white</item>
+        <item name="colorOnSecondary">@color/black</item>
+        <item name="colorMaterial100">@color/fab_color_progress</item>
+        <item name="colorMaterial300">@color/material_light_black</item>
+        <!-- AMOLED: black window and bars, near-black cards -->
+        <item name="android:colorBackground">@color/black</item>
+        <item name="colorSurface">@color/black</item>
+        <item name="colorOnSurface">@color/white</item>
+        <item name="colorOnBackground">@color/white</item>
+        <item name="colorPrimaryContainer">#2E2E2E</item>
+        <item name="colorOnPrimaryContainer">@color/white</item>
+        <item name="colorSecondaryContainer">#2E2E2E</item>
+        <item name="colorOnSecondaryContainer">@color/white</item>
+        <item name="colorSurfaceContainerLow">#0A0A0A</item>
+        <item name="colorSurfaceContainer">#141414</item>
+        <item name="colorSurfaceContainerHigh">#1E1E1E</item>
+        <item name="colorSurfaceContainerHighest">#282828</item>
+        <item name="colorOnSurfaceVariant">#BDBDBD</item>
+        <item name="colorOutline">#757575</item>
+        <item name="colorOutlineVariant">#333333</item>
+
+        <item name="android:textColorLink">?attr/accentOrTextSecondary</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+        <item name="fabColorBackground">@color/material_light_black</item>
+        <item name="fabColorIcon">@color/white</item>
+        <item name="bottomBarColor">@color/material_light_black</item>
+        <item name="selectedColorPrimary">@color/white</item>
+        <item name="whiteOrTextPrimary">@color/white</item>
+        <item name="itemShapeFillColor">#616161</item>
+
+        <item name="accentOrTextSecondary">?android:textColorSecondary</item>
+        <item name="accentOrTextPrimary">?android:textColorPrimary</item>
+        <item name="primaryOrTextSecondary">?android:textColorSecondary</item>
+        <item name="primaryOrTextPrimary">?android:textColorPrimary</item>
+    </style>
+
+    <style name="Theme.SagerNet.Dialog.LightBlack">
+        <item name="colorPrimary">@color/white</item>
+        <item name="colorPrimaryDark">@color/material_light_white</item>
+        <item name="colorAccent">@color/black</item>
+        <item name="colorOnPrimary">@color/black</item>
+        <item name="colorSecondary">@color/black</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorMaterial100">@color/fab_color_progress</item>
+        <item name="colorMaterial300">@color/white</item>
+        <item name="android:colorBackground">@color/white</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorOnSurface">#1B1B1B</item>
+        <item name="colorOnBackground">#1B1B1B</item>
+        <item name="colorPrimaryContainer">#E3E3E3</item>
+        <item name="colorOnPrimaryContainer">@color/black</item>
+        <item name="colorSecondaryContainer">#E3E3E3</item>
+        <item name="colorOnSecondaryContainer">@color/black</item>
+        <item name="colorSurfaceContainerLow">#F7F7F7</item>
+        <item name="colorSurfaceContainer">#F1F1F1</item>
+        <item name="colorSurfaceContainerHigh">#EBEBEB</item>
+        <item name="colorSurfaceContainerHighest">#E3E3E3</item>
+        <item name="colorOnSurfaceVariant">#474747</item>
+        <item name="colorOutline">#777777</item>
+        <item name="colorOutlineVariant">#D6D6D6</item>
+
+        <item name="actionBarTheme">@style/ThemeOverlay.AppCompat.ActionBar</item>
+        <item name="selectedColorPrimary">@color/black</item>
+        <item name="whiteOrTextPrimary">?android:textColorPrimary</item>
+        <item name="fabColorBackground">@color/white</item>
+        <item name="fabColorIcon">?android:textColorPrimary</item>
+        <item name="bottomBarColor">@color/white</item>
+
+        <item name="tabTextColor">?android:textColorSecondary</item>
+        <item name="tabSelectedTextColor">?android:textColorPrimary</item>
+        <item name="tabIndicatorColor">@color/black</item>
+        <item name="tabRippleColor">@android:color/transparent</item>
+
+        <item name="itemShapeFillColor">#E0E0E0</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
+
+        <item name="android:textColorLink">?attr/accentOrTextSecondary</item>
+
+        <item name="accentOrTextSecondary">?android:textColorSecondary</item>
+        <item name="accentOrTextPrimary">?android:textColorPrimary</item>
+        <item name="primaryOrTextSecondary">?android:textColorSecondary</item>
+        <item name="primaryOrTextPrimary">?android:textColorPrimary</item>
+    </style>
+
+    <style name="Theme.SagerNet.ReNeko">
+        <item name="colorPrimary">@color/m3_reneko_primary</item>
+        <item name="colorPrimaryDark">@color/m3_reneko_primary_dark</item>
+        <item name="colorAccent">@color/m3_reneko_primary</item>
+        <item name="colorOnPrimary">@color/m3_reneko_on_primary</item>
+        <item name="colorSecondary">@color/m3_reneko_primary</item>
+        <item name="colorOnSecondary">@color/m3_reneko_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_reneko_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_reneko_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_reneko_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_reneko_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_reneko_surface</item>
+        <item name="colorSurface">@color/m3_reneko_surface</item>
+        <item name="colorOnSurface">@color/m3_reneko_on_surface</item>
+        <item name="colorOnBackground">@color/m3_reneko_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_reneko_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_reneko_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_reneko_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_reneko_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_reneko_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_reneko_outline</item>
+        <item name="colorOutlineVariant">@color/m3_reneko_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_reneko_primary</item>
+        <item name="colorMaterial300">@color/m3_reneko_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Red">
+        <item name="colorPrimary">@color/m3_red_primary</item>
+        <item name="colorPrimaryDark">@color/m3_red_primary_dark</item>
+        <item name="colorAccent">@color/m3_red_primary</item>
+        <item name="colorOnPrimary">@color/m3_red_on_primary</item>
+        <item name="colorSecondary">@color/m3_red_primary</item>
+        <item name="colorOnSecondary">@color/m3_red_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_red_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_red_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_red_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_red_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_red_surface</item>
+        <item name="colorSurface">@color/m3_red_surface</item>
+        <item name="colorOnSurface">@color/m3_red_on_surface</item>
+        <item name="colorOnBackground">@color/m3_red_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_red_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_red_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_red_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_red_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_red_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_red_outline</item>
+        <item name="colorOutlineVariant">@color/m3_red_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_red_primary</item>
+        <item name="colorMaterial300">@color/m3_red_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Purple">
+        <item name="colorPrimary">@color/m3_purple_primary</item>
+        <item name="colorPrimaryDark">@color/m3_purple_primary_dark</item>
+        <item name="colorAccent">@color/m3_purple_primary</item>
+        <item name="colorOnPrimary">@color/m3_purple_on_primary</item>
+        <item name="colorSecondary">@color/m3_purple_primary</item>
+        <item name="colorOnSecondary">@color/m3_purple_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_purple_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_purple_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_purple_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_purple_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_purple_surface</item>
+        <item name="colorSurface">@color/m3_purple_surface</item>
+        <item name="colorOnSurface">@color/m3_purple_on_surface</item>
+        <item name="colorOnBackground">@color/m3_purple_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_purple_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_purple_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_purple_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_purple_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_purple_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_purple_outline</item>
+        <item name="colorOutlineVariant">@color/m3_purple_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_purple_primary</item>
+        <item name="colorMaterial300">@color/m3_purple_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.DeepPurple">
+        <item name="colorPrimary">@color/m3_deep_purple_primary</item>
+        <item name="colorPrimaryDark">@color/m3_deep_purple_primary_dark</item>
+        <item name="colorAccent">@color/m3_deep_purple_primary</item>
+        <item name="colorOnPrimary">@color/m3_deep_purple_on_primary</item>
+        <item name="colorSecondary">@color/m3_deep_purple_primary</item>
+        <item name="colorOnSecondary">@color/m3_deep_purple_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_deep_purple_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_deep_purple_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_deep_purple_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_deep_purple_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_deep_purple_surface</item>
+        <item name="colorSurface">@color/m3_deep_purple_surface</item>
+        <item name="colorOnSurface">@color/m3_deep_purple_on_surface</item>
+        <item name="colorOnBackground">@color/m3_deep_purple_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_deep_purple_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_deep_purple_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_deep_purple_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_deep_purple_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_deep_purple_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_deep_purple_outline</item>
+        <item name="colorOutlineVariant">@color/m3_deep_purple_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_deep_purple_primary</item>
+        <item name="colorMaterial300">@color/m3_deep_purple_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Indigo">
+        <item name="colorPrimary">@color/m3_indigo_primary</item>
+        <item name="colorPrimaryDark">@color/m3_indigo_primary_dark</item>
+        <item name="colorAccent">@color/m3_indigo_primary</item>
+        <item name="colorOnPrimary">@color/m3_indigo_on_primary</item>
+        <item name="colorSecondary">@color/m3_indigo_primary</item>
+        <item name="colorOnSecondary">@color/m3_indigo_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_indigo_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_indigo_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_indigo_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_indigo_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_indigo_surface</item>
+        <item name="colorSurface">@color/m3_indigo_surface</item>
+        <item name="colorOnSurface">@color/m3_indigo_on_surface</item>
+        <item name="colorOnBackground">@color/m3_indigo_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_indigo_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_indigo_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_indigo_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_indigo_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_indigo_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_indigo_outline</item>
+        <item name="colorOutlineVariant">@color/m3_indigo_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_indigo_primary</item>
+        <item name="colorMaterial300">@color/m3_indigo_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Blue">
+        <item name="colorPrimary">@color/m3_blue_primary</item>
+        <item name="colorPrimaryDark">@color/m3_blue_primary_dark</item>
+        <item name="colorAccent">@color/m3_blue_primary</item>
+        <item name="colorOnPrimary">@color/m3_blue_on_primary</item>
+        <item name="colorSecondary">@color/m3_blue_primary</item>
+        <item name="colorOnSecondary">@color/m3_blue_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_blue_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_blue_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_blue_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_blue_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_blue_surface</item>
+        <item name="colorSurface">@color/m3_blue_surface</item>
+        <item name="colorOnSurface">@color/m3_blue_on_surface</item>
+        <item name="colorOnBackground">@color/m3_blue_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_blue_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_blue_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_blue_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_blue_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_blue_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_blue_outline</item>
+        <item name="colorOutlineVariant">@color/m3_blue_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_blue_primary</item>
+        <item name="colorMaterial300">@color/m3_blue_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.LightBlue">
+        <item name="colorPrimary">@color/m3_light_blue_primary</item>
+        <item name="colorPrimaryDark">@color/m3_light_blue_primary_dark</item>
+        <item name="colorAccent">@color/m3_light_blue_primary</item>
+        <item name="colorOnPrimary">@color/m3_light_blue_on_primary</item>
+        <item name="colorSecondary">@color/m3_light_blue_primary</item>
+        <item name="colorOnSecondary">@color/m3_light_blue_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_light_blue_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_light_blue_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_light_blue_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_light_blue_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_light_blue_surface</item>
+        <item name="colorSurface">@color/m3_light_blue_surface</item>
+        <item name="colorOnSurface">@color/m3_light_blue_on_surface</item>
+        <item name="colorOnBackground">@color/m3_light_blue_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_light_blue_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_light_blue_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_light_blue_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_light_blue_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_light_blue_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_light_blue_outline</item>
+        <item name="colorOutlineVariant">@color/m3_light_blue_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_light_blue_primary</item>
+        <item name="colorMaterial300">@color/m3_light_blue_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Cyan">
+        <item name="colorPrimary">@color/m3_cyan_primary</item>
+        <item name="colorPrimaryDark">@color/m3_cyan_primary_dark</item>
+        <item name="colorAccent">@color/m3_cyan_primary</item>
+        <item name="colorOnPrimary">@color/m3_cyan_on_primary</item>
+        <item name="colorSecondary">@color/m3_cyan_primary</item>
+        <item name="colorOnSecondary">@color/m3_cyan_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_cyan_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_cyan_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_cyan_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_cyan_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_cyan_surface</item>
+        <item name="colorSurface">@color/m3_cyan_surface</item>
+        <item name="colorOnSurface">@color/m3_cyan_on_surface</item>
+        <item name="colorOnBackground">@color/m3_cyan_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_cyan_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_cyan_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_cyan_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_cyan_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_cyan_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_cyan_outline</item>
+        <item name="colorOutlineVariant">@color/m3_cyan_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_cyan_primary</item>
+        <item name="colorMaterial300">@color/m3_cyan_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Teal">
+        <item name="colorPrimary">@color/m3_teal_primary</item>
+        <item name="colorPrimaryDark">@color/m3_teal_primary_dark</item>
+        <item name="colorAccent">@color/m3_teal_primary</item>
+        <item name="colorOnPrimary">@color/m3_teal_on_primary</item>
+        <item name="colorSecondary">@color/m3_teal_primary</item>
+        <item name="colorOnSecondary">@color/m3_teal_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_teal_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_teal_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_teal_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_teal_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_teal_surface</item>
+        <item name="colorSurface">@color/m3_teal_surface</item>
+        <item name="colorOnSurface">@color/m3_teal_on_surface</item>
+        <item name="colorOnBackground">@color/m3_teal_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_teal_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_teal_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_teal_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_teal_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_teal_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_teal_outline</item>
+        <item name="colorOutlineVariant">@color/m3_teal_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_teal_primary</item>
+        <item name="colorMaterial300">@color/m3_teal_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Green">
+        <item name="colorPrimary">@color/m3_green_primary</item>
+        <item name="colorPrimaryDark">@color/m3_green_primary_dark</item>
+        <item name="colorAccent">@color/m3_green_primary</item>
+        <item name="colorOnPrimary">@color/m3_green_on_primary</item>
+        <item name="colorSecondary">@color/m3_green_primary</item>
+        <item name="colorOnSecondary">@color/m3_green_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_green_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_green_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_green_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_green_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_green_surface</item>
+        <item name="colorSurface">@color/m3_green_surface</item>
+        <item name="colorOnSurface">@color/m3_green_on_surface</item>
+        <item name="colorOnBackground">@color/m3_green_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_green_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_green_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_green_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_green_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_green_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_green_outline</item>
+        <item name="colorOutlineVariant">@color/m3_green_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_green_primary</item>
+        <item name="colorMaterial300">@color/m3_green_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.LightGreen">
+        <item name="colorPrimary">@color/m3_light_green_primary</item>
+        <item name="colorPrimaryDark">@color/m3_light_green_primary_dark</item>
+        <item name="colorAccent">@color/m3_light_green_primary</item>
+        <item name="colorOnPrimary">@color/m3_light_green_on_primary</item>
+        <item name="colorSecondary">@color/m3_light_green_primary</item>
+        <item name="colorOnSecondary">@color/m3_light_green_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_light_green_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_light_green_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_light_green_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_light_green_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_light_green_surface</item>
+        <item name="colorSurface">@color/m3_light_green_surface</item>
+        <item name="colorOnSurface">@color/m3_light_green_on_surface</item>
+        <item name="colorOnBackground">@color/m3_light_green_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_light_green_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_light_green_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_light_green_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_light_green_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_light_green_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_light_green_outline</item>
+        <item name="colorOutlineVariant">@color/m3_light_green_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_light_green_primary</item>
+        <item name="colorMaterial300">@color/m3_light_green_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Lime">
+        <item name="colorPrimary">@color/m3_lime_primary</item>
+        <item name="colorPrimaryDark">@color/m3_lime_primary_dark</item>
+        <item name="colorAccent">@color/m3_lime_primary</item>
+        <item name="colorOnPrimary">@color/m3_lime_on_primary</item>
+        <item name="colorSecondary">@color/m3_lime_primary</item>
+        <item name="colorOnSecondary">@color/m3_lime_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_lime_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_lime_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_lime_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_lime_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_lime_surface</item>
+        <item name="colorSurface">@color/m3_lime_surface</item>
+        <item name="colorOnSurface">@color/m3_lime_on_surface</item>
+        <item name="colorOnBackground">@color/m3_lime_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_lime_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_lime_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_lime_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_lime_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_lime_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_lime_outline</item>
+        <item name="colorOutlineVariant">@color/m3_lime_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_lime_primary</item>
+        <item name="colorMaterial300">@color/m3_lime_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Yellow">
+        <item name="colorPrimary">@color/m3_yellow_primary</item>
+        <item name="colorPrimaryDark">@color/m3_yellow_primary_dark</item>
+        <item name="colorAccent">@color/m3_yellow_primary</item>
+        <item name="colorOnPrimary">@color/m3_yellow_on_primary</item>
+        <item name="colorSecondary">@color/m3_yellow_primary</item>
+        <item name="colorOnSecondary">@color/m3_yellow_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_yellow_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_yellow_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_yellow_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_yellow_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_yellow_surface</item>
+        <item name="colorSurface">@color/m3_yellow_surface</item>
+        <item name="colorOnSurface">@color/m3_yellow_on_surface</item>
+        <item name="colorOnBackground">@color/m3_yellow_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_yellow_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_yellow_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_yellow_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_yellow_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_yellow_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_yellow_outline</item>
+        <item name="colorOutlineVariant">@color/m3_yellow_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_yellow_primary</item>
+        <item name="colorMaterial300">@color/m3_yellow_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Amber">
+        <item name="colorPrimary">@color/m3_amber_primary</item>
+        <item name="colorPrimaryDark">@color/m3_amber_primary_dark</item>
+        <item name="colorAccent">@color/m3_amber_primary</item>
+        <item name="colorOnPrimary">@color/m3_amber_on_primary</item>
+        <item name="colorSecondary">@color/m3_amber_primary</item>
+        <item name="colorOnSecondary">@color/m3_amber_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_amber_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_amber_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_amber_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_amber_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_amber_surface</item>
+        <item name="colorSurface">@color/m3_amber_surface</item>
+        <item name="colorOnSurface">@color/m3_amber_on_surface</item>
+        <item name="colorOnBackground">@color/m3_amber_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_amber_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_amber_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_amber_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_amber_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_amber_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_amber_outline</item>
+        <item name="colorOutlineVariant">@color/m3_amber_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_amber_primary</item>
+        <item name="colorMaterial300">@color/m3_amber_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Orange">
+        <item name="colorPrimary">@color/m3_orange_primary</item>
+        <item name="colorPrimaryDark">@color/m3_orange_primary_dark</item>
+        <item name="colorAccent">@color/m3_orange_primary</item>
+        <item name="colorOnPrimary">@color/m3_orange_on_primary</item>
+        <item name="colorSecondary">@color/m3_orange_primary</item>
+        <item name="colorOnSecondary">@color/m3_orange_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_orange_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_orange_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_orange_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_orange_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_orange_surface</item>
+        <item name="colorSurface">@color/m3_orange_surface</item>
+        <item name="colorOnSurface">@color/m3_orange_on_surface</item>
+        <item name="colorOnBackground">@color/m3_orange_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_orange_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_orange_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_orange_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_orange_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_orange_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_orange_outline</item>
+        <item name="colorOutlineVariant">@color/m3_orange_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_orange_primary</item>
+        <item name="colorMaterial300">@color/m3_orange_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.DeepOrange">
+        <item name="colorPrimary">@color/m3_deep_orange_primary</item>
+        <item name="colorPrimaryDark">@color/m3_deep_orange_primary_dark</item>
+        <item name="colorAccent">@color/m3_deep_orange_primary</item>
+        <item name="colorOnPrimary">@color/m3_deep_orange_on_primary</item>
+        <item name="colorSecondary">@color/m3_deep_orange_primary</item>
+        <item name="colorOnSecondary">@color/m3_deep_orange_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_deep_orange_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_deep_orange_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_deep_orange_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_deep_orange_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_deep_orange_surface</item>
+        <item name="colorSurface">@color/m3_deep_orange_surface</item>
+        <item name="colorOnSurface">@color/m3_deep_orange_on_surface</item>
+        <item name="colorOnBackground">@color/m3_deep_orange_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_deep_orange_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_deep_orange_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_deep_orange_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_deep_orange_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_deep_orange_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_deep_orange_outline</item>
+        <item name="colorOutlineVariant">@color/m3_deep_orange_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_deep_orange_primary</item>
+        <item name="colorMaterial300">@color/m3_deep_orange_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Brown">
+        <item name="colorPrimary">@color/m3_brown_primary</item>
+        <item name="colorPrimaryDark">@color/m3_brown_primary_dark</item>
+        <item name="colorAccent">@color/m3_brown_primary</item>
+        <item name="colorOnPrimary">@color/m3_brown_on_primary</item>
+        <item name="colorSecondary">@color/m3_brown_primary</item>
+        <item name="colorOnSecondary">@color/m3_brown_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_brown_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_brown_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_brown_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_brown_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_brown_surface</item>
+        <item name="colorSurface">@color/m3_brown_surface</item>
+        <item name="colorOnSurface">@color/m3_brown_on_surface</item>
+        <item name="colorOnBackground">@color/m3_brown_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_brown_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_brown_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_brown_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_brown_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_brown_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_brown_outline</item>
+        <item name="colorOutlineVariant">@color/m3_brown_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_brown_primary</item>
+        <item name="colorMaterial300">@color/m3_brown_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Grey">
+        <item name="colorPrimary">@color/m3_grey_primary</item>
+        <item name="colorPrimaryDark">@color/m3_grey_primary_dark</item>
+        <item name="colorAccent">@color/m3_grey_primary</item>
+        <item name="colorOnPrimary">@color/m3_grey_on_primary</item>
+        <item name="colorSecondary">@color/m3_grey_primary</item>
+        <item name="colorOnSecondary">@color/m3_grey_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_grey_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_grey_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_grey_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_grey_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_grey_surface</item>
+        <item name="colorSurface">@color/m3_grey_surface</item>
+        <item name="colorOnSurface">@color/m3_grey_on_surface</item>
+        <item name="colorOnBackground">@color/m3_grey_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_grey_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_grey_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_grey_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_grey_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_grey_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_grey_outline</item>
+        <item name="colorOutlineVariant">@color/m3_grey_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_grey_primary</item>
+        <item name="colorMaterial300">@color/m3_grey_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.BlueGrey">
+        <item name="colorPrimary">@color/m3_blue_grey_primary</item>
+        <item name="colorPrimaryDark">@color/m3_blue_grey_primary_dark</item>
+        <item name="colorAccent">@color/m3_blue_grey_primary</item>
+        <item name="colorOnPrimary">@color/m3_blue_grey_on_primary</item>
+        <item name="colorSecondary">@color/m3_blue_grey_primary</item>
+        <item name="colorOnSecondary">@color/m3_blue_grey_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_blue_grey_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_blue_grey_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_blue_grey_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_blue_grey_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_blue_grey_surface</item>
+        <item name="colorSurface">@color/m3_blue_grey_surface</item>
+        <item name="colorOnSurface">@color/m3_blue_grey_on_surface</item>
+        <item name="colorOnBackground">@color/m3_blue_grey_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_blue_grey_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_blue_grey_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_blue_grey_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_blue_grey_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_blue_grey_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_blue_grey_outline</item>
+        <item name="colorOutlineVariant">@color/m3_blue_grey_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_blue_grey_primary</item>
+        <item name="colorMaterial300">@color/m3_blue_grey_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Dialog.ReNeko">
+        <item name="colorPrimary">@color/m3_reneko_primary</item>
+        <item name="colorPrimaryDark">@color/m3_reneko_primary_dark</item>
+        <item name="colorAccent">@color/m3_reneko_primary</item>
+        <item name="colorOnPrimary">@color/m3_reneko_on_primary</item>
+        <item name="colorSecondary">@color/m3_reneko_primary</item>
+        <item name="colorOnSecondary">@color/m3_reneko_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_reneko_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_reneko_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_reneko_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_reneko_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_reneko_surface</item>
+        <item name="colorSurface">@color/m3_reneko_surface</item>
+        <item name="colorOnSurface">@color/m3_reneko_on_surface</item>
+        <item name="colorOnBackground">@color/m3_reneko_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_reneko_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_reneko_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_reneko_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_reneko_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_reneko_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_reneko_outline</item>
+        <item name="colorOutlineVariant">@color/m3_reneko_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_reneko_primary</item>
+        <item name="colorMaterial300">@color/m3_reneko_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Dialog.Red">
+        <item name="colorPrimary">@color/m3_red_primary</item>
+        <item name="colorPrimaryDark">@color/m3_red_primary_dark</item>
+        <item name="colorAccent">@color/m3_red_primary</item>
+        <item name="colorOnPrimary">@color/m3_red_on_primary</item>
+        <item name="colorSecondary">@color/m3_red_primary</item>
+        <item name="colorOnSecondary">@color/m3_red_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_red_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_red_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_red_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_red_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_red_surface</item>
+        <item name="colorSurface">@color/m3_red_surface</item>
+        <item name="colorOnSurface">@color/m3_red_on_surface</item>
+        <item name="colorOnBackground">@color/m3_red_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_red_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_red_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_red_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_red_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_red_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_red_outline</item>
+        <item name="colorOutlineVariant">@color/m3_red_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_red_primary</item>
+        <item name="colorMaterial300">@color/m3_red_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Dialog.Purple">
+        <item name="colorPrimary">@color/m3_purple_primary</item>
+        <item name="colorPrimaryDark">@color/m3_purple_primary_dark</item>
+        <item name="colorAccent">@color/m3_purple_primary</item>
+        <item name="colorOnPrimary">@color/m3_purple_on_primary</item>
+        <item name="colorSecondary">@color/m3_purple_primary</item>
+        <item name="colorOnSecondary">@color/m3_purple_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_purple_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_purple_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_purple_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_purple_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_purple_surface</item>
+        <item name="colorSurface">@color/m3_purple_surface</item>
+        <item name="colorOnSurface">@color/m3_purple_on_surface</item>
+        <item name="colorOnBackground">@color/m3_purple_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_purple_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_purple_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_purple_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_purple_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_purple_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_purple_outline</item>
+        <item name="colorOutlineVariant">@color/m3_purple_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_purple_primary</item>
+        <item name="colorMaterial300">@color/m3_purple_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Dialog.DeepPurple">
+        <item name="colorPrimary">@color/m3_deep_purple_primary</item>
+        <item name="colorPrimaryDark">@color/m3_deep_purple_primary_dark</item>
+        <item name="colorAccent">@color/m3_deep_purple_primary</item>
+        <item name="colorOnPrimary">@color/m3_deep_purple_on_primary</item>
+        <item name="colorSecondary">@color/m3_deep_purple_primary</item>
+        <item name="colorOnSecondary">@color/m3_deep_purple_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_deep_purple_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_deep_purple_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_deep_purple_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_deep_purple_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_deep_purple_surface</item>
+        <item name="colorSurface">@color/m3_deep_purple_surface</item>
+        <item name="colorOnSurface">@color/m3_deep_purple_on_surface</item>
+        <item name="colorOnBackground">@color/m3_deep_purple_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_deep_purple_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_deep_purple_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_deep_purple_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_deep_purple_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_deep_purple_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_deep_purple_outline</item>
+        <item name="colorOutlineVariant">@color/m3_deep_purple_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_deep_purple_primary</item>
+        <item name="colorMaterial300">@color/m3_deep_purple_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Dialog.Indigo">
+        <item name="colorPrimary">@color/m3_indigo_primary</item>
+        <item name="colorPrimaryDark">@color/m3_indigo_primary_dark</item>
+        <item name="colorAccent">@color/m3_indigo_primary</item>
+        <item name="colorOnPrimary">@color/m3_indigo_on_primary</item>
+        <item name="colorSecondary">@color/m3_indigo_primary</item>
+        <item name="colorOnSecondary">@color/m3_indigo_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_indigo_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_indigo_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_indigo_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_indigo_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_indigo_surface</item>
+        <item name="colorSurface">@color/m3_indigo_surface</item>
+        <item name="colorOnSurface">@color/m3_indigo_on_surface</item>
+        <item name="colorOnBackground">@color/m3_indigo_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_indigo_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_indigo_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_indigo_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_indigo_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_indigo_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_indigo_outline</item>
+        <item name="colorOutlineVariant">@color/m3_indigo_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_indigo_primary</item>
+        <item name="colorMaterial300">@color/m3_indigo_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Dialog.Blue">
+        <item name="colorPrimary">@color/m3_blue_primary</item>
+        <item name="colorPrimaryDark">@color/m3_blue_primary_dark</item>
+        <item name="colorAccent">@color/m3_blue_primary</item>
+        <item name="colorOnPrimary">@color/m3_blue_on_primary</item>
+        <item name="colorSecondary">@color/m3_blue_primary</item>
+        <item name="colorOnSecondary">@color/m3_blue_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_blue_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_blue_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_blue_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_blue_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_blue_surface</item>
+        <item name="colorSurface">@color/m3_blue_surface</item>
+        <item name="colorOnSurface">@color/m3_blue_on_surface</item>
+        <item name="colorOnBackground">@color/m3_blue_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_blue_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_blue_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_blue_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_blue_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_blue_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_blue_outline</item>
+        <item name="colorOutlineVariant">@color/m3_blue_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_blue_primary</item>
+        <item name="colorMaterial300">@color/m3_blue_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Dialog.LightBlue">
+        <item name="colorPrimary">@color/m3_light_blue_primary</item>
+        <item name="colorPrimaryDark">@color/m3_light_blue_primary_dark</item>
+        <item name="colorAccent">@color/m3_light_blue_primary</item>
+        <item name="colorOnPrimary">@color/m3_light_blue_on_primary</item>
+        <item name="colorSecondary">@color/m3_light_blue_primary</item>
+        <item name="colorOnSecondary">@color/m3_light_blue_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_light_blue_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_light_blue_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_light_blue_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_light_blue_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_light_blue_surface</item>
+        <item name="colorSurface">@color/m3_light_blue_surface</item>
+        <item name="colorOnSurface">@color/m3_light_blue_on_surface</item>
+        <item name="colorOnBackground">@color/m3_light_blue_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_light_blue_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_light_blue_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_light_blue_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_light_blue_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_light_blue_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_light_blue_outline</item>
+        <item name="colorOutlineVariant">@color/m3_light_blue_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_light_blue_primary</item>
+        <item name="colorMaterial300">@color/m3_light_blue_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Dialog.Cyan">
+        <item name="colorPrimary">@color/m3_cyan_primary</item>
+        <item name="colorPrimaryDark">@color/m3_cyan_primary_dark</item>
+        <item name="colorAccent">@color/m3_cyan_primary</item>
+        <item name="colorOnPrimary">@color/m3_cyan_on_primary</item>
+        <item name="colorSecondary">@color/m3_cyan_primary</item>
+        <item name="colorOnSecondary">@color/m3_cyan_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_cyan_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_cyan_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_cyan_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_cyan_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_cyan_surface</item>
+        <item name="colorSurface">@color/m3_cyan_surface</item>
+        <item name="colorOnSurface">@color/m3_cyan_on_surface</item>
+        <item name="colorOnBackground">@color/m3_cyan_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_cyan_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_cyan_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_cyan_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_cyan_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_cyan_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_cyan_outline</item>
+        <item name="colorOutlineVariant">@color/m3_cyan_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_cyan_primary</item>
+        <item name="colorMaterial300">@color/m3_cyan_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Dialog.Teal">
+        <item name="colorPrimary">@color/m3_teal_primary</item>
+        <item name="colorPrimaryDark">@color/m3_teal_primary_dark</item>
+        <item name="colorAccent">@color/m3_teal_primary</item>
+        <item name="colorOnPrimary">@color/m3_teal_on_primary</item>
+        <item name="colorSecondary">@color/m3_teal_primary</item>
+        <item name="colorOnSecondary">@color/m3_teal_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_teal_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_teal_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_teal_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_teal_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_teal_surface</item>
+        <item name="colorSurface">@color/m3_teal_surface</item>
+        <item name="colorOnSurface">@color/m3_teal_on_surface</item>
+        <item name="colorOnBackground">@color/m3_teal_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_teal_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_teal_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_teal_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_teal_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_teal_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_teal_outline</item>
+        <item name="colorOutlineVariant">@color/m3_teal_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_teal_primary</item>
+        <item name="colorMaterial300">@color/m3_teal_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Dialog.Green">
+        <item name="colorPrimary">@color/m3_green_primary</item>
+        <item name="colorPrimaryDark">@color/m3_green_primary_dark</item>
+        <item name="colorAccent">@color/m3_green_primary</item>
+        <item name="colorOnPrimary">@color/m3_green_on_primary</item>
+        <item name="colorSecondary">@color/m3_green_primary</item>
+        <item name="colorOnSecondary">@color/m3_green_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_green_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_green_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_green_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_green_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_green_surface</item>
+        <item name="colorSurface">@color/m3_green_surface</item>
+        <item name="colorOnSurface">@color/m3_green_on_surface</item>
+        <item name="colorOnBackground">@color/m3_green_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_green_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_green_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_green_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_green_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_green_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_green_outline</item>
+        <item name="colorOutlineVariant">@color/m3_green_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_green_primary</item>
+        <item name="colorMaterial300">@color/m3_green_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Dialog.LightGreen">
+        <item name="colorPrimary">@color/m3_light_green_primary</item>
+        <item name="colorPrimaryDark">@color/m3_light_green_primary_dark</item>
+        <item name="colorAccent">@color/m3_light_green_primary</item>
+        <item name="colorOnPrimary">@color/m3_light_green_on_primary</item>
+        <item name="colorSecondary">@color/m3_light_green_primary</item>
+        <item name="colorOnSecondary">@color/m3_light_green_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_light_green_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_light_green_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_light_green_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_light_green_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_light_green_surface</item>
+        <item name="colorSurface">@color/m3_light_green_surface</item>
+        <item name="colorOnSurface">@color/m3_light_green_on_surface</item>
+        <item name="colorOnBackground">@color/m3_light_green_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_light_green_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_light_green_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_light_green_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_light_green_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_light_green_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_light_green_outline</item>
+        <item name="colorOutlineVariant">@color/m3_light_green_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_light_green_primary</item>
+        <item name="colorMaterial300">@color/m3_light_green_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Dialog.Lime">
+        <item name="colorPrimary">@color/m3_lime_primary</item>
+        <item name="colorPrimaryDark">@color/m3_lime_primary_dark</item>
+        <item name="colorAccent">@color/m3_lime_primary</item>
+        <item name="colorOnPrimary">@color/m3_lime_on_primary</item>
+        <item name="colorSecondary">@color/m3_lime_primary</item>
+        <item name="colorOnSecondary">@color/m3_lime_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_lime_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_lime_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_lime_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_lime_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_lime_surface</item>
+        <item name="colorSurface">@color/m3_lime_surface</item>
+        <item name="colorOnSurface">@color/m3_lime_on_surface</item>
+        <item name="colorOnBackground">@color/m3_lime_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_lime_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_lime_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_lime_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_lime_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_lime_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_lime_outline</item>
+        <item name="colorOutlineVariant">@color/m3_lime_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_lime_primary</item>
+        <item name="colorMaterial300">@color/m3_lime_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Dialog.Yellow">
+        <item name="colorPrimary">@color/m3_yellow_primary</item>
+        <item name="colorPrimaryDark">@color/m3_yellow_primary_dark</item>
+        <item name="colorAccent">@color/m3_yellow_primary</item>
+        <item name="colorOnPrimary">@color/m3_yellow_on_primary</item>
+        <item name="colorSecondary">@color/m3_yellow_primary</item>
+        <item name="colorOnSecondary">@color/m3_yellow_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_yellow_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_yellow_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_yellow_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_yellow_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_yellow_surface</item>
+        <item name="colorSurface">@color/m3_yellow_surface</item>
+        <item name="colorOnSurface">@color/m3_yellow_on_surface</item>
+        <item name="colorOnBackground">@color/m3_yellow_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_yellow_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_yellow_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_yellow_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_yellow_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_yellow_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_yellow_outline</item>
+        <item name="colorOutlineVariant">@color/m3_yellow_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_yellow_primary</item>
+        <item name="colorMaterial300">@color/m3_yellow_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Dialog.Amber">
+        <item name="colorPrimary">@color/m3_amber_primary</item>
+        <item name="colorPrimaryDark">@color/m3_amber_primary_dark</item>
+        <item name="colorAccent">@color/m3_amber_primary</item>
+        <item name="colorOnPrimary">@color/m3_amber_on_primary</item>
+        <item name="colorSecondary">@color/m3_amber_primary</item>
+        <item name="colorOnSecondary">@color/m3_amber_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_amber_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_amber_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_amber_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_amber_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_amber_surface</item>
+        <item name="colorSurface">@color/m3_amber_surface</item>
+        <item name="colorOnSurface">@color/m3_amber_on_surface</item>
+        <item name="colorOnBackground">@color/m3_amber_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_amber_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_amber_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_amber_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_amber_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_amber_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_amber_outline</item>
+        <item name="colorOutlineVariant">@color/m3_amber_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_amber_primary</item>
+        <item name="colorMaterial300">@color/m3_amber_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Dialog.Orange">
+        <item name="colorPrimary">@color/m3_orange_primary</item>
+        <item name="colorPrimaryDark">@color/m3_orange_primary_dark</item>
+        <item name="colorAccent">@color/m3_orange_primary</item>
+        <item name="colorOnPrimary">@color/m3_orange_on_primary</item>
+        <item name="colorSecondary">@color/m3_orange_primary</item>
+        <item name="colorOnSecondary">@color/m3_orange_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_orange_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_orange_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_orange_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_orange_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_orange_surface</item>
+        <item name="colorSurface">@color/m3_orange_surface</item>
+        <item name="colorOnSurface">@color/m3_orange_on_surface</item>
+        <item name="colorOnBackground">@color/m3_orange_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_orange_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_orange_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_orange_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_orange_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_orange_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_orange_outline</item>
+        <item name="colorOutlineVariant">@color/m3_orange_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_orange_primary</item>
+        <item name="colorMaterial300">@color/m3_orange_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Dialog.DeepOrange">
+        <item name="colorPrimary">@color/m3_deep_orange_primary</item>
+        <item name="colorPrimaryDark">@color/m3_deep_orange_primary_dark</item>
+        <item name="colorAccent">@color/m3_deep_orange_primary</item>
+        <item name="colorOnPrimary">@color/m3_deep_orange_on_primary</item>
+        <item name="colorSecondary">@color/m3_deep_orange_primary</item>
+        <item name="colorOnSecondary">@color/m3_deep_orange_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_deep_orange_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_deep_orange_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_deep_orange_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_deep_orange_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_deep_orange_surface</item>
+        <item name="colorSurface">@color/m3_deep_orange_surface</item>
+        <item name="colorOnSurface">@color/m3_deep_orange_on_surface</item>
+        <item name="colorOnBackground">@color/m3_deep_orange_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_deep_orange_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_deep_orange_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_deep_orange_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_deep_orange_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_deep_orange_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_deep_orange_outline</item>
+        <item name="colorOutlineVariant">@color/m3_deep_orange_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_deep_orange_primary</item>
+        <item name="colorMaterial300">@color/m3_deep_orange_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Dialog.Brown">
+        <item name="colorPrimary">@color/m3_brown_primary</item>
+        <item name="colorPrimaryDark">@color/m3_brown_primary_dark</item>
+        <item name="colorAccent">@color/m3_brown_primary</item>
+        <item name="colorOnPrimary">@color/m3_brown_on_primary</item>
+        <item name="colorSecondary">@color/m3_brown_primary</item>
+        <item name="colorOnSecondary">@color/m3_brown_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_brown_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_brown_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_brown_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_brown_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_brown_surface</item>
+        <item name="colorSurface">@color/m3_brown_surface</item>
+        <item name="colorOnSurface">@color/m3_brown_on_surface</item>
+        <item name="colorOnBackground">@color/m3_brown_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_brown_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_brown_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_brown_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_brown_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_brown_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_brown_outline</item>
+        <item name="colorOutlineVariant">@color/m3_brown_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_brown_primary</item>
+        <item name="colorMaterial300">@color/m3_brown_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Dialog.Grey">
+        <item name="colorPrimary">@color/m3_grey_primary</item>
+        <item name="colorPrimaryDark">@color/m3_grey_primary_dark</item>
+        <item name="colorAccent">@color/m3_grey_primary</item>
+        <item name="colorOnPrimary">@color/m3_grey_on_primary</item>
+        <item name="colorSecondary">@color/m3_grey_primary</item>
+        <item name="colorOnSecondary">@color/m3_grey_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_grey_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_grey_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_grey_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_grey_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_grey_surface</item>
+        <item name="colorSurface">@color/m3_grey_surface</item>
+        <item name="colorOnSurface">@color/m3_grey_on_surface</item>
+        <item name="colorOnBackground">@color/m3_grey_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_grey_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_grey_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_grey_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_grey_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_grey_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_grey_outline</item>
+        <item name="colorOutlineVariant">@color/m3_grey_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_grey_primary</item>
+        <item name="colorMaterial300">@color/m3_grey_primary_container</item>
+    </style>
+    <style name="Theme.SagerNet.Dialog.BlueGrey">
+        <item name="colorPrimary">@color/m3_blue_grey_primary</item>
+        <item name="colorPrimaryDark">@color/m3_blue_grey_primary_dark</item>
+        <item name="colorAccent">@color/m3_blue_grey_primary</item>
+        <item name="colorOnPrimary">@color/m3_blue_grey_on_primary</item>
+        <item name="colorSecondary">@color/m3_blue_grey_primary</item>
+        <item name="colorOnSecondary">@color/m3_blue_grey_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_blue_grey_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_blue_grey_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/m3_blue_grey_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_blue_grey_on_secondary_container</item>
+        <item name="android:colorBackground">@color/m3_blue_grey_surface</item>
+        <item name="colorSurface">@color/m3_blue_grey_surface</item>
+        <item name="colorOnSurface">@color/m3_blue_grey_on_surface</item>
+        <item name="colorOnBackground">@color/m3_blue_grey_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/m3_blue_grey_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_blue_grey_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_blue_grey_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_blue_grey_surface_container_highest</item>
+        <item name="colorOnSurfaceVariant">@color/m3_blue_grey_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_blue_grey_outline</item>
+        <item name="colorOutlineVariant">@color/m3_blue_grey_outline_variant</item>
+        <item name="colorMaterial100">@color/m3_blue_grey_primary</item>
+        <item name="colorMaterial300">@color/m3_blue_grey_primary_container</item>
+    </style>
+
+    <style name="ThemeOverlay.SagerNet.TopBar" parent="ThemeOverlay.MaterialComponents.Toolbar.Surface">
+        <!-- navigation / action icons and overflow in onSurface (the bar is the surface color) -->
+        <item name="colorControlNormal">?colorOnSurface</item>
+        <item name="actionMenuTextColor">?colorOnSurface</item>
     </style>
 
     <style name="AppearanceFoundation.Title" parent="TextAppearance.AppCompat.Title">
@@ -108,8 +1299,10 @@
     </style>
 
     <style name="ThemeOverlay.MaterialComponents.MaterialAlertDialog.SagerNet">
-        <!-- rounder dialogs (Re-NekoBox / Material 3 size) -->
+        <!-- rounder dialogs on surfaceContainerHigh (Re-NekoBox / Material 3) -->
         <item name="alertDialogStyle">@style/MaterialAlertDialog.SagerNet</item>
+        <item name="colorSurface">?colorSurfaceContainerHigh</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/MaterialAlertDialog.SagerNet.Title</item>
         <item name="buttonBarPositiveButtonStyle">
             @style/Widget.MaterialComponents.Button.TextButton.Dialog.Primary
         </item>
@@ -138,399 +1331,18 @@
         <item name="rippleColor">@color/chip_ripple_color</item>
     </style>
 
-    <style name="Theme.SagerNet.Black">
-        <item name="colorPrimary">@color/material_light_black</item>
-        <item name="colorPrimaryDark">@color/black</item>
-        <item name="colorAccent">@color/white</item>
-        <item name="colorMaterial100">@color/fab_color_progress</item>
-        <item name="colorMaterial300">@color/material_light_black</item>
-
-        <item name="android:textColorLink">?attr/accentOrTextSecondary</item>
-        <item name="fabColorBackground">?colorPrimaryDark</item>
-        <item name="selectedColorPrimary">@color/white</item>
-        <item name="itemShapeFillColor">#616161</item>
-
-        <item name="accentOrTextSecondary">?android:textColorSecondary</item>
-        <item name="accentOrTextPrimary">?android:textColorPrimary</item>
-        <item name="primaryOrTextSecondary">?android:textColorSecondary</item>
-        <item name="primaryOrTextPrimary">?android:textColorPrimary</item>
-    </style>
-
-
-    <style name="Theme.SagerNet.LightBlack">
-        <item name="colorPrimary">@color/white</item>
-        <item name="colorPrimaryDark">@color/material_light_white</item>
-        <item name="colorAccent">@color/black</item>
-        <item name="colorMaterial300">@color/white</item>
-
-        <item name="actionBarTheme">@style/ThemeOverlay.AppCompat.ActionBar</item>
-        <item name="selectedColorPrimary">@color/black</item>
-        <item name="whiteOrTextPrimary">?android:textColorPrimary</item>
-        <item name="fabColorBackground">@color/white</item>
-
-        <item name="tabTextColor">?android:textColorSecondary</item>
-        <item name="tabSelectedTextColor">?android:textColorPrimary</item>
-        <item name="tabIndicatorColor">@color/black</item>
-        <item name="tabRippleColor">@android:color/transparent</item>
-
-        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
-        <item name="itemShapeFillColor">#E0E0E0</item>
-
-        <item name="colorMaterial100">@color/fab_color_progress</item>
-        <item name="android:textColorLink">?attr/accentOrTextSecondary</item>
-
-        <item name="accentOrTextSecondary">?android:textColorSecondary</item>
-        <item name="accentOrTextPrimary">?android:textColorPrimary</item>
-        <item name="primaryOrTextSecondary">?android:textColorSecondary</item>
-        <item name="primaryOrTextPrimary">?android:textColorPrimary</item>
-    </style>
-
-    <style name="Theme.SagerNet.Amber">
-        <item name="colorPrimary">@color/material_amber_500</item>
-        <item name="colorPrimaryDark">@color/material_amber_700</item>
-        <item name="colorAccent">@color/material_amber_accent_200</item>
-        <item name="colorMaterial100">@color/material_amber_100</item>
-        <item name="colorMaterial300">@color/material_amber_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Blue">
-        <item name="colorPrimary">@color/material_blue_500</item>
-        <item name="colorPrimaryDark">@color/material_blue_700</item>
-        <item name="colorAccent">@color/material_blue_accent_200</item>
-        <item name="colorMaterial100">@color/material_blue_100</item>
-        <item name="colorMaterial300">@color/material_blue_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.BlueGrey">
-        <item name="colorPrimary">@color/material_blue_grey_500</item>
-        <item name="colorPrimaryDark">@color/material_blue_grey_700</item>
-        <item name="colorAccent">@color/material_blue_grey_200</item>
-        <item name="colorMaterial100">@color/material_blue_grey_100</item>
-        <item name="colorMaterial300">@color/material_blue_grey_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Brown">
-        <item name="colorPrimary">@color/material_brown_500</item>
-        <item name="colorPrimaryDark">@color/material_brown_700</item>
-        <item name="colorAccent">@color/material_brown_200</item>
-        <item name="colorMaterial100">@color/material_brown_100</item>
-        <item name="colorMaterial300">@color/material_brown_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Cyan">
-        <item name="colorPrimary">@color/material_cyan_500</item>
-        <item name="colorPrimaryDark">@color/material_cyan_700</item>
-        <item name="colorAccent">@color/material_cyan_accent_200</item>
-        <item name="colorMaterial100">@color/material_cyan_100</item>
-        <item name="colorMaterial300">@color/material_cyan_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.DeepOrange">
-        <item name="colorPrimary">@color/material_deep_orange_500</item>
-        <item name="colorPrimaryDark">@color/material_deep_orange_700</item>
-        <item name="colorAccent">@color/material_deep_orange_accent_200</item>
-        <item name="colorMaterial100">@color/material_deep_orange_100</item>
-        <item name="colorMaterial300">@color/material_deep_orange_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.DeepPurple">
-        <item name="colorPrimary">@color/material_deep_purple_500</item>
-        <item name="colorPrimaryDark">@color/material_deep_purple_700</item>
-        <item name="colorAccent">@color/material_deep_purple_accent_200</item>
-        <item name="colorMaterial100">@color/material_deep_purple_100</item>
-        <item name="colorMaterial300">@color/material_deep_purple_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Green">
-        <item name="colorPrimary">@color/material_green_500</item>
-        <item name="colorPrimaryDark">@color/material_green_700</item>
-        <item name="colorAccent">@color/material_green_accent_200</item>
-        <item name="colorMaterial100">@color/material_green_100</item>
-        <item name="colorMaterial300">@color/material_green_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Grey">
-        <item name="colorPrimary">@color/material_grey_500</item>
-        <item name="colorPrimaryDark">@color/material_grey_700</item>
-        <item name="colorAccent">@color/material_grey_200</item>
-        <item name="colorMaterial100">@color/material_grey_100</item>
-        <item name="colorMaterial300">@color/material_grey_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Indigo">
-        <item name="colorPrimary">@color/material_indigo_500</item>
-        <item name="colorPrimaryDark">@color/material_indigo_700</item>
-        <item name="colorAccent">@color/material_indigo_accent_200</item>
-        <item name="colorMaterial100">@color/material_indigo_100</item>
-        <item name="colorMaterial300">@color/material_indigo_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.LightBlue">
-        <item name="colorPrimary">@color/material_light_blue_500</item>
-        <item name="colorPrimaryDark">@color/material_light_blue_700</item>
-        <item name="colorAccent">@color/material_light_blue_accent_200</item>
-        <item name="colorMaterial100">@color/material_light_blue_100</item>
-        <item name="colorMaterial300">@color/material_light_blue_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.LightGreen">
-        <item name="colorPrimary">@color/material_light_green_500</item>
-        <item name="colorPrimaryDark">@color/material_light_green_700</item>
-        <item name="colorAccent">@color/material_light_green_accent_200</item>
-        <item name="colorMaterial100">@color/material_light_green_100</item>
-        <item name="colorMaterial300">@color/material_light_green_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Lime">
-        <item name="colorPrimary">@color/material_lime_500</item>
-        <item name="colorPrimaryDark">@color/material_lime_700</item>
-        <item name="colorAccent">@color/material_lime_accent_200</item>
-        <item name="colorMaterial100">@color/material_lime_100</item>
-        <item name="colorMaterial300">@color/material_lime_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Orange">
-        <item name="colorPrimary">@color/material_orange_500</item>
-        <item name="colorPrimaryDark">@color/material_orange_700</item>
-        <item name="colorAccent">@color/material_orange_accent_200</item>
-        <item name="colorMaterial100">@color/material_orange_100</item>
-        <item name="colorMaterial300">@color/material_orange_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Purple">
-        <item name="colorPrimary">@color/material_purple_500</item>
-        <item name="colorPrimaryDark">@color/material_purple_700</item>
-        <item name="colorAccent">@color/material_purple_accent_200</item>
-        <item name="colorMaterial100">@color/material_purple_100</item>
-        <item name="colorMaterial300">@color/material_purple_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Red">
-        <item name="colorPrimary">@color/material_red_500</item>
-        <item name="colorPrimaryDark">@color/material_red_700</item>
-        <item name="colorAccent">@color/material_red_accent_200</item>
-        <item name="colorMaterial100">@color/material_red_100</item>
-        <item name="colorMaterial300">@color/material_red_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Teal">
-        <item name="colorPrimary">@color/material_teal_500</item>
-        <item name="colorPrimaryDark">@color/material_teal_700</item>
-        <item name="colorAccent">@color/material_teal_accent_200</item>
-        <item name="colorMaterial100">@color/material_teal_100</item>
-        <item name="colorMaterial300">@color/material_teal_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Yellow">
-        <item name="colorPrimary">@color/material_yellow_500</item>
-        <item name="colorPrimaryDark">@color/material_yellow_700</item>
-        <item name="colorAccent">@color/material_yellow_accent_200</item>
-        <item name="colorMaterial100">@color/material_yellow_100</item>
-        <item name="colorMaterial300">@color/material_yellow_300</item>
-        <item name="colorOnPrimarySurface">@color/black</item>
-    </style>
-
-    <style name="Theme.SagerNet.Dialog.Black">
-        <item name="colorPrimary">@color/material_light_black</item>
-        <item name="colorPrimaryDark">@color/black</item>
-        <item name="colorAccent">@color/white</item>
-        <item name="colorMaterial100">@color/fab_color_progress</item>
-        <item name="colorMaterial300">@color/material_light_black</item>
-
-        <item name="android:textColorLink">?attr/accentOrTextSecondary</item>
-        <item name="fabColorBackground">?colorPrimaryDark</item>
-        <item name="selectedColorPrimary">@color/white</item>
-        <item name="itemShapeFillColor">#616161</item>
-
-        <item name="accentOrTextSecondary">?android:textColorSecondary</item>
-        <item name="accentOrTextPrimary">?android:textColorPrimary</item>
-        <item name="primaryOrTextSecondary">?android:textColorSecondary</item>
-        <item name="primaryOrTextPrimary">?android:textColorPrimary</item>
-    </style>
-
-
-    <style name="Theme.SagerNet.Dialog.LightBlack">
-        <item name="colorPrimary">@color/white</item>
-        <item name="colorPrimaryDark">@color/material_light_white</item>
-        <item name="colorAccent">@color/black</item>
-        <item name="colorMaterial300">@color/white</item>
-
-        <item name="actionBarTheme">@style/ThemeOverlay.AppCompat.ActionBar</item>
-        <item name="selectedColorPrimary">@color/black</item>
-        <item name="whiteOrTextPrimary">?android:textColorPrimary</item>
-        <item name="fabColorBackground">@color/white</item>
-
-        <item name="tabTextColor">?android:textColorSecondary</item>
-        <item name="tabSelectedTextColor">?android:textColorPrimary</item>
-        <item name="tabIndicatorColor">@color/black</item>
-        <item name="tabRippleColor">@android:color/transparent</item>
-
-        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
-        <item name="itemShapeFillColor">#E0E0E0</item>
-
-        <item name="colorMaterial100">@color/fab_color_progress</item>
-        <item name="android:textColorLink">?attr/accentOrTextSecondary</item>
-
-        <item name="accentOrTextSecondary">?android:textColorSecondary</item>
-        <item name="accentOrTextPrimary">?android:textColorPrimary</item>
-        <item name="primaryOrTextSecondary">?android:textColorSecondary</item>
-        <item name="primaryOrTextPrimary">?android:textColorPrimary</item>
-    </style>
-
-    <style name="Theme.SagerNet.Dialog.Amber">
-        <item name="colorPrimary">@color/material_amber_500</item>
-        <item name="colorPrimaryDark">@color/material_amber_700</item>
-        <item name="colorAccent">@color/material_amber_accent_200</item>
-        <item name="colorMaterial100">@color/material_amber_100</item>
-        <item name="colorMaterial300">@color/material_amber_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Dialog.Blue">
-        <item name="colorPrimary">@color/material_blue_500</item>
-        <item name="colorPrimaryDark">@color/material_blue_700</item>
-        <item name="colorAccent">@color/material_blue_accent_200</item>
-        <item name="colorMaterial100">@color/material_blue_100</item>
-        <item name="colorMaterial300">@color/material_blue_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Dialog.BlueGrey">
-        <item name="colorPrimary">@color/material_blue_grey_500</item>
-        <item name="colorPrimaryDark">@color/material_blue_grey_700</item>
-        <item name="colorAccent">@color/material_blue_grey_200</item>
-        <item name="colorMaterial100">@color/material_blue_grey_100</item>
-        <item name="colorMaterial300">@color/material_blue_grey_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Dialog.Brown">
-        <item name="colorPrimary">@color/material_brown_500</item>
-        <item name="colorPrimaryDark">@color/material_brown_700</item>
-        <item name="colorAccent">@color/material_brown_200</item>
-        <item name="colorMaterial100">@color/material_brown_100</item>
-        <item name="colorMaterial300">@color/material_brown_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Dialog.Cyan">
-        <item name="colorPrimary">@color/material_cyan_500</item>
-        <item name="colorPrimaryDark">@color/material_cyan_700</item>
-        <item name="colorAccent">@color/material_cyan_accent_200</item>
-        <item name="colorMaterial100">@color/material_cyan_100</item>
-        <item name="colorMaterial300">@color/material_cyan_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Dialog.DeepOrange">
-        <item name="colorPrimary">@color/material_deep_orange_500</item>
-        <item name="colorPrimaryDark">@color/material_deep_orange_700</item>
-        <item name="colorAccent">@color/material_deep_orange_accent_200</item>
-        <item name="colorMaterial100">@color/material_deep_orange_100</item>
-        <item name="colorMaterial300">@color/material_deep_orange_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Dialog.DeepPurple">
-        <item name="colorPrimary">@color/material_deep_purple_500</item>
-        <item name="colorPrimaryDark">@color/material_deep_purple_700</item>
-        <item name="colorAccent">@color/material_deep_purple_accent_200</item>
-        <item name="colorMaterial100">@color/material_deep_purple_100</item>
-        <item name="colorMaterial300">@color/material_deep_purple_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Dialog.Green">
-        <item name="colorPrimary">@color/material_green_500</item>
-        <item name="colorPrimaryDark">@color/material_green_700</item>
-        <item name="colorAccent">@color/material_green_accent_200</item>
-        <item name="colorMaterial100">@color/material_green_100</item>
-        <item name="colorMaterial300">@color/material_green_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Dialog.Grey">
-        <item name="colorPrimary">@color/material_grey_500</item>
-        <item name="colorPrimaryDark">@color/material_grey_700</item>
-        <item name="colorAccent">@color/material_grey_200</item>
-        <item name="colorMaterial100">@color/material_grey_100</item>
-        <item name="colorMaterial300">@color/material_grey_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Dialog.Indigo">
-        <item name="colorPrimary">@color/material_indigo_500</item>
-        <item name="colorPrimaryDark">@color/material_indigo_700</item>
-        <item name="colorAccent">@color/material_indigo_accent_200</item>
-        <item name="colorMaterial100">@color/material_indigo_100</item>
-        <item name="colorMaterial300">@color/material_indigo_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Dialog.LightBlue">
-        <item name="colorPrimary">@color/material_light_blue_500</item>
-        <item name="colorPrimaryDark">@color/material_light_blue_700</item>
-        <item name="colorAccent">@color/material_light_blue_accent_200</item>
-        <item name="colorMaterial100">@color/material_light_blue_100</item>
-        <item name="colorMaterial300">@color/material_light_blue_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Dialog.LightGreen">
-        <item name="colorPrimary">@color/material_light_green_500</item>
-        <item name="colorPrimaryDark">@color/material_light_green_700</item>
-        <item name="colorAccent">@color/material_light_green_accent_200</item>
-        <item name="colorMaterial100">@color/material_light_green_100</item>
-        <item name="colorMaterial300">@color/material_light_green_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Dialog.Lime">
-        <item name="colorPrimary">@color/material_lime_500</item>
-        <item name="colorPrimaryDark">@color/material_lime_700</item>
-        <item name="colorAccent">@color/material_lime_accent_200</item>
-        <item name="colorMaterial100">@color/material_lime_100</item>
-        <item name="colorMaterial300">@color/material_lime_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Dialog.Orange">
-        <item name="colorPrimary">@color/material_orange_500</item>
-        <item name="colorPrimaryDark">@color/material_orange_700</item>
-        <item name="colorAccent">@color/material_orange_accent_200</item>
-        <item name="colorMaterial100">@color/material_orange_100</item>
-        <item name="colorMaterial300">@color/material_orange_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Dialog.Purple">
-        <item name="colorPrimary">@color/material_purple_500</item>
-        <item name="colorPrimaryDark">@color/material_purple_700</item>
-        <item name="colorAccent">@color/material_purple_accent_200</item>
-        <item name="colorMaterial100">@color/material_purple_100</item>
-        <item name="colorMaterial300">@color/material_purple_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Dialog.Red">
-        <item name="colorPrimary">@color/material_red_500</item>
-        <item name="colorPrimaryDark">@color/material_red_700</item>
-        <item name="colorAccent">@color/material_red_accent_200</item>
-        <item name="colorMaterial100">@color/material_red_100</item>
-        <item name="colorMaterial300">@color/material_red_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Dialog.Teal">
-        <item name="colorPrimary">@color/material_teal_500</item>
-        <item name="colorPrimaryDark">@color/material_teal_700</item>
-        <item name="colorAccent">@color/material_teal_accent_200</item>
-        <item name="colorMaterial100">@color/material_teal_100</item>
-        <item name="colorMaterial300">@color/material_teal_300</item>
-    </style>
-
-    <style name="Theme.SagerNet.Dialog.Yellow">
-        <item name="colorPrimary">@color/material_yellow_500</item>
-        <item name="colorPrimaryDark">@color/material_yellow_700</item>
-        <item name="colorAccent">@color/material_yellow_accent_200</item>
-        <item name="colorMaterial100">@color/material_yellow_100</item>
-        <item name="colorMaterial300">@color/material_yellow_300</item>
-        <item name="colorOnPrimarySurface">@color/black</item>
-    </style>
-
     <style name="Theme.SagerNet.Start" parent="Theme.MaterialComponents.Light.NoActionBar">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="colorPrimary">@android:color/transparent</item>
         <item name="colorPrimaryDark">@android:color/transparent</item>
+        <!-- app-level theme: defined so a layout using them can never fail to resolve -->
+        <item name="topBarColor">@android:color/transparent</item>
+        <item name="bottomBarColor">@android:color/transparent</item>
+        <item name="fabColorIcon">@android:color/white</item>
         <item name="android:backgroundDimEnabled">false</item>
         <item name="android:windowNoTitle">true</item>
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
     </style>
-
 </resources>

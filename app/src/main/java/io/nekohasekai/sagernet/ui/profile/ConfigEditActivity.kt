@@ -188,6 +188,7 @@ class ConfigEditActivity : ThemedActivity() {
     fun mkTheme(): ColorScheme {
         val colorPrimary = getColorAttr(androidx.appcompat.R.attr.colorPrimary)
         val colorPrimaryDark = getColorAttr(androidx.appcompat.R.attr.colorPrimaryDark)
+        val colorOnPrimary = getColorAttr(com.google.android.material.R.attr.colorOnPrimary)
 
         return ColorScheme(
             textColor = when (Theme.getTheme()) {
@@ -202,13 +203,16 @@ class ConfigEditActivity : ThemedActivity() {
             },
             gutterColor = colorPrimary,
             gutterDividerColor = if (Theme.usingNightMode()) Color.BLACK else Color.WHITE,
+            // the gutter is colorPrimary: a light tone at night with the Material 3 colors (round 13)
             gutterCurrentLineNumberColor = when (Theme.getTheme()) {
                 R.style.Theme_SagerNet_LightBlack -> Color.BLACK
-                else -> Color.WHITE
+                R.style.Theme_SagerNet_Black -> Color.WHITE
+                else -> colorOnPrimary
             },
             gutterTextColor = when (Theme.getTheme()) {
                 R.style.Theme_SagerNet_LightBlack -> Color.BLACK
-                else -> Color.WHITE
+                R.style.Theme_SagerNet_Black -> Color.WHITE
+                else -> colorOnPrimary
             },
             selectedLineColor = if (Theme.usingNightMode()) "#2C2C2C".toColorInt() else "#D3D3D3".toColorInt(),
             selectionColor = when (Theme.getTheme()) {
