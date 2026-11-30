@@ -20,6 +20,6 @@
         android:spinnerMode="dropdown"
         android:visibility="invisible" />
 
-    <include layout="@layout/preference_material" />
+    <include layout="@layout/preference_m3" />
 
 </FrameLayout>

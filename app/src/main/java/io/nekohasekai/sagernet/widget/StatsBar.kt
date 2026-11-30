@@ -25,7 +25,9 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
 import android.util.AttributeSet
+import android.content.res.ColorStateList
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowInsets
 import android.widget.TextView
 import androidx.appcompat.widget.TooltipCompat
@@ -36,6 +38,9 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.doOnPreDraw
 import com.google.android.material.bottomappbar.BottomAppBar
+import com.google.android.material.shape.MaterialShapeDrawable
+import com.google.android.material.shape.RelativeCornerSize
+import com.google.android.material.shape.ShapeAppearanceModel
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.bg.BaseService
 import io.nekohasekai.sagernet.database.DataStore
@@ -62,6 +67,33 @@ class StatsBar @JvmOverloads constructor(
     private val setNavigationBarColor = DataStore.setNavigationBarColor
 
     /**
+     * Round 14: Re-NekoBox's ExpressiveConnectionDock: a fully rounded pill instead of the edge-to-edge
+     * bar (the connect button is embedded at its end, fabAnchorMode="embed"). Only the background
+     * drawable changes; BottomAppBar keeps positioning the button and hiding on scroll.
+     */
+    private val baseBottomMargin = (12 * resources.displayMetrics.density).toInt()
+
+    init {
+        background = MaterialShapeDrawable(
+            ShapeAppearanceModel.builder().setAllCornerSizes(RelativeCornerSize(0.5f)).build()
+        ).apply {
+            fillColor = backgroundTint ?: ColorStateList.valueOf(context.getColorAttr(R.attr.bottomBarColor))
+        }
+    }
+
+    /** The pill floats 12dp above the navigation bar (margin, not padding: the bar is not padded). */
+    private fun updateFloatingMargin(insets: WindowInsetsCompat) {
+        val bottom = insets.getInsets(
+            WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout()
+        ).bottom + baseBottomMargin
+        val lp = layoutParams as? ViewGroup.MarginLayoutParams ?: return
+        if (lp.bottomMargin != bottom) {
+            lp.bottomMargin = bottom
+            layoutParams = lp
+        }
+    }
+
+    /**
      * The window is edge-to-edge and not resized by the keyboard. BottomAppBar pads itself by the
      * system window bottom inset, which includes the keyboard, so the bar (and the FAB anchored to
      * it) rose above the keyboard. Give the bar the insets without the keyboard: it stays at the
@@ -70,6 +102,7 @@ class StatsBar @JvmOverloads constructor(
      */
     override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets {
         val compat = WindowInsetsCompat.toWindowInsetsCompat(insets, this)
+        updateFloatingMargin(compat)
         if (!compat.isVisible(WindowInsetsCompat.Type.ime())) {
             return super.dispatchApplyWindowInsets(insets)
         }
@@ -190,12 +223,12 @@ class StatsBar @JvmOverloads constructor(
 
     @SuppressLint("SetTextI18n")
     fun updateTraffic(txRate: Long, rxRate: Long) {
-        txText.text = "▲  ${
+        txText.text = "↑ ${
             context.getString(
                 R.string.speed, FormatFileSizeCompat.formatFileSize(context, txRate, DataStore.useIECUnit)
             )
         }"
-        rxText.text = "▼  ${
+        rxText.text = "↓ ${
             context.getString(
                 R.string.speed, FormatFileSizeCompat.formatFileSize(context, rxRate, DataStore.useIECUnit)
             )

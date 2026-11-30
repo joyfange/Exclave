@@ -19,6 +19,8 @@
 
 package io.nekohasekai.sagernet.ui
 
+import io.nekohasekai.sagernet.widget.applySegmentedStyle
+
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -62,6 +64,7 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        applySegmentedStyle() // round 14: Re-NekoBox grouped rows
 
         listView.layoutManager = FixedLinearLayoutManager(listView)
         listView.setPadding(0,0,0,dp2px(64))

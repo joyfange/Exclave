@@ -1,21 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Round 14: Re-NekoBox floating top bar. The bar area is the window surface; FloatingToolbar draws the
+     surfaceContainer circle / title pill / actions pill (16dp from the edges, 8dp below the status bar). -->
 <com.google.android.material.appbar.AppBarLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/appbar"
-    android:background="?attr/topBarColor"
     android:layout_width="match_parent"
-    android:layout_height="?attr/actionBarSize"
+    android:layout_height="wrap_content"
+    android:background="?attr/topBarColor"
     android:elevation="0dp"
-    android:stateListAnimator="@null">
+    android:stateListAnimator="@null"
+    app:liftOnScroll="false">
 
-    <com.google.android.material.appbar.MaterialToolbar
+    <io.nekohasekai.sagernet.widget.FloatingToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="?attr/topBarColor"
+        android:layout_height="@dimen/floating_bar_height"
+        android:layout_marginStart="16dp"
+        android:layout_marginLeft="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginRight="16dp"
+        android:layout_marginBottom="8dp"
+        android:background="@android:color/transparent"
+        android:minHeight="@dimen/floating_bar_height"
+        android:paddingEnd="4dp"
+        android:paddingRight="4dp"
         android:theme="?actionBarTheme"
-        app:titleTextAppearance="@style/TextAppearance.SagerNet.TopBarTitle"
         android:touchscreenBlocksFocus="false"
-        app:popupTheme="@style/ThemeOverlay.AppCompat.DayNight"
+        app:contentInsetEnd="0dp"
+        app:contentInsetRight="0dp"
+        app:contentInsetStart="20dp"
+        app:contentInsetLeft="20dp"
+        app:contentInsetStartWithNavigation="84dp"
+        app:materialThemeOverlay="@style/ThemeOverlay.SagerNet.TopBar"
+        app:titleMarginEnd="28dp"
+        app:titleTextAppearance="@style/TextAppearance.SagerNet.TopBarTitle"
         app:title="@string/app_name" />
 </com.google.android.material.appbar.AppBarLayout>

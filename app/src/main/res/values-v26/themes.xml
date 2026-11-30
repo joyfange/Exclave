@@ -1,7 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- API 26+: edge-to-edge, transparent system bars. The rest of the base theme is
          Base.Theme.SagerNet (values/themes.xml), shared by every API level. -->
-    <style name="Platform.Theme.SagerNet" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <style name="Platform.Theme.SagerNet" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:enforceNavigationBarContrast" tools:targetApi="29">false</item>
         <item name="android:statusBarColor">@android:color/transparent</item>

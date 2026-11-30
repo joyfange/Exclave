@@ -19,6 +19,8 @@
 
 package io.nekohasekai.sagernet.ui
 
+import io.nekohasekai.sagernet.widget.applySegmentedStyle
+
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
@@ -274,6 +276,7 @@ class AssetEditActivity(
 
         override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
             super.onViewCreated(view, savedInstanceState)
+            applySegmentedStyle() // round 14: Re-NekoBox grouped rows
 
             ViewCompat.setOnApplyWindowInsetsListener(listView) { v, insets ->
                 val bars = insets.getInsets(

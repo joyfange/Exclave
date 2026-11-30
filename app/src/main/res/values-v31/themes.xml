@@ -6,8 +6,8 @@
         <item name="colorPrimaryDark">@color/m3_dynamic_primary_dark</item>
         <item name="colorAccent">@color/m3_dynamic_primary</item>
         <item name="colorOnPrimary">@color/m3_dynamic_on_primary</item>
-        <item name="colorSecondary">@color/m3_dynamic_primary</item>
-        <item name="colorOnSecondary">@color/m3_dynamic_on_primary</item>
+        <item name="colorSecondary">@color/m3_dynamic_secondary</item>
+        <item name="colorOnSecondary">@color/m3_dynamic_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_dynamic_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_dynamic_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_dynamic_secondary_container</item>
@@ -23,6 +23,17 @@
         <item name="colorOnSurfaceVariant">@color/m3_dynamic_on_surface_variant</item>
         <item name="colorOutline">@color/m3_dynamic_outline</item>
         <item name="colorOutlineVariant">@color/m3_dynamic_outline_variant</item>
+        <item name="colorPrimaryInverse">@color/m3_dynamic_inverse_primary</item>
+        <item name="colorTertiary">@color/m3_dynamic_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_dynamic_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_dynamic_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_dynamic_on_tertiary_container</item>
+        <item name="colorSurfaceDim">@color/m3_dynamic_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_dynamic_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_dynamic_surface_container_lowest</item>
+        <item name="colorSurfaceVariant">@color/m3_dynamic_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_dynamic_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_dynamic_inverse_on_surface</item>
         <item name="colorMaterial100">@color/m3_dynamic_primary</item>
         <item name="colorMaterial300">@color/m3_dynamic_primary_container</item>
     </style>
@@ -32,8 +43,8 @@
         <item name="colorPrimaryDark">@color/m3_dynamic_primary_dark</item>
         <item name="colorAccent">@color/m3_dynamic_primary</item>
         <item name="colorOnPrimary">@color/m3_dynamic_on_primary</item>
-        <item name="colorSecondary">@color/m3_dynamic_primary</item>
-        <item name="colorOnSecondary">@color/m3_dynamic_on_primary</item>
+        <item name="colorSecondary">@color/m3_dynamic_secondary</item>
+        <item name="colorOnSecondary">@color/m3_dynamic_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_dynamic_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_dynamic_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_dynamic_secondary_container</item>
@@ -49,6 +60,17 @@
         <item name="colorOnSurfaceVariant">@color/m3_dynamic_on_surface_variant</item>
         <item name="colorOutline">@color/m3_dynamic_outline</item>
         <item name="colorOutlineVariant">@color/m3_dynamic_outline_variant</item>
+        <item name="colorPrimaryInverse">@color/m3_dynamic_inverse_primary</item>
+        <item name="colorTertiary">@color/m3_dynamic_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_dynamic_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_dynamic_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_dynamic_on_tertiary_container</item>
+        <item name="colorSurfaceDim">@color/m3_dynamic_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_dynamic_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_dynamic_surface_container_lowest</item>
+        <item name="colorSurfaceVariant">@color/m3_dynamic_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_dynamic_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_dynamic_inverse_on_surface</item>
         <item name="colorMaterial100">@color/m3_dynamic_primary</item>
         <item name="colorMaterial300">@color/m3_dynamic_primary_container</item>
     </style>

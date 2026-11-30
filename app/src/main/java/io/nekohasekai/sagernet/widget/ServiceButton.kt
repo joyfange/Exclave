@@ -84,7 +84,7 @@ class ServiceButton @JvmOverloads constructor(
 
         fun start() {
             setImageDrawable(icon)
-            setColorFilter(context.getColorAttr(R.attr.fabColorIcon))
+            setColorFilter(iconColor())
             icon.start()
             if (DataStore.fabStyle == FabStyle.SagerNet) {
                 progress.onStart()
@@ -117,6 +117,11 @@ class ServiceButton @JvmOverloads constructor(
     private val animationQueue = ArrayDeque<AnimatedState>()
 
     private var checked = false
+
+    // round 14, Re-NekoBox connect button: onPrimary while idle, onErrorContainer while connected
+    private val iconColorIdle by lazy { context.getColorAttr(R.attr.fabColorIcon) }
+    private val iconColorActive by lazy { context.getColorAttr(R.attr.fabColorIconActive) }
+    private fun iconColor() = if (checked) iconColorActive else iconColorIdle
     private var delayedAnimation: Job? = null
     private lateinit var progress: BaseProgressIndicator<*>
     fun initProgress(progress: BaseProgressIndicator<*>) {
@@ -153,6 +158,7 @@ class ServiceButton @JvmOverloads constructor(
         }
         checked = state == BaseService.State.Connected
         refreshDrawableState()
+        setColorFilter(iconColor()) // round 14: onErrorContainer on the connected (errorContainer) button
         val description = context.getText(if (state.canStop) R.string.stop else R.string.connect)
         contentDescription = description
         TooltipCompat.setTooltipText(this, description)

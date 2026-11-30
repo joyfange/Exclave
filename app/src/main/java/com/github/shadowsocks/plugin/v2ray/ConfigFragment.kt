@@ -20,6 +20,8 @@
 
 package com.github.shadowsocks.plugin.v2ray
 
+import io.nekohasekai.sagernet.widget.applySegmentedStyle
+
 import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
@@ -113,6 +115,7 @@ class ConfigFragment : PreferenceFragmentCompat(), Preference.OnPreferenceChange
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        applySegmentedStyle() // round 14: Re-NekoBox grouped rows
         ViewCompat.setOnApplyWindowInsetsListener(listView) { v, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars()

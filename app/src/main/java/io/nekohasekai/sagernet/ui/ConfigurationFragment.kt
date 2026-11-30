@@ -38,6 +38,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
+import android.content.res.ColorStateList
+import androidx.core.graphics.ColorUtils
+import io.nekohasekai.sagernet.widget.Segmented
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -1303,7 +1306,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                 v.updatePadding(
                     left = bars.left + dp2px(4),
                     right = bars.right + dp2px(4),
-                    bottom = bars.bottom + dp2px(64),
+                    bottom = bars.bottom + dp2px(108), // round 14: room for the floating connection dock
                 )
                 insets
             }
@@ -1313,6 +1316,10 @@ class ConfigurationFragment @JvmOverloads constructor(
             ProfileManager.addListener(adapter)
             GroupManager.addListener(adapter)
             configurationListView.adapter = adapter
+            // round 14: keep the segmented card corners right after moves / deletes / undo
+            Segmented.keepShapes(configurationListView) { holder, position, count ->
+                (holder as? ConfigurationHolder)?.applyShape(position, count)
+            }
             configurationListView.setItemViewCacheSize(20)
             configurationListView.setHasFixedSize(true)
             initialLoad = runOnDefaultDispatcher { adapter.reloadProfiles() }
@@ -1427,6 +1434,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                 try {
                     getItemAt(position)?.let {
                         holder.bind(it)
+                        holder.applyShape(position, itemCount)
                     }
                 } catch (ignored: NullPointerException) { // when group deleted
                 }
@@ -1473,6 +1481,7 @@ class ConfigurationFragment @JvmOverloads constructor(
 
                 if (payloads.contains("PAYLOAD_SELECTION_CHANGE")) {
                     holder.updateSelectionState(entityId)
+                    holder.applyShape(position, itemCount)
                 }
 
                 if (payloads.contains("PAYLOAD_STATE_UPDATE")) {
@@ -1818,16 +1827,58 @@ class ConfigurationFragment @JvmOverloads constructor(
                 // same values refreshSelection() tracks (and re-binds on change): no database read per card
                 val isStarted = adapter.activeStarted && adapter.activeStartedProfile == entityId
 
-                // Re-NekoBox / Material 3 look for both layouts: tonal surfaceContainer card with a hairline
-                // outlineVariant border; the selected node is filled with primaryContainer and gets a 2dp
-                // border in the selection color (replaces the old side stripe / tint overlay)
+                // Re-NekoBox ProfileExpressiveCard (round 14): borderless surfaceContainer card, the selected
+                // node filled with primaryContainer (name in onPrimaryContainer, protocol pill in primary)
                 selectedView.visibility = View.INVISIBLE
                 deleteButton.isEnabled = !isStarted
+                val colors = cardColors ?: NodeCardColors(view.context).also { cardColors = it }
                 (view as? MaterialCardView)?.apply {
-                    val colors = cardColors ?: NodeCardColors(context).also { cardColors = it }
                     setCardBackgroundColor(if (isSelected) colors.selectedFill else colors.fill)
-                    strokeColor = if (isSelected) colors.selectedStroke else colors.stroke
-                    strokeWidth = if (isSelected) colors.selectedStrokeWidth else colors.strokeWidth
+                    strokeWidth = 0
+                }
+                profileName.setTextColor(if (isSelected) colors.selectedName else colors.name)
+                profileType.setTextColor(if (isSelected) colors.selectedPillText else colors.pillText)
+                profileType.backgroundTintList = ColorStateList.valueOf(
+                    if (isSelected) colors.selectedPillFill else colors.pillFill
+                )
+            }
+
+            /** Round 14: segmented corners in the single-column list, uniform corners in the grid. */
+            fun applyShape(position: Int, count: Int) {
+                val card = view as? MaterialCardView ?: return
+                if (columns > 1) {
+                    val radius = card.resources.getDimension(R.dimen.card_corner_radius_small)
+                    if (card.radius != radius) card.radius = radius
+                } else {
+                    Segmented.apply(card, position, count)
+                }
+            }
+
+            /** Round 14: latency / state as a Re-NekoBox pill badge (colored text on a 14 % tint). */
+            private fun styleStatusPill(proxyEntity: ProxyEntity) {
+                val colors = cardColors ?: NodeCardColors(view.context).also { cardColors = it }
+                if (columns > 1) {
+                    // grid card: right-aligned colored text, the line is always kept (equal card heights)
+                    if (proxyEntity.status == 2 || proxyEntity.status == 3) profileStatus.setTextColor(colors.error)
+                    return
+                }
+                val empty = profileStatus.text.isNullOrEmpty()
+                profileStatus.visibility = if (empty) View.GONE else View.VISIBLE
+                if (empty) return
+                when (proxyEntity.status) {
+                    1 -> {
+                        val c = colors.latency(proxyEntity.ping, false)
+                        profileStatus.setTextColor(c)
+                        profileStatus.backgroundTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(c, 0x24))
+                    }
+                    2, 3 -> {
+                        profileStatus.setTextColor(colors.onErrorContainer)
+                        profileStatus.backgroundTintList = ColorStateList.valueOf(colors.errorContainer)
+                    }
+                    else -> {
+                        profileStatus.setTextColor(colors.pillText)
+                        profileStatus.backgroundTintList = ColorStateList.valueOf(colors.pillFill)
+                    }
                 }
             }
 
@@ -1888,6 +1939,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                 }
 
                 applyGridLines(proxyEntity, showTraffic, tx, rx)
+                styleStatusPill(proxyEntity)
 
                 profileStatus.isClickable = proxyEntity.status == 3
 
@@ -2002,6 +2054,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                 }
 
                 applyGridLines(proxyEntity, showTraffic, tx, rx)
+                styleStatusPill(proxyEntity)
             }
 
             /**
@@ -2115,8 +2168,26 @@ class ConfigurationFragment @JvmOverloads constructor(
 class NodeCardColors(context: android.content.Context) {
     val fill = context.getColorAttr(com.google.android.material.R.attr.colorSurfaceContainer)
     val selectedFill = context.getColorAttr(com.google.android.material.R.attr.colorPrimaryContainer)
-    val stroke = context.getColorAttr(com.google.android.material.R.attr.colorOutlineVariant)
-    val selectedStroke = context.getColorAttr(R.attr.selectedColorPrimary)
-    val strokeWidth = dp2px(1)
-    val selectedStrokeWidth = dp2px(2)
+
+    // round 14, Re-NekoBox pill badges
+    val name = context.getColorAttr(com.google.android.material.R.attr.colorOnSurface)
+    val selectedName = context.getColorAttr(com.google.android.material.R.attr.colorOnPrimaryContainer)
+    val pillFill = context.getColorAttr(com.google.android.material.R.attr.colorSurfaceContainerHighest)
+    val pillText = context.getColorAttr(com.google.android.material.R.attr.colorOnSurfaceVariant)
+    private val primary = context.getColorAttr(R.attr.primaryOrTextPrimary)
+    val selectedPillFill = ColorUtils.setAlphaComponent(primary, 0x29)
+    val selectedPillText = primary
+    val error = context.getColorAttr(androidx.appcompat.R.attr.colorError)
+    val errorContainer = context.getColorAttr(com.google.android.material.R.attr.colorErrorContainer)
+    val onErrorContainer = context.getColorAttr(com.google.android.material.R.attr.colorOnErrorContainer)
+    private val night = io.nekohasekai.sagernet.utils.Theme.usingNightMode()
+    private val green = if (night) 0xFF81C784.toInt() else 0xFF2E7D32.toInt()
+    private val orange = if (night) 0xFFFFB74D.toInt() else 0xFFEF6C00.toInt()
+
+    /** list: available = green (as before); [thresholds] = the grid's 500 / 1500 ms steps */
+    fun latency(ping: Int, thresholds: Boolean): Int = when {
+        !thresholds || ping <= 500 -> green
+        ping <= 1500 -> orange
+        else -> error
+    }
 }

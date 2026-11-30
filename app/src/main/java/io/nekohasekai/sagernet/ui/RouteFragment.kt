@@ -46,6 +46,8 @@ import io.nekohasekai.sagernet.databinding.LayoutEmptyRouteBinding
 import io.nekohasekai.sagernet.databinding.LayoutRouteItemBinding
 import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.widget.UndoSnackbarManager
+import io.nekohasekai.sagernet.widget.Segmented
+import com.google.android.material.card.MaterialCardView
 
 class RouteFragment : ToolbarFragment(R.layout.layout_route), Toolbar.OnMenuItemClickListener {
 
@@ -78,6 +80,12 @@ class RouteFragment : ToolbarFragment(R.layout.layout_route), Toolbar.OnMenuItem
         ruleAdapter = RuleAdapter()
         ProfileManager.addListener(ruleAdapter)
         ruleListView.adapter = ruleAdapter
+        // round 14: Re-NekoBox segmented rule cards (position 0 is the help card), kept right after moves
+        Segmented.keepShapes(ruleListView) { holder, position, count ->
+            if (holder is RuleAdapter.RuleHolder) {
+                (holder.itemView as? MaterialCardView)?.let { Segmented.apply(it, position - 1, count - 1) }
+            }
+        }
         undoManager = UndoSnackbarManager(requireActivity() as ThemedActivity, ruleAdapter)
 
         ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(ItemTouchHelper.UP or ItemTouchHelper.DOWN, ItemTouchHelper.START) {
@@ -383,6 +391,7 @@ class RouteFragment : ToolbarFragment(R.layout.layout_route), Toolbar.OnMenuItem
                 holder.bind()
             } else if (holder is RuleHolder) {
                 holder.bind(ruleList[position - 1])
+                (holder.itemView as? MaterialCardView)?.let { Segmented.apply(it, position - 1, itemCount - 1) }
             }
         }
 

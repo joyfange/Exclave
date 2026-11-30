@@ -45,7 +45,7 @@ import androidx.core.view.setPadding
 import androidx.core.view.updatePadding
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.preference.PreferenceDataStore
-import com.google.android.material.bottomappbar.BottomAppBar.FAB_ALIGNMENT_MODE_CENTER
+import com.google.android.material.bottomappbar.BottomAppBar
 import com.google.android.material.bottomappbar.BottomAppBar.FAB_ALIGNMENT_MODE_END
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.navigation.NavigationView
@@ -92,20 +92,11 @@ class MainActivity : ThemedActivity(),
         }
 
         binding = LayoutMainBinding.inflate(layoutInflater)
-        when (DataStore.fabStyle) {
-            FabStyle.SagerNet -> {
-                binding.stats.fabAlignmentMode = FAB_ALIGNMENT_MODE_END
-                binding.stats.fabCradleMargin = 0F
-                binding.stats.fabCradleRoundedCornerRadius = 0F
-                binding.stats.cradleVerticalOffset = dp2px(8).toFloat()
-            }
-            FabStyle.Shadowsocks -> {
-                binding.stats.fabAlignmentMode = FAB_ALIGNMENT_MODE_CENTER
-                binding.stats.fabCradleMargin = dp2px(5).toFloat()
-                binding.stats.fabCradleRoundedCornerRadius = dp2px(6).toFloat()
-                binding.stats.cradleVerticalOffset = 0F
-            }
-        }
+        // Round 14: Re-NekoBox connection dock for both FAB styles: the connect button is embedded at the
+        // end of the floating pill (layout_main.xml). The style still decides the progress ring
+        // (SagerNet style), see ServiceButton.
+        binding.stats.fabAnchorMode = BottomAppBar.FAB_ANCHOR_MODE_EMBED
+        binding.stats.fabAlignmentMode = FAB_ALIGNMENT_MODE_END
 
         binding.fab.initProgress(binding.fabProgress)
         if (themeResId !in intArrayOf(

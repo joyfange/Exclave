@@ -18,6 +18,8 @@
 
 package io.nekohasekai.sagernet.tasker
 
+import io.nekohasekai.sagernet.widget.applySegmentedStyle
+
 import android.app.Activity
 import android.content.ComponentName
 import android.content.Intent
@@ -241,6 +243,7 @@ class TaskerActivity : ThemedActivity(R.layout.layout_config_settings),
 
         override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
             super.onViewCreated(view, savedInstanceState)
+            applySegmentedStyle() // round 14: Re-NekoBox grouped rows
 
             ViewCompat.setOnApplyWindowInsetsListener(listView) { v, insets ->
                 val bars = insets.getInsets(

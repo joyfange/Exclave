@@ -14,4 +14,14 @@
     <attr name="topBarColor" format="color" />
     <attr name="bottomBarColor" format="color" />
     <attr name="fabColorIcon" format="color" />
+    <!-- round 14, Re-NekoBox look on Material 3 -->
+    <attr name="topBarPillColor" format="color" />
+    <attr name="bottomBarTextColor" format="color" />
+    <attr name="fabColorBackgroundActive" format="color" />
+    <attr name="fabColorIconActive" format="color" />
+    <attr name="segmentColor" format="color" />
+    <attr name="segmentSelectedColor" format="color" />
+    <attr name="prefBadgeColor" format="color" />
+    <attr name="prefBadgeIconColor" format="color" />
+    <attr name="prefCategoryColor" format="color" />
 </resources>

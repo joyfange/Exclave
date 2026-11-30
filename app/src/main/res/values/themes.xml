@@ -1,14 +1,15 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- API-level specific base; values-v26 has its own (transparent system bars) -->
-    <style name="Platform.Theme.SagerNet" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <!-- Generated (round 14, gen_m3.py). API-level specific base; values-v26 has its own
+         (transparent system bars). -->
+    <style name="Platform.Theme.SagerNet" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="android:navigationBarColor">?colorPrimaryDark</item>
     </style>
 
-    <!-- Base application theme. Material Components (Material 2 widgets) with Material 3 tonal
-         colors and surfaces per color theme (round 13, after Re-NekoBox). Platform.Theme.SagerNet
-         holds the API-level specific items (values-v26). -->
+    <!-- Base application theme: Material 3 (Theme.Material3.DayNight, which still inherits
+         Theme.MaterialComponents, so Material Components widget styles keep resolving) with
+         Material 3 color roles per color theme and Re-NekoBox typography / shapes. -->
     <style name="Base.Theme.SagerNet" parent="Platform.Theme.SagerNet">
-        <item name="actionBarStyle">@style/Widget.MaterialComponents.ActionBar.Solid</item>
+        <item name="actionBarStyle">@style/Widget.Material3.ActionBar.Solid</item>
         <item name="actionModeCloseDrawable">@drawable/ic_navigation_close</item>
         <item name="colorButtonNormal">?colorAccent</item>
 
@@ -17,19 +18,34 @@
         <item name="primaryOrTextSecondary">?colorPrimary</item>
         <item name="primaryOrTextPrimary">?colorPrimary</item>
 
-        <!-- Material 3 look (Re-NekoBox): surface top bar with onSurface title / icons, tonal FAB,
-             surfaceContainer bottom bar, primary tabs on the surface -->
+        <!-- M3 error roles (baseline, same for every color theme) -->
+        <item name="colorError">@color/m3_error</item>
+        <item name="colorOnError">@color/m3_on_error</item>
+        <item name="colorErrorContainer">@color/m3_error_container</item>
+        <item name="colorOnErrorContainer">@color/m3_on_error_container</item>
+
+        <!-- Re-NekoBox look: floating surfaceContainer pills on the surface (top bar, connection dock),
+             primary connect button that turns errorContainer while connected -->
         <item name="topBarColor">?android:attr/colorBackground</item>
-        <item name="bottomBarColor">?colorSurfaceContainer</item>
-        <item name="fabColorBackground">?colorPrimaryContainer</item>
-        <item name="fabColorIcon">?colorOnPrimaryContainer</item>
+        <item name="topBarPillColor">?colorSurfaceContainer</item>
+        <item name="bottomBarColor">?colorPrimaryContainer</item>
+        <item name="bottomBarTextColor">?colorOnPrimaryContainer</item>
+        <item name="fabColorBackground">?colorPrimary</item>
+        <item name="fabColorIcon">?colorOnPrimary</item>
+        <item name="fabColorBackgroundActive">?colorErrorContainer</item>
+        <item name="fabColorIconActive">?colorOnErrorContainer</item>
         <item name="selectedColorPrimary">?colorPrimary</item>
         <item name="actionBarTheme">@style/ThemeOverlay.SagerNet.TopBar</item>
-        <item name="tabTextColor">?android:attr/textColorSecondary</item>
-        <item name="tabSelectedTextColor">?primaryOrTextPrimary</item>
+        <item name="tabTextColor">?colorOnSurfaceVariant</item>
+        <item name="tabSelectedTextColor">?colorOnPrimaryContainer</item>
         <item name="tabIndicatorColor">?primaryOrTextPrimary</item>
         <item name="tabRippleColor">?primaryOrTextPrimary</item>
+        <item name="segmentColor">?colorSurfaceContainer</item>
+        <item name="segmentSelectedColor">?colorPrimaryContainer</item>
         <item name="whiteOrTextPrimary">?colorOnPrimary</item>
+        <item name="prefBadgeColor">?colorPrimary</item>
+        <item name="prefBadgeIconColor">?colorOnPrimary</item>
+        <item name="prefCategoryColor">?primaryOrTextPrimary</item>
 
         <item name="windowActionModeOverlay">true</item>
 
@@ -37,30 +53,51 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
 
-        <item name="chipStyle">@style/Widget.MaterialComponents.Chip.Choice.SagerNet</item>
+        <item name="chipStyle">@style/Widget.SagerNet.Chip.Choice</item>
 
         <item name="itemShapeAppearance">
             @style/ShapeAppearance.MaterialComponents.MediumComponent
         </item>
 
-        <item name="alertDialogTheme">
-            @style/ThemeOverlay.MaterialComponents.MaterialAlertDialog.SagerNet
-        </item>
-
-        <item name="materialAlertDialogTheme">
-            @style/ThemeOverlay.MaterialComponents.MaterialAlertDialog.SagerNet
-        </item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.SagerNet.MaterialAlertDialog</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.SagerNet.MaterialAlertDialog</item>
 
         <item name="materialCardViewStyle">@style/Widget.SagerNet.CardView</item>
+        <item name="materialSwitchStyle">@style/Widget.SagerNet.MaterialSwitch</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.SagerNet</item>
+
+        <!-- Re-NekoBox typography (ReNekoBoxExpressiveTypography) -->
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.SagerNet.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.SagerNet.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.SagerNet.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.SagerNet.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.SagerNet.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.SagerNet.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.SagerNet.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.SagerNet.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.SagerNet.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.SagerNet.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.SagerNet.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.SagerNet.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.SagerNet.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.SagerNet.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.SagerNet.LabelSmall</item>
+
+        <!-- Re-NekoBox shapes (ReNekoBoxExpressiveShapes): 10 / 14 / 20 / 28 / 36 dp -->
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.SagerNet.Corner.ExtraSmall</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.SagerNet.Corner.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.SagerNet.Corner.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.SagerNet.Corner.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.SagerNet.Corner.ExtraLarge</item>
 
         <item name="android:windowBackground">?android:attr/colorBackground</item>
         <!-- dark status / navigation bar icons on the light surface (day), light at night -->
         <item name="android:windowLightStatusBar" tools:targetApi="m">@bool/m3_light_system_bars</item>
     </style>
 
-    <style name="Base.Theme.SagerNet.Dialog" parent="Theme.MaterialComponents.DayNight.Dialog.Alert">
+    <style name="Base.Theme.SagerNet.Dialog" parent="Theme.Material3.DayNight.Dialog.Alert">
         <item name="android:navigationBarColor">?colorPrimaryDark</item>
-        <item name="actionBarStyle">@style/Widget.MaterialComponents.ActionBar.Solid</item>
+        <item name="actionBarStyle">@style/Widget.Material3.ActionBar.Solid</item>
         <item name="actionModeCloseDrawable">@drawable/ic_navigation_close</item>
         <item name="colorButtonNormal">?colorAccent</item>
 
@@ -69,19 +106,34 @@
         <item name="primaryOrTextSecondary">?colorPrimary</item>
         <item name="primaryOrTextPrimary">?colorPrimary</item>
 
-        <!-- Material 3 look (Re-NekoBox): surface top bar with onSurface title / icons, tonal FAB,
-             surfaceContainer bottom bar, primary tabs on the surface -->
+        <!-- M3 error roles (baseline, same for every color theme) -->
+        <item name="colorError">@color/m3_error</item>
+        <item name="colorOnError">@color/m3_on_error</item>
+        <item name="colorErrorContainer">@color/m3_error_container</item>
+        <item name="colorOnErrorContainer">@color/m3_on_error_container</item>
+
+        <!-- Re-NekoBox look: floating surfaceContainer pills on the surface (top bar, connection dock),
+             primary connect button that turns errorContainer while connected -->
         <item name="topBarColor">?android:attr/colorBackground</item>
-        <item name="bottomBarColor">?colorSurfaceContainer</item>
-        <item name="fabColorBackground">?colorPrimaryContainer</item>
-        <item name="fabColorIcon">?colorOnPrimaryContainer</item>
+        <item name="topBarPillColor">?colorSurfaceContainer</item>
+        <item name="bottomBarColor">?colorPrimaryContainer</item>
+        <item name="bottomBarTextColor">?colorOnPrimaryContainer</item>
+        <item name="fabColorBackground">?colorPrimary</item>
+        <item name="fabColorIcon">?colorOnPrimary</item>
+        <item name="fabColorBackgroundActive">?colorErrorContainer</item>
+        <item name="fabColorIconActive">?colorOnErrorContainer</item>
         <item name="selectedColorPrimary">?colorPrimary</item>
         <item name="actionBarTheme">@style/ThemeOverlay.SagerNet.TopBar</item>
-        <item name="tabTextColor">?android:attr/textColorSecondary</item>
-        <item name="tabSelectedTextColor">?primaryOrTextPrimary</item>
+        <item name="tabTextColor">?colorOnSurfaceVariant</item>
+        <item name="tabSelectedTextColor">?colorOnPrimaryContainer</item>
         <item name="tabIndicatorColor">?primaryOrTextPrimary</item>
         <item name="tabRippleColor">?primaryOrTextPrimary</item>
+        <item name="segmentColor">?colorSurfaceContainer</item>
+        <item name="segmentSelectedColor">?colorPrimaryContainer</item>
         <item name="whiteOrTextPrimary">?colorOnPrimary</item>
+        <item name="prefBadgeColor">?colorPrimary</item>
+        <item name="prefBadgeIconColor">?colorOnPrimary</item>
+        <item name="prefCategoryColor">?primaryOrTextPrimary</item>
 
         <item name="windowActionModeOverlay">true</item>
 
@@ -89,21 +141,42 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
 
-        <item name="chipStyle">@style/Widget.MaterialComponents.Chip.Choice.SagerNet</item>
+        <item name="chipStyle">@style/Widget.SagerNet.Chip.Choice</item>
 
         <item name="itemShapeAppearance">
             @style/ShapeAppearance.MaterialComponents.MediumComponent
         </item>
 
-        <item name="alertDialogTheme">
-            @style/ThemeOverlay.MaterialComponents.MaterialAlertDialog.SagerNet
-        </item>
-
-        <item name="materialAlertDialogTheme">
-            @style/ThemeOverlay.MaterialComponents.MaterialAlertDialog.SagerNet
-        </item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.SagerNet.MaterialAlertDialog</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.SagerNet.MaterialAlertDialog</item>
 
         <item name="materialCardViewStyle">@style/Widget.SagerNet.CardView</item>
+        <item name="materialSwitchStyle">@style/Widget.SagerNet.MaterialSwitch</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.SagerNet</item>
+
+        <!-- Re-NekoBox typography (ReNekoBoxExpressiveTypography) -->
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.SagerNet.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.SagerNet.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.SagerNet.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.SagerNet.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.SagerNet.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.SagerNet.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.SagerNet.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.SagerNet.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.SagerNet.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.SagerNet.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.SagerNet.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.SagerNet.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.SagerNet.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.SagerNet.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.SagerNet.LabelSmall</item>
+
+        <!-- Re-NekoBox shapes (ReNekoBoxExpressiveShapes): 10 / 14 / 20 / 28 / 36 dp -->
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.SagerNet.Corner.ExtraSmall</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.SagerNet.Corner.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.SagerNet.Corner.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.SagerNet.Corner.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.SagerNet.Corner.ExtraLarge</item>
         <item name="windowFixedHeightMajor" type="dimen">95%</item>
     </style>
 
@@ -112,21 +185,32 @@
         <item name="colorPrimaryDark">@color/m3_pink_primary_dark</item>
         <item name="colorAccent">@color/m3_pink_primary</item>
         <item name="colorOnPrimary">@color/m3_pink_on_primary</item>
-        <item name="colorSecondary">@color/m3_pink_primary</item>
-        <item name="colorOnSecondary">@color/m3_pink_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_pink_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_pink_secondary</item>
+        <item name="colorOnSecondary">@color/m3_pink_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_pink_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_pink_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_pink_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_pink_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_pink_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_pink_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_pink_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_pink_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_pink_surface</item>
         <item name="colorSurface">@color/m3_pink_surface</item>
         <item name="colorOnSurface">@color/m3_pink_on_surface</item>
         <item name="colorOnBackground">@color/m3_pink_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_pink_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_pink_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_pink_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_pink_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_pink_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_pink_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_pink_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_pink_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_pink_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_pink_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_pink_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_pink_outline</item>
         <item name="colorOutlineVariant">@color/m3_pink_outline_variant</item>
         <item name="colorMaterial100">@color/m3_pink_primary</item>
@@ -137,21 +221,32 @@
         <item name="colorPrimaryDark">@color/m3_pink_primary_dark</item>
         <item name="colorAccent">@color/m3_pink_primary</item>
         <item name="colorOnPrimary">@color/m3_pink_on_primary</item>
-        <item name="colorSecondary">@color/m3_pink_primary</item>
-        <item name="colorOnSecondary">@color/m3_pink_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_pink_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_pink_secondary</item>
+        <item name="colorOnSecondary">@color/m3_pink_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_pink_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_pink_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_pink_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_pink_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_pink_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_pink_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_pink_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_pink_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_pink_surface</item>
         <item name="colorSurface">@color/m3_pink_surface</item>
         <item name="colorOnSurface">@color/m3_pink_on_surface</item>
         <item name="colorOnBackground">@color/m3_pink_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_pink_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_pink_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_pink_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_pink_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_pink_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_pink_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_pink_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_pink_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_pink_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_pink_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_pink_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_pink_outline</item>
         <item name="colorOutlineVariant">@color/m3_pink_outline_variant</item>
         <item name="colorMaterial100">@color/m3_pink_primary</item>
@@ -163,11 +258,16 @@
         <item name="colorPrimaryDark">@color/black</item>
         <item name="colorAccent">@color/white</item>
         <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryInverse">#5E5E5E</item>
         <item name="colorSecondary">@color/white</item>
         <item name="colorOnSecondary">@color/black</item>
+        <item name="colorTertiary">#C6C6C6</item>
+        <item name="colorOnTertiary">@color/black</item>
+        <item name="colorTertiaryContainer">#2E2E2E</item>
+        <item name="colorOnTertiaryContainer">@color/white</item>
         <item name="colorMaterial100">@color/fab_color_progress</item>
         <item name="colorMaterial300">@color/material_light_black</item>
-        <!-- AMOLED: black window and bars, near-black cards -->
+        <!-- AMOLED: black window, near-black pills and cards -->
         <item name="android:colorBackground">@color/black</item>
         <item name="colorSurface">@color/black</item>
         <item name="colorOnSurface">@color/white</item>
@@ -176,22 +276,35 @@
         <item name="colorOnPrimaryContainer">@color/white</item>
         <item name="colorSecondaryContainer">#2E2E2E</item>
         <item name="colorOnSecondaryContainer">@color/white</item>
+        <item name="colorSurfaceDim">@color/black</item>
+        <item name="colorSurfaceBright">#2A2A2A</item>
+        <item name="colorSurfaceContainerLowest">@color/black</item>
         <item name="colorSurfaceContainerLow">#0A0A0A</item>
         <item name="colorSurfaceContainer">#141414</item>
         <item name="colorSurfaceContainerHigh">#1E1E1E</item>
         <item name="colorSurfaceContainerHighest">#282828</item>
+        <item name="colorSurfaceVariant">#282828</item>
         <item name="colorOnSurfaceVariant">#BDBDBD</item>
+        <item name="colorSurfaceInverse">#E6E6E6</item>
+        <item name="colorOnSurfaceInverse">#1B1B1B</item>
         <item name="colorOutline">#757575</item>
         <item name="colorOutlineVariant">#333333</item>
 
         <item name="android:textColorLink">?attr/accentOrTextSecondary</item>
         <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
-        <item name="fabColorBackground">@color/material_light_black</item>
-        <item name="fabColorIcon">@color/white</item>
-        <item name="bottomBarColor">@color/material_light_black</item>
+        <item name="fabColorBackground">@color/white</item>
+        <item name="fabColorIcon">@color/black</item>
+        <item name="fabColorBackgroundActive">@color/m3_error_container</item>
+        <item name="fabColorIconActive">@color/m3_on_error_container</item>
+        <item name="bottomBarColor">#1E1E1E</item>
+        <item name="bottomBarTextColor">@color/white</item>
         <item name="selectedColorPrimary">@color/white</item>
         <item name="whiteOrTextPrimary">@color/white</item>
         <item name="itemShapeFillColor">#616161</item>
+        <item name="prefBadgeColor">#2E2E2E</item>
+        <item name="prefBadgeIconColor">@color/white</item>
+        <item name="tabSelectedTextColor">@color/white</item>
+        <item name="segmentSelectedColor">#3A3A3A</item>
 
         <item name="accentOrTextSecondary">?android:textColorSecondary</item>
         <item name="accentOrTextPrimary">?android:textColorPrimary</item>
@@ -204,8 +317,13 @@
         <item name="colorPrimaryDark">@color/material_light_white</item>
         <item name="colorAccent">@color/black</item>
         <item name="colorOnPrimary">@color/black</item>
+        <item name="colorPrimaryInverse">#C6C6C6</item>
         <item name="colorSecondary">@color/black</item>
         <item name="colorOnSecondary">@color/white</item>
+        <item name="colorTertiary">#3B3B3B</item>
+        <item name="colorOnTertiary">@color/white</item>
+        <item name="colorTertiaryContainer">#E3E3E3</item>
+        <item name="colorOnTertiaryContainer">@color/black</item>
         <item name="colorMaterial100">@color/fab_color_progress</item>
         <item name="colorMaterial300">@color/white</item>
         <item name="android:colorBackground">@color/white</item>
@@ -216,20 +334,32 @@
         <item name="colorOnPrimaryContainer">@color/black</item>
         <item name="colorSecondaryContainer">#E3E3E3</item>
         <item name="colorOnSecondaryContainer">@color/black</item>
+        <item name="colorSurfaceDim">#DADADA</item>
+        <item name="colorSurfaceBright">@color/white</item>
+        <item name="colorSurfaceContainerLowest">@color/white</item>
         <item name="colorSurfaceContainerLow">#F7F7F7</item>
         <item name="colorSurfaceContainer">#F1F1F1</item>
         <item name="colorSurfaceContainerHigh">#EBEBEB</item>
         <item name="colorSurfaceContainerHighest">#E3E3E3</item>
+        <item name="colorSurfaceVariant">#E3E3E3</item>
         <item name="colorOnSurfaceVariant">#474747</item>
+        <item name="colorSurfaceInverse">#303030</item>
+        <item name="colorOnSurfaceInverse">#F1F1F1</item>
         <item name="colorOutline">#777777</item>
         <item name="colorOutlineVariant">#D6D6D6</item>
 
-        <item name="actionBarTheme">@style/ThemeOverlay.AppCompat.ActionBar</item>
+        <item name="actionBarTheme">@style/ThemeOverlay.SagerNet.TopBar</item>
         <item name="selectedColorPrimary">@color/black</item>
         <item name="whiteOrTextPrimary">?android:textColorPrimary</item>
-        <item name="fabColorBackground">@color/white</item>
-        <item name="fabColorIcon">?android:textColorPrimary</item>
-        <item name="bottomBarColor">@color/white</item>
+        <item name="fabColorBackground">#1B1B1B</item>
+        <item name="fabColorIcon">@color/white</item>
+        <item name="fabColorBackgroundActive">@color/m3_error_container</item>
+        <item name="fabColorIconActive">@color/m3_on_error_container</item>
+        <item name="bottomBarColor">#EBEBEB</item>
+        <item name="bottomBarTextColor">#1B1B1B</item>
+        <item name="prefBadgeColor">#1B1B1B</item>
+        <item name="prefBadgeIconColor">@color/white</item>
+        <item name="segmentSelectedColor">#DADADA</item>
 
         <item name="tabTextColor">?android:textColorSecondary</item>
         <item name="tabSelectedTextColor">?android:textColorPrimary</item>
@@ -252,11 +382,16 @@
         <item name="colorPrimaryDark">@color/black</item>
         <item name="colorAccent">@color/white</item>
         <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryInverse">#5E5E5E</item>
         <item name="colorSecondary">@color/white</item>
         <item name="colorOnSecondary">@color/black</item>
+        <item name="colorTertiary">#C6C6C6</item>
+        <item name="colorOnTertiary">@color/black</item>
+        <item name="colorTertiaryContainer">#2E2E2E</item>
+        <item name="colorOnTertiaryContainer">@color/white</item>
         <item name="colorMaterial100">@color/fab_color_progress</item>
         <item name="colorMaterial300">@color/material_light_black</item>
-        <!-- AMOLED: black window and bars, near-black cards -->
+        <!-- AMOLED: black window, near-black pills and cards -->
         <item name="android:colorBackground">@color/black</item>
         <item name="colorSurface">@color/black</item>
         <item name="colorOnSurface">@color/white</item>
@@ -265,22 +400,35 @@
         <item name="colorOnPrimaryContainer">@color/white</item>
         <item name="colorSecondaryContainer">#2E2E2E</item>
         <item name="colorOnSecondaryContainer">@color/white</item>
+        <item name="colorSurfaceDim">@color/black</item>
+        <item name="colorSurfaceBright">#2A2A2A</item>
+        <item name="colorSurfaceContainerLowest">@color/black</item>
         <item name="colorSurfaceContainerLow">#0A0A0A</item>
         <item name="colorSurfaceContainer">#141414</item>
         <item name="colorSurfaceContainerHigh">#1E1E1E</item>
         <item name="colorSurfaceContainerHighest">#282828</item>
+        <item name="colorSurfaceVariant">#282828</item>
         <item name="colorOnSurfaceVariant">#BDBDBD</item>
+        <item name="colorSurfaceInverse">#E6E6E6</item>
+        <item name="colorOnSurfaceInverse">#1B1B1B</item>
         <item name="colorOutline">#757575</item>
         <item name="colorOutlineVariant">#333333</item>
 
         <item name="android:textColorLink">?attr/accentOrTextSecondary</item>
         <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
-        <item name="fabColorBackground">@color/material_light_black</item>
-        <item name="fabColorIcon">@color/white</item>
-        <item name="bottomBarColor">@color/material_light_black</item>
+        <item name="fabColorBackground">@color/white</item>
+        <item name="fabColorIcon">@color/black</item>
+        <item name="fabColorBackgroundActive">@color/m3_error_container</item>
+        <item name="fabColorIconActive">@color/m3_on_error_container</item>
+        <item name="bottomBarColor">#1E1E1E</item>
+        <item name="bottomBarTextColor">@color/white</item>
         <item name="selectedColorPrimary">@color/white</item>
         <item name="whiteOrTextPrimary">@color/white</item>
         <item name="itemShapeFillColor">#616161</item>
+        <item name="prefBadgeColor">#2E2E2E</item>
+        <item name="prefBadgeIconColor">@color/white</item>
+        <item name="tabSelectedTextColor">@color/white</item>
+        <item name="segmentSelectedColor">#3A3A3A</item>
 
         <item name="accentOrTextSecondary">?android:textColorSecondary</item>
         <item name="accentOrTextPrimary">?android:textColorPrimary</item>
@@ -293,8 +441,13 @@
         <item name="colorPrimaryDark">@color/material_light_white</item>
         <item name="colorAccent">@color/black</item>
         <item name="colorOnPrimary">@color/black</item>
+        <item name="colorPrimaryInverse">#C6C6C6</item>
         <item name="colorSecondary">@color/black</item>
         <item name="colorOnSecondary">@color/white</item>
+        <item name="colorTertiary">#3B3B3B</item>
+        <item name="colorOnTertiary">@color/white</item>
+        <item name="colorTertiaryContainer">#E3E3E3</item>
+        <item name="colorOnTertiaryContainer">@color/black</item>
         <item name="colorMaterial100">@color/fab_color_progress</item>
         <item name="colorMaterial300">@color/white</item>
         <item name="android:colorBackground">@color/white</item>
@@ -305,20 +458,32 @@
         <item name="colorOnPrimaryContainer">@color/black</item>
         <item name="colorSecondaryContainer">#E3E3E3</item>
         <item name="colorOnSecondaryContainer">@color/black</item>
+        <item name="colorSurfaceDim">#DADADA</item>
+        <item name="colorSurfaceBright">@color/white</item>
+        <item name="colorSurfaceContainerLowest">@color/white</item>
         <item name="colorSurfaceContainerLow">#F7F7F7</item>
         <item name="colorSurfaceContainer">#F1F1F1</item>
         <item name="colorSurfaceContainerHigh">#EBEBEB</item>
         <item name="colorSurfaceContainerHighest">#E3E3E3</item>
+        <item name="colorSurfaceVariant">#E3E3E3</item>
         <item name="colorOnSurfaceVariant">#474747</item>
+        <item name="colorSurfaceInverse">#303030</item>
+        <item name="colorOnSurfaceInverse">#F1F1F1</item>
         <item name="colorOutline">#777777</item>
         <item name="colorOutlineVariant">#D6D6D6</item>
 
-        <item name="actionBarTheme">@style/ThemeOverlay.AppCompat.ActionBar</item>
+        <item name="actionBarTheme">@style/ThemeOverlay.SagerNet.TopBar</item>
         <item name="selectedColorPrimary">@color/black</item>
         <item name="whiteOrTextPrimary">?android:textColorPrimary</item>
-        <item name="fabColorBackground">@color/white</item>
-        <item name="fabColorIcon">?android:textColorPrimary</item>
-        <item name="bottomBarColor">@color/white</item>
+        <item name="fabColorBackground">#1B1B1B</item>
+        <item name="fabColorIcon">@color/white</item>
+        <item name="fabColorBackgroundActive">@color/m3_error_container</item>
+        <item name="fabColorIconActive">@color/m3_on_error_container</item>
+        <item name="bottomBarColor">#EBEBEB</item>
+        <item name="bottomBarTextColor">#1B1B1B</item>
+        <item name="prefBadgeColor">#1B1B1B</item>
+        <item name="prefBadgeIconColor">@color/white</item>
+        <item name="segmentSelectedColor">#DADADA</item>
 
         <item name="tabTextColor">?android:textColorSecondary</item>
         <item name="tabSelectedTextColor">?android:textColorPrimary</item>
@@ -341,21 +506,32 @@
         <item name="colorPrimaryDark">@color/m3_reneko_primary_dark</item>
         <item name="colorAccent">@color/m3_reneko_primary</item>
         <item name="colorOnPrimary">@color/m3_reneko_on_primary</item>
-        <item name="colorSecondary">@color/m3_reneko_primary</item>
-        <item name="colorOnSecondary">@color/m3_reneko_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_reneko_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_reneko_secondary</item>
+        <item name="colorOnSecondary">@color/m3_reneko_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_reneko_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_reneko_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_reneko_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_reneko_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_reneko_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_reneko_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_reneko_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_reneko_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_reneko_surface</item>
         <item name="colorSurface">@color/m3_reneko_surface</item>
         <item name="colorOnSurface">@color/m3_reneko_on_surface</item>
         <item name="colorOnBackground">@color/m3_reneko_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_reneko_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_reneko_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_reneko_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_reneko_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_reneko_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_reneko_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_reneko_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_reneko_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_reneko_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_reneko_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_reneko_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_reneko_outline</item>
         <item name="colorOutlineVariant">@color/m3_reneko_outline_variant</item>
         <item name="colorMaterial100">@color/m3_reneko_primary</item>
@@ -366,21 +542,32 @@
         <item name="colorPrimaryDark">@color/m3_red_primary_dark</item>
         <item name="colorAccent">@color/m3_red_primary</item>
         <item name="colorOnPrimary">@color/m3_red_on_primary</item>
-        <item name="colorSecondary">@color/m3_red_primary</item>
-        <item name="colorOnSecondary">@color/m3_red_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_red_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_red_secondary</item>
+        <item name="colorOnSecondary">@color/m3_red_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_red_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_red_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_red_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_red_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_red_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_red_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_red_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_red_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_red_surface</item>
         <item name="colorSurface">@color/m3_red_surface</item>
         <item name="colorOnSurface">@color/m3_red_on_surface</item>
         <item name="colorOnBackground">@color/m3_red_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_red_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_red_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_red_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_red_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_red_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_red_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_red_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_red_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_red_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_red_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_red_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_red_outline</item>
         <item name="colorOutlineVariant">@color/m3_red_outline_variant</item>
         <item name="colorMaterial100">@color/m3_red_primary</item>
@@ -391,21 +578,32 @@
         <item name="colorPrimaryDark">@color/m3_purple_primary_dark</item>
         <item name="colorAccent">@color/m3_purple_primary</item>
         <item name="colorOnPrimary">@color/m3_purple_on_primary</item>
-        <item name="colorSecondary">@color/m3_purple_primary</item>
-        <item name="colorOnSecondary">@color/m3_purple_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_purple_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_purple_secondary</item>
+        <item name="colorOnSecondary">@color/m3_purple_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_purple_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_purple_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_purple_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_purple_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_purple_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_purple_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_purple_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_purple_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_purple_surface</item>
         <item name="colorSurface">@color/m3_purple_surface</item>
         <item name="colorOnSurface">@color/m3_purple_on_surface</item>
         <item name="colorOnBackground">@color/m3_purple_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_purple_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_purple_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_purple_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_purple_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_purple_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_purple_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_purple_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_purple_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_purple_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_purple_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_purple_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_purple_outline</item>
         <item name="colorOutlineVariant">@color/m3_purple_outline_variant</item>
         <item name="colorMaterial100">@color/m3_purple_primary</item>
@@ -416,21 +614,32 @@
         <item name="colorPrimaryDark">@color/m3_deep_purple_primary_dark</item>
         <item name="colorAccent">@color/m3_deep_purple_primary</item>
         <item name="colorOnPrimary">@color/m3_deep_purple_on_primary</item>
-        <item name="colorSecondary">@color/m3_deep_purple_primary</item>
-        <item name="colorOnSecondary">@color/m3_deep_purple_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_deep_purple_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_deep_purple_secondary</item>
+        <item name="colorOnSecondary">@color/m3_deep_purple_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_deep_purple_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_deep_purple_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_deep_purple_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_deep_purple_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_deep_purple_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_deep_purple_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_deep_purple_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_deep_purple_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_deep_purple_surface</item>
         <item name="colorSurface">@color/m3_deep_purple_surface</item>
         <item name="colorOnSurface">@color/m3_deep_purple_on_surface</item>
         <item name="colorOnBackground">@color/m3_deep_purple_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_deep_purple_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_deep_purple_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_deep_purple_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_deep_purple_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_deep_purple_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_deep_purple_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_deep_purple_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_deep_purple_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_deep_purple_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_deep_purple_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_deep_purple_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_deep_purple_outline</item>
         <item name="colorOutlineVariant">@color/m3_deep_purple_outline_variant</item>
         <item name="colorMaterial100">@color/m3_deep_purple_primary</item>
@@ -441,21 +650,32 @@
         <item name="colorPrimaryDark">@color/m3_indigo_primary_dark</item>
         <item name="colorAccent">@color/m3_indigo_primary</item>
         <item name="colorOnPrimary">@color/m3_indigo_on_primary</item>
-        <item name="colorSecondary">@color/m3_indigo_primary</item>
-        <item name="colorOnSecondary">@color/m3_indigo_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_indigo_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_indigo_secondary</item>
+        <item name="colorOnSecondary">@color/m3_indigo_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_indigo_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_indigo_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_indigo_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_indigo_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_indigo_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_indigo_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_indigo_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_indigo_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_indigo_surface</item>
         <item name="colorSurface">@color/m3_indigo_surface</item>
         <item name="colorOnSurface">@color/m3_indigo_on_surface</item>
         <item name="colorOnBackground">@color/m3_indigo_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_indigo_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_indigo_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_indigo_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_indigo_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_indigo_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_indigo_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_indigo_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_indigo_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_indigo_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_indigo_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_indigo_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_indigo_outline</item>
         <item name="colorOutlineVariant">@color/m3_indigo_outline_variant</item>
         <item name="colorMaterial100">@color/m3_indigo_primary</item>
@@ -466,21 +686,32 @@
         <item name="colorPrimaryDark">@color/m3_blue_primary_dark</item>
         <item name="colorAccent">@color/m3_blue_primary</item>
         <item name="colorOnPrimary">@color/m3_blue_on_primary</item>
-        <item name="colorSecondary">@color/m3_blue_primary</item>
-        <item name="colorOnSecondary">@color/m3_blue_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_blue_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_blue_secondary</item>
+        <item name="colorOnSecondary">@color/m3_blue_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_blue_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_blue_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_blue_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_blue_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_blue_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_blue_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_blue_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_blue_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_blue_surface</item>
         <item name="colorSurface">@color/m3_blue_surface</item>
         <item name="colorOnSurface">@color/m3_blue_on_surface</item>
         <item name="colorOnBackground">@color/m3_blue_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_blue_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_blue_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_blue_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_blue_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_blue_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_blue_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_blue_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_blue_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_blue_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_blue_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_blue_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_blue_outline</item>
         <item name="colorOutlineVariant">@color/m3_blue_outline_variant</item>
         <item name="colorMaterial100">@color/m3_blue_primary</item>
@@ -491,21 +722,32 @@
         <item name="colorPrimaryDark">@color/m3_light_blue_primary_dark</item>
         <item name="colorAccent">@color/m3_light_blue_primary</item>
         <item name="colorOnPrimary">@color/m3_light_blue_on_primary</item>
-        <item name="colorSecondary">@color/m3_light_blue_primary</item>
-        <item name="colorOnSecondary">@color/m3_light_blue_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_light_blue_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_light_blue_secondary</item>
+        <item name="colorOnSecondary">@color/m3_light_blue_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_light_blue_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_light_blue_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_light_blue_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_light_blue_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_light_blue_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_light_blue_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_light_blue_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_light_blue_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_light_blue_surface</item>
         <item name="colorSurface">@color/m3_light_blue_surface</item>
         <item name="colorOnSurface">@color/m3_light_blue_on_surface</item>
         <item name="colorOnBackground">@color/m3_light_blue_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_light_blue_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_light_blue_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_light_blue_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_light_blue_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_light_blue_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_light_blue_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_light_blue_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_light_blue_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_light_blue_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_light_blue_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_light_blue_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_light_blue_outline</item>
         <item name="colorOutlineVariant">@color/m3_light_blue_outline_variant</item>
         <item name="colorMaterial100">@color/m3_light_blue_primary</item>
@@ -516,21 +758,32 @@
         <item name="colorPrimaryDark">@color/m3_cyan_primary_dark</item>
         <item name="colorAccent">@color/m3_cyan_primary</item>
         <item name="colorOnPrimary">@color/m3_cyan_on_primary</item>
-        <item name="colorSecondary">@color/m3_cyan_primary</item>
-        <item name="colorOnSecondary">@color/m3_cyan_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_cyan_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_cyan_secondary</item>
+        <item name="colorOnSecondary">@color/m3_cyan_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_cyan_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_cyan_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_cyan_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_cyan_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_cyan_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_cyan_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_cyan_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_cyan_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_cyan_surface</item>
         <item name="colorSurface">@color/m3_cyan_surface</item>
         <item name="colorOnSurface">@color/m3_cyan_on_surface</item>
         <item name="colorOnBackground">@color/m3_cyan_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_cyan_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_cyan_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_cyan_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_cyan_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_cyan_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_cyan_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_cyan_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_cyan_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_cyan_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_cyan_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_cyan_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_cyan_outline</item>
         <item name="colorOutlineVariant">@color/m3_cyan_outline_variant</item>
         <item name="colorMaterial100">@color/m3_cyan_primary</item>
@@ -541,21 +794,32 @@
         <item name="colorPrimaryDark">@color/m3_teal_primary_dark</item>
         <item name="colorAccent">@color/m3_teal_primary</item>
         <item name="colorOnPrimary">@color/m3_teal_on_primary</item>
-        <item name="colorSecondary">@color/m3_teal_primary</item>
-        <item name="colorOnSecondary">@color/m3_teal_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_teal_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_teal_secondary</item>
+        <item name="colorOnSecondary">@color/m3_teal_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_teal_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_teal_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_teal_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_teal_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_teal_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_teal_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_teal_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_teal_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_teal_surface</item>
         <item name="colorSurface">@color/m3_teal_surface</item>
         <item name="colorOnSurface">@color/m3_teal_on_surface</item>
         <item name="colorOnBackground">@color/m3_teal_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_teal_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_teal_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_teal_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_teal_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_teal_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_teal_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_teal_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_teal_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_teal_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_teal_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_teal_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_teal_outline</item>
         <item name="colorOutlineVariant">@color/m3_teal_outline_variant</item>
         <item name="colorMaterial100">@color/m3_teal_primary</item>
@@ -566,21 +830,32 @@
         <item name="colorPrimaryDark">@color/m3_green_primary_dark</item>
         <item name="colorAccent">@color/m3_green_primary</item>
         <item name="colorOnPrimary">@color/m3_green_on_primary</item>
-        <item name="colorSecondary">@color/m3_green_primary</item>
-        <item name="colorOnSecondary">@color/m3_green_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_green_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_green_secondary</item>
+        <item name="colorOnSecondary">@color/m3_green_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_green_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_green_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_green_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_green_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_green_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_green_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_green_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_green_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_green_surface</item>
         <item name="colorSurface">@color/m3_green_surface</item>
         <item name="colorOnSurface">@color/m3_green_on_surface</item>
         <item name="colorOnBackground">@color/m3_green_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_green_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_green_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_green_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_green_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_green_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_green_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_green_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_green_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_green_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_green_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_green_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_green_outline</item>
         <item name="colorOutlineVariant">@color/m3_green_outline_variant</item>
         <item name="colorMaterial100">@color/m3_green_primary</item>
@@ -591,21 +866,32 @@
         <item name="colorPrimaryDark">@color/m3_light_green_primary_dark</item>
         <item name="colorAccent">@color/m3_light_green_primary</item>
         <item name="colorOnPrimary">@color/m3_light_green_on_primary</item>
-        <item name="colorSecondary">@color/m3_light_green_primary</item>
-        <item name="colorOnSecondary">@color/m3_light_green_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_light_green_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_light_green_secondary</item>
+        <item name="colorOnSecondary">@color/m3_light_green_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_light_green_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_light_green_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_light_green_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_light_green_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_light_green_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_light_green_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_light_green_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_light_green_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_light_green_surface</item>
         <item name="colorSurface">@color/m3_light_green_surface</item>
         <item name="colorOnSurface">@color/m3_light_green_on_surface</item>
         <item name="colorOnBackground">@color/m3_light_green_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_light_green_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_light_green_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_light_green_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_light_green_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_light_green_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_light_green_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_light_green_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_light_green_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_light_green_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_light_green_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_light_green_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_light_green_outline</item>
         <item name="colorOutlineVariant">@color/m3_light_green_outline_variant</item>
         <item name="colorMaterial100">@color/m3_light_green_primary</item>
@@ -616,21 +902,32 @@
         <item name="colorPrimaryDark">@color/m3_lime_primary_dark</item>
         <item name="colorAccent">@color/m3_lime_primary</item>
         <item name="colorOnPrimary">@color/m3_lime_on_primary</item>
-        <item name="colorSecondary">@color/m3_lime_primary</item>
-        <item name="colorOnSecondary">@color/m3_lime_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_lime_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_lime_secondary</item>
+        <item name="colorOnSecondary">@color/m3_lime_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_lime_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_lime_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_lime_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_lime_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_lime_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_lime_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_lime_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_lime_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_lime_surface</item>
         <item name="colorSurface">@color/m3_lime_surface</item>
         <item name="colorOnSurface">@color/m3_lime_on_surface</item>
         <item name="colorOnBackground">@color/m3_lime_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_lime_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_lime_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_lime_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_lime_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_lime_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_lime_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_lime_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_lime_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_lime_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_lime_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_lime_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_lime_outline</item>
         <item name="colorOutlineVariant">@color/m3_lime_outline_variant</item>
         <item name="colorMaterial100">@color/m3_lime_primary</item>
@@ -641,21 +938,32 @@
         <item name="colorPrimaryDark">@color/m3_yellow_primary_dark</item>
         <item name="colorAccent">@color/m3_yellow_primary</item>
         <item name="colorOnPrimary">@color/m3_yellow_on_primary</item>
-        <item name="colorSecondary">@color/m3_yellow_primary</item>
-        <item name="colorOnSecondary">@color/m3_yellow_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_yellow_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_yellow_secondary</item>
+        <item name="colorOnSecondary">@color/m3_yellow_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_yellow_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_yellow_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_yellow_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_yellow_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_yellow_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_yellow_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_yellow_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_yellow_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_yellow_surface</item>
         <item name="colorSurface">@color/m3_yellow_surface</item>
         <item name="colorOnSurface">@color/m3_yellow_on_surface</item>
         <item name="colorOnBackground">@color/m3_yellow_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_yellow_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_yellow_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_yellow_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_yellow_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_yellow_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_yellow_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_yellow_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_yellow_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_yellow_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_yellow_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_yellow_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_yellow_outline</item>
         <item name="colorOutlineVariant">@color/m3_yellow_outline_variant</item>
         <item name="colorMaterial100">@color/m3_yellow_primary</item>
@@ -666,21 +974,32 @@
         <item name="colorPrimaryDark">@color/m3_amber_primary_dark</item>
         <item name="colorAccent">@color/m3_amber_primary</item>
         <item name="colorOnPrimary">@color/m3_amber_on_primary</item>
-        <item name="colorSecondary">@color/m3_amber_primary</item>
-        <item name="colorOnSecondary">@color/m3_amber_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_amber_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_amber_secondary</item>
+        <item name="colorOnSecondary">@color/m3_amber_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_amber_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_amber_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_amber_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_amber_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_amber_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_amber_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_amber_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_amber_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_amber_surface</item>
         <item name="colorSurface">@color/m3_amber_surface</item>
         <item name="colorOnSurface">@color/m3_amber_on_surface</item>
         <item name="colorOnBackground">@color/m3_amber_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_amber_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_amber_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_amber_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_amber_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_amber_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_amber_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_amber_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_amber_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_amber_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_amber_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_amber_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_amber_outline</item>
         <item name="colorOutlineVariant">@color/m3_amber_outline_variant</item>
         <item name="colorMaterial100">@color/m3_amber_primary</item>
@@ -691,21 +1010,32 @@
         <item name="colorPrimaryDark">@color/m3_orange_primary_dark</item>
         <item name="colorAccent">@color/m3_orange_primary</item>
         <item name="colorOnPrimary">@color/m3_orange_on_primary</item>
-        <item name="colorSecondary">@color/m3_orange_primary</item>
-        <item name="colorOnSecondary">@color/m3_orange_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_orange_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_orange_secondary</item>
+        <item name="colorOnSecondary">@color/m3_orange_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_orange_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_orange_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_orange_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_orange_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_orange_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_orange_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_orange_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_orange_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_orange_surface</item>
         <item name="colorSurface">@color/m3_orange_surface</item>
         <item name="colorOnSurface">@color/m3_orange_on_surface</item>
         <item name="colorOnBackground">@color/m3_orange_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_orange_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_orange_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_orange_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_orange_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_orange_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_orange_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_orange_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_orange_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_orange_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_orange_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_orange_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_orange_outline</item>
         <item name="colorOutlineVariant">@color/m3_orange_outline_variant</item>
         <item name="colorMaterial100">@color/m3_orange_primary</item>
@@ -716,21 +1046,32 @@
         <item name="colorPrimaryDark">@color/m3_deep_orange_primary_dark</item>
         <item name="colorAccent">@color/m3_deep_orange_primary</item>
         <item name="colorOnPrimary">@color/m3_deep_orange_on_primary</item>
-        <item name="colorSecondary">@color/m3_deep_orange_primary</item>
-        <item name="colorOnSecondary">@color/m3_deep_orange_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_deep_orange_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_deep_orange_secondary</item>
+        <item name="colorOnSecondary">@color/m3_deep_orange_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_deep_orange_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_deep_orange_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_deep_orange_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_deep_orange_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_deep_orange_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_deep_orange_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_deep_orange_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_deep_orange_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_deep_orange_surface</item>
         <item name="colorSurface">@color/m3_deep_orange_surface</item>
         <item name="colorOnSurface">@color/m3_deep_orange_on_surface</item>
         <item name="colorOnBackground">@color/m3_deep_orange_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_deep_orange_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_deep_orange_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_deep_orange_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_deep_orange_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_deep_orange_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_deep_orange_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_deep_orange_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_deep_orange_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_deep_orange_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_deep_orange_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_deep_orange_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_deep_orange_outline</item>
         <item name="colorOutlineVariant">@color/m3_deep_orange_outline_variant</item>
         <item name="colorMaterial100">@color/m3_deep_orange_primary</item>
@@ -741,21 +1082,32 @@
         <item name="colorPrimaryDark">@color/m3_brown_primary_dark</item>
         <item name="colorAccent">@color/m3_brown_primary</item>
         <item name="colorOnPrimary">@color/m3_brown_on_primary</item>
-        <item name="colorSecondary">@color/m3_brown_primary</item>
-        <item name="colorOnSecondary">@color/m3_brown_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_brown_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_brown_secondary</item>
+        <item name="colorOnSecondary">@color/m3_brown_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_brown_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_brown_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_brown_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_brown_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_brown_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_brown_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_brown_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_brown_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_brown_surface</item>
         <item name="colorSurface">@color/m3_brown_surface</item>
         <item name="colorOnSurface">@color/m3_brown_on_surface</item>
         <item name="colorOnBackground">@color/m3_brown_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_brown_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_brown_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_brown_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_brown_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_brown_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_brown_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_brown_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_brown_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_brown_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_brown_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_brown_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_brown_outline</item>
         <item name="colorOutlineVariant">@color/m3_brown_outline_variant</item>
         <item name="colorMaterial100">@color/m3_brown_primary</item>
@@ -766,21 +1118,32 @@
         <item name="colorPrimaryDark">@color/m3_grey_primary_dark</item>
         <item name="colorAccent">@color/m3_grey_primary</item>
         <item name="colorOnPrimary">@color/m3_grey_on_primary</item>
-        <item name="colorSecondary">@color/m3_grey_primary</item>
-        <item name="colorOnSecondary">@color/m3_grey_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_grey_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_grey_secondary</item>
+        <item name="colorOnSecondary">@color/m3_grey_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_grey_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_grey_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_grey_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_grey_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_grey_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_grey_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_grey_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_grey_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_grey_surface</item>
         <item name="colorSurface">@color/m3_grey_surface</item>
         <item name="colorOnSurface">@color/m3_grey_on_surface</item>
         <item name="colorOnBackground">@color/m3_grey_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_grey_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_grey_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_grey_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_grey_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_grey_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_grey_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_grey_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_grey_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_grey_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_grey_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_grey_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_grey_outline</item>
         <item name="colorOutlineVariant">@color/m3_grey_outline_variant</item>
         <item name="colorMaterial100">@color/m3_grey_primary</item>
@@ -791,21 +1154,32 @@
         <item name="colorPrimaryDark">@color/m3_blue_grey_primary_dark</item>
         <item name="colorAccent">@color/m3_blue_grey_primary</item>
         <item name="colorOnPrimary">@color/m3_blue_grey_on_primary</item>
-        <item name="colorSecondary">@color/m3_blue_grey_primary</item>
-        <item name="colorOnSecondary">@color/m3_blue_grey_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_blue_grey_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_blue_grey_secondary</item>
+        <item name="colorOnSecondary">@color/m3_blue_grey_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_blue_grey_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_blue_grey_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_blue_grey_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_blue_grey_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_blue_grey_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_blue_grey_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_blue_grey_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_blue_grey_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_blue_grey_surface</item>
         <item name="colorSurface">@color/m3_blue_grey_surface</item>
         <item name="colorOnSurface">@color/m3_blue_grey_on_surface</item>
         <item name="colorOnBackground">@color/m3_blue_grey_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_blue_grey_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_blue_grey_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_blue_grey_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_blue_grey_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_blue_grey_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_blue_grey_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_blue_grey_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_blue_grey_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_blue_grey_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_blue_grey_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_blue_grey_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_blue_grey_outline</item>
         <item name="colorOutlineVariant">@color/m3_blue_grey_outline_variant</item>
         <item name="colorMaterial100">@color/m3_blue_grey_primary</item>
@@ -816,21 +1190,32 @@
         <item name="colorPrimaryDark">@color/m3_reneko_primary_dark</item>
         <item name="colorAccent">@color/m3_reneko_primary</item>
         <item name="colorOnPrimary">@color/m3_reneko_on_primary</item>
-        <item name="colorSecondary">@color/m3_reneko_primary</item>
-        <item name="colorOnSecondary">@color/m3_reneko_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_reneko_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_reneko_secondary</item>
+        <item name="colorOnSecondary">@color/m3_reneko_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_reneko_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_reneko_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_reneko_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_reneko_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_reneko_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_reneko_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_reneko_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_reneko_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_reneko_surface</item>
         <item name="colorSurface">@color/m3_reneko_surface</item>
         <item name="colorOnSurface">@color/m3_reneko_on_surface</item>
         <item name="colorOnBackground">@color/m3_reneko_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_reneko_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_reneko_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_reneko_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_reneko_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_reneko_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_reneko_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_reneko_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_reneko_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_reneko_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_reneko_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_reneko_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_reneko_outline</item>
         <item name="colorOutlineVariant">@color/m3_reneko_outline_variant</item>
         <item name="colorMaterial100">@color/m3_reneko_primary</item>
@@ -841,21 +1226,32 @@
         <item name="colorPrimaryDark">@color/m3_red_primary_dark</item>
         <item name="colorAccent">@color/m3_red_primary</item>
         <item name="colorOnPrimary">@color/m3_red_on_primary</item>
-        <item name="colorSecondary">@color/m3_red_primary</item>
-        <item name="colorOnSecondary">@color/m3_red_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_red_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_red_secondary</item>
+        <item name="colorOnSecondary">@color/m3_red_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_red_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_red_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_red_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_red_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_red_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_red_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_red_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_red_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_red_surface</item>
         <item name="colorSurface">@color/m3_red_surface</item>
         <item name="colorOnSurface">@color/m3_red_on_surface</item>
         <item name="colorOnBackground">@color/m3_red_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_red_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_red_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_red_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_red_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_red_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_red_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_red_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_red_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_red_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_red_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_red_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_red_outline</item>
         <item name="colorOutlineVariant">@color/m3_red_outline_variant</item>
         <item name="colorMaterial100">@color/m3_red_primary</item>
@@ -866,21 +1262,32 @@
         <item name="colorPrimaryDark">@color/m3_purple_primary_dark</item>
         <item name="colorAccent">@color/m3_purple_primary</item>
         <item name="colorOnPrimary">@color/m3_purple_on_primary</item>
-        <item name="colorSecondary">@color/m3_purple_primary</item>
-        <item name="colorOnSecondary">@color/m3_purple_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_purple_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_purple_secondary</item>
+        <item name="colorOnSecondary">@color/m3_purple_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_purple_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_purple_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_purple_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_purple_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_purple_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_purple_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_purple_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_purple_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_purple_surface</item>
         <item name="colorSurface">@color/m3_purple_surface</item>
         <item name="colorOnSurface">@color/m3_purple_on_surface</item>
         <item name="colorOnBackground">@color/m3_purple_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_purple_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_purple_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_purple_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_purple_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_purple_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_purple_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_purple_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_purple_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_purple_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_purple_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_purple_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_purple_outline</item>
         <item name="colorOutlineVariant">@color/m3_purple_outline_variant</item>
         <item name="colorMaterial100">@color/m3_purple_primary</item>
@@ -891,21 +1298,32 @@
         <item name="colorPrimaryDark">@color/m3_deep_purple_primary_dark</item>
         <item name="colorAccent">@color/m3_deep_purple_primary</item>
         <item name="colorOnPrimary">@color/m3_deep_purple_on_primary</item>
-        <item name="colorSecondary">@color/m3_deep_purple_primary</item>
-        <item name="colorOnSecondary">@color/m3_deep_purple_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_deep_purple_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_deep_purple_secondary</item>
+        <item name="colorOnSecondary">@color/m3_deep_purple_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_deep_purple_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_deep_purple_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_deep_purple_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_deep_purple_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_deep_purple_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_deep_purple_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_deep_purple_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_deep_purple_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_deep_purple_surface</item>
         <item name="colorSurface">@color/m3_deep_purple_surface</item>
         <item name="colorOnSurface">@color/m3_deep_purple_on_surface</item>
         <item name="colorOnBackground">@color/m3_deep_purple_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_deep_purple_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_deep_purple_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_deep_purple_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_deep_purple_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_deep_purple_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_deep_purple_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_deep_purple_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_deep_purple_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_deep_purple_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_deep_purple_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_deep_purple_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_deep_purple_outline</item>
         <item name="colorOutlineVariant">@color/m3_deep_purple_outline_variant</item>
         <item name="colorMaterial100">@color/m3_deep_purple_primary</item>
@@ -916,21 +1334,32 @@
         <item name="colorPrimaryDark">@color/m3_indigo_primary_dark</item>
         <item name="colorAccent">@color/m3_indigo_primary</item>
         <item name="colorOnPrimary">@color/m3_indigo_on_primary</item>
-        <item name="colorSecondary">@color/m3_indigo_primary</item>
-        <item name="colorOnSecondary">@color/m3_indigo_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_indigo_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_indigo_secondary</item>
+        <item name="colorOnSecondary">@color/m3_indigo_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_indigo_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_indigo_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_indigo_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_indigo_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_indigo_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_indigo_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_indigo_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_indigo_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_indigo_surface</item>
         <item name="colorSurface">@color/m3_indigo_surface</item>
         <item name="colorOnSurface">@color/m3_indigo_on_surface</item>
         <item name="colorOnBackground">@color/m3_indigo_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_indigo_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_indigo_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_indigo_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_indigo_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_indigo_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_indigo_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_indigo_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_indigo_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_indigo_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_indigo_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_indigo_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_indigo_outline</item>
         <item name="colorOutlineVariant">@color/m3_indigo_outline_variant</item>
         <item name="colorMaterial100">@color/m3_indigo_primary</item>
@@ -941,21 +1370,32 @@
         <item name="colorPrimaryDark">@color/m3_blue_primary_dark</item>
         <item name="colorAccent">@color/m3_blue_primary</item>
         <item name="colorOnPrimary">@color/m3_blue_on_primary</item>
-        <item name="colorSecondary">@color/m3_blue_primary</item>
-        <item name="colorOnSecondary">@color/m3_blue_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_blue_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_blue_secondary</item>
+        <item name="colorOnSecondary">@color/m3_blue_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_blue_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_blue_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_blue_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_blue_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_blue_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_blue_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_blue_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_blue_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_blue_surface</item>
         <item name="colorSurface">@color/m3_blue_surface</item>
         <item name="colorOnSurface">@color/m3_blue_on_surface</item>
         <item name="colorOnBackground">@color/m3_blue_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_blue_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_blue_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_blue_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_blue_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_blue_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_blue_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_blue_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_blue_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_blue_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_blue_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_blue_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_blue_outline</item>
         <item name="colorOutlineVariant">@color/m3_blue_outline_variant</item>
         <item name="colorMaterial100">@color/m3_blue_primary</item>
@@ -966,21 +1406,32 @@
         <item name="colorPrimaryDark">@color/m3_light_blue_primary_dark</item>
         <item name="colorAccent">@color/m3_light_blue_primary</item>
         <item name="colorOnPrimary">@color/m3_light_blue_on_primary</item>
-        <item name="colorSecondary">@color/m3_light_blue_primary</item>
-        <item name="colorOnSecondary">@color/m3_light_blue_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_light_blue_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_light_blue_secondary</item>
+        <item name="colorOnSecondary">@color/m3_light_blue_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_light_blue_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_light_blue_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_light_blue_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_light_blue_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_light_blue_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_light_blue_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_light_blue_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_light_blue_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_light_blue_surface</item>
         <item name="colorSurface">@color/m3_light_blue_surface</item>
         <item name="colorOnSurface">@color/m3_light_blue_on_surface</item>
         <item name="colorOnBackground">@color/m3_light_blue_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_light_blue_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_light_blue_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_light_blue_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_light_blue_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_light_blue_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_light_blue_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_light_blue_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_light_blue_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_light_blue_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_light_blue_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_light_blue_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_light_blue_outline</item>
         <item name="colorOutlineVariant">@color/m3_light_blue_outline_variant</item>
         <item name="colorMaterial100">@color/m3_light_blue_primary</item>
@@ -991,21 +1442,32 @@
         <item name="colorPrimaryDark">@color/m3_cyan_primary_dark</item>
         <item name="colorAccent">@color/m3_cyan_primary</item>
         <item name="colorOnPrimary">@color/m3_cyan_on_primary</item>
-        <item name="colorSecondary">@color/m3_cyan_primary</item>
-        <item name="colorOnSecondary">@color/m3_cyan_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_cyan_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_cyan_secondary</item>
+        <item name="colorOnSecondary">@color/m3_cyan_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_cyan_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_cyan_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_cyan_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_cyan_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_cyan_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_cyan_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_cyan_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_cyan_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_cyan_surface</item>
         <item name="colorSurface">@color/m3_cyan_surface</item>
         <item name="colorOnSurface">@color/m3_cyan_on_surface</item>
         <item name="colorOnBackground">@color/m3_cyan_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_cyan_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_cyan_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_cyan_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_cyan_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_cyan_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_cyan_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_cyan_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_cyan_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_cyan_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_cyan_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_cyan_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_cyan_outline</item>
         <item name="colorOutlineVariant">@color/m3_cyan_outline_variant</item>
         <item name="colorMaterial100">@color/m3_cyan_primary</item>
@@ -1016,21 +1478,32 @@
         <item name="colorPrimaryDark">@color/m3_teal_primary_dark</item>
         <item name="colorAccent">@color/m3_teal_primary</item>
         <item name="colorOnPrimary">@color/m3_teal_on_primary</item>
-        <item name="colorSecondary">@color/m3_teal_primary</item>
-        <item name="colorOnSecondary">@color/m3_teal_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_teal_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_teal_secondary</item>
+        <item name="colorOnSecondary">@color/m3_teal_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_teal_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_teal_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_teal_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_teal_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_teal_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_teal_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_teal_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_teal_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_teal_surface</item>
         <item name="colorSurface">@color/m3_teal_surface</item>
         <item name="colorOnSurface">@color/m3_teal_on_surface</item>
         <item name="colorOnBackground">@color/m3_teal_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_teal_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_teal_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_teal_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_teal_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_teal_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_teal_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_teal_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_teal_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_teal_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_teal_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_teal_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_teal_outline</item>
         <item name="colorOutlineVariant">@color/m3_teal_outline_variant</item>
         <item name="colorMaterial100">@color/m3_teal_primary</item>
@@ -1041,21 +1514,32 @@
         <item name="colorPrimaryDark">@color/m3_green_primary_dark</item>
         <item name="colorAccent">@color/m3_green_primary</item>
         <item name="colorOnPrimary">@color/m3_green_on_primary</item>
-        <item name="colorSecondary">@color/m3_green_primary</item>
-        <item name="colorOnSecondary">@color/m3_green_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_green_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_green_secondary</item>
+        <item name="colorOnSecondary">@color/m3_green_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_green_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_green_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_green_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_green_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_green_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_green_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_green_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_green_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_green_surface</item>
         <item name="colorSurface">@color/m3_green_surface</item>
         <item name="colorOnSurface">@color/m3_green_on_surface</item>
         <item name="colorOnBackground">@color/m3_green_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_green_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_green_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_green_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_green_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_green_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_green_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_green_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_green_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_green_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_green_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_green_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_green_outline</item>
         <item name="colorOutlineVariant">@color/m3_green_outline_variant</item>
         <item name="colorMaterial100">@color/m3_green_primary</item>
@@ -1066,21 +1550,32 @@
         <item name="colorPrimaryDark">@color/m3_light_green_primary_dark</item>
         <item name="colorAccent">@color/m3_light_green_primary</item>
         <item name="colorOnPrimary">@color/m3_light_green_on_primary</item>
-        <item name="colorSecondary">@color/m3_light_green_primary</item>
-        <item name="colorOnSecondary">@color/m3_light_green_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_light_green_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_light_green_secondary</item>
+        <item name="colorOnSecondary">@color/m3_light_green_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_light_green_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_light_green_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_light_green_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_light_green_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_light_green_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_light_green_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_light_green_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_light_green_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_light_green_surface</item>
         <item name="colorSurface">@color/m3_light_green_surface</item>
         <item name="colorOnSurface">@color/m3_light_green_on_surface</item>
         <item name="colorOnBackground">@color/m3_light_green_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_light_green_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_light_green_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_light_green_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_light_green_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_light_green_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_light_green_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_light_green_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_light_green_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_light_green_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_light_green_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_light_green_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_light_green_outline</item>
         <item name="colorOutlineVariant">@color/m3_light_green_outline_variant</item>
         <item name="colorMaterial100">@color/m3_light_green_primary</item>
@@ -1091,21 +1586,32 @@
         <item name="colorPrimaryDark">@color/m3_lime_primary_dark</item>
         <item name="colorAccent">@color/m3_lime_primary</item>
         <item name="colorOnPrimary">@color/m3_lime_on_primary</item>
-        <item name="colorSecondary">@color/m3_lime_primary</item>
-        <item name="colorOnSecondary">@color/m3_lime_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_lime_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_lime_secondary</item>
+        <item name="colorOnSecondary">@color/m3_lime_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_lime_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_lime_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_lime_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_lime_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_lime_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_lime_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_lime_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_lime_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_lime_surface</item>
         <item name="colorSurface">@color/m3_lime_surface</item>
         <item name="colorOnSurface">@color/m3_lime_on_surface</item>
         <item name="colorOnBackground">@color/m3_lime_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_lime_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_lime_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_lime_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_lime_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_lime_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_lime_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_lime_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_lime_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_lime_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_lime_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_lime_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_lime_outline</item>
         <item name="colorOutlineVariant">@color/m3_lime_outline_variant</item>
         <item name="colorMaterial100">@color/m3_lime_primary</item>
@@ -1116,21 +1622,32 @@
         <item name="colorPrimaryDark">@color/m3_yellow_primary_dark</item>
         <item name="colorAccent">@color/m3_yellow_primary</item>
         <item name="colorOnPrimary">@color/m3_yellow_on_primary</item>
-        <item name="colorSecondary">@color/m3_yellow_primary</item>
-        <item name="colorOnSecondary">@color/m3_yellow_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_yellow_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_yellow_secondary</item>
+        <item name="colorOnSecondary">@color/m3_yellow_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_yellow_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_yellow_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_yellow_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_yellow_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_yellow_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_yellow_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_yellow_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_yellow_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_yellow_surface</item>
         <item name="colorSurface">@color/m3_yellow_surface</item>
         <item name="colorOnSurface">@color/m3_yellow_on_surface</item>
         <item name="colorOnBackground">@color/m3_yellow_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_yellow_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_yellow_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_yellow_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_yellow_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_yellow_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_yellow_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_yellow_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_yellow_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_yellow_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_yellow_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_yellow_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_yellow_outline</item>
         <item name="colorOutlineVariant">@color/m3_yellow_outline_variant</item>
         <item name="colorMaterial100">@color/m3_yellow_primary</item>
@@ -1141,21 +1658,32 @@
         <item name="colorPrimaryDark">@color/m3_amber_primary_dark</item>
         <item name="colorAccent">@color/m3_amber_primary</item>
         <item name="colorOnPrimary">@color/m3_amber_on_primary</item>
-        <item name="colorSecondary">@color/m3_amber_primary</item>
-        <item name="colorOnSecondary">@color/m3_amber_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_amber_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_amber_secondary</item>
+        <item name="colorOnSecondary">@color/m3_amber_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_amber_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_amber_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_amber_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_amber_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_amber_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_amber_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_amber_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_amber_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_amber_surface</item>
         <item name="colorSurface">@color/m3_amber_surface</item>
         <item name="colorOnSurface">@color/m3_amber_on_surface</item>
         <item name="colorOnBackground">@color/m3_amber_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_amber_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_amber_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_amber_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_amber_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_amber_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_amber_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_amber_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_amber_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_amber_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_amber_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_amber_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_amber_outline</item>
         <item name="colorOutlineVariant">@color/m3_amber_outline_variant</item>
         <item name="colorMaterial100">@color/m3_amber_primary</item>
@@ -1166,21 +1694,32 @@
         <item name="colorPrimaryDark">@color/m3_orange_primary_dark</item>
         <item name="colorAccent">@color/m3_orange_primary</item>
         <item name="colorOnPrimary">@color/m3_orange_on_primary</item>
-        <item name="colorSecondary">@color/m3_orange_primary</item>
-        <item name="colorOnSecondary">@color/m3_orange_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_orange_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_orange_secondary</item>
+        <item name="colorOnSecondary">@color/m3_orange_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_orange_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_orange_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_orange_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_orange_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_orange_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_orange_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_orange_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_orange_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_orange_surface</item>
         <item name="colorSurface">@color/m3_orange_surface</item>
         <item name="colorOnSurface">@color/m3_orange_on_surface</item>
         <item name="colorOnBackground">@color/m3_orange_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_orange_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_orange_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_orange_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_orange_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_orange_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_orange_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_orange_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_orange_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_orange_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_orange_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_orange_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_orange_outline</item>
         <item name="colorOutlineVariant">@color/m3_orange_outline_variant</item>
         <item name="colorMaterial100">@color/m3_orange_primary</item>
@@ -1191,21 +1730,32 @@
         <item name="colorPrimaryDark">@color/m3_deep_orange_primary_dark</item>
         <item name="colorAccent">@color/m3_deep_orange_primary</item>
         <item name="colorOnPrimary">@color/m3_deep_orange_on_primary</item>
-        <item name="colorSecondary">@color/m3_deep_orange_primary</item>
-        <item name="colorOnSecondary">@color/m3_deep_orange_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_deep_orange_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_deep_orange_secondary</item>
+        <item name="colorOnSecondary">@color/m3_deep_orange_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_deep_orange_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_deep_orange_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_deep_orange_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_deep_orange_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_deep_orange_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_deep_orange_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_deep_orange_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_deep_orange_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_deep_orange_surface</item>
         <item name="colorSurface">@color/m3_deep_orange_surface</item>
         <item name="colorOnSurface">@color/m3_deep_orange_on_surface</item>
         <item name="colorOnBackground">@color/m3_deep_orange_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_deep_orange_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_deep_orange_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_deep_orange_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_deep_orange_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_deep_orange_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_deep_orange_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_deep_orange_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_deep_orange_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_deep_orange_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_deep_orange_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_deep_orange_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_deep_orange_outline</item>
         <item name="colorOutlineVariant">@color/m3_deep_orange_outline_variant</item>
         <item name="colorMaterial100">@color/m3_deep_orange_primary</item>
@@ -1216,21 +1766,32 @@
         <item name="colorPrimaryDark">@color/m3_brown_primary_dark</item>
         <item name="colorAccent">@color/m3_brown_primary</item>
         <item name="colorOnPrimary">@color/m3_brown_on_primary</item>
-        <item name="colorSecondary">@color/m3_brown_primary</item>
-        <item name="colorOnSecondary">@color/m3_brown_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_brown_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_brown_secondary</item>
+        <item name="colorOnSecondary">@color/m3_brown_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_brown_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_brown_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_brown_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_brown_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_brown_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_brown_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_brown_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_brown_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_brown_surface</item>
         <item name="colorSurface">@color/m3_brown_surface</item>
         <item name="colorOnSurface">@color/m3_brown_on_surface</item>
         <item name="colorOnBackground">@color/m3_brown_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_brown_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_brown_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_brown_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_brown_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_brown_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_brown_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_brown_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_brown_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_brown_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_brown_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_brown_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_brown_outline</item>
         <item name="colorOutlineVariant">@color/m3_brown_outline_variant</item>
         <item name="colorMaterial100">@color/m3_brown_primary</item>
@@ -1241,21 +1802,32 @@
         <item name="colorPrimaryDark">@color/m3_grey_primary_dark</item>
         <item name="colorAccent">@color/m3_grey_primary</item>
         <item name="colorOnPrimary">@color/m3_grey_on_primary</item>
-        <item name="colorSecondary">@color/m3_grey_primary</item>
-        <item name="colorOnSecondary">@color/m3_grey_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_grey_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_grey_secondary</item>
+        <item name="colorOnSecondary">@color/m3_grey_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_grey_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_grey_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_grey_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_grey_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_grey_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_grey_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_grey_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_grey_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_grey_surface</item>
         <item name="colorSurface">@color/m3_grey_surface</item>
         <item name="colorOnSurface">@color/m3_grey_on_surface</item>
         <item name="colorOnBackground">@color/m3_grey_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_grey_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_grey_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_grey_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_grey_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_grey_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_grey_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_grey_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_grey_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_grey_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_grey_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_grey_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_grey_outline</item>
         <item name="colorOutlineVariant">@color/m3_grey_outline_variant</item>
         <item name="colorMaterial100">@color/m3_grey_primary</item>
@@ -1266,80 +1838,217 @@
         <item name="colorPrimaryDark">@color/m3_blue_grey_primary_dark</item>
         <item name="colorAccent">@color/m3_blue_grey_primary</item>
         <item name="colorOnPrimary">@color/m3_blue_grey_on_primary</item>
-        <item name="colorSecondary">@color/m3_blue_grey_primary</item>
-        <item name="colorOnSecondary">@color/m3_blue_grey_on_primary</item>
+        <item name="colorPrimaryInverse">@color/m3_blue_grey_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_blue_grey_secondary</item>
+        <item name="colorOnSecondary">@color/m3_blue_grey_on_secondary</item>
         <item name="colorPrimaryContainer">@color/m3_blue_grey_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/m3_blue_grey_on_primary_container</item>
         <item name="colorSecondaryContainer">@color/m3_blue_grey_secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/m3_blue_grey_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_blue_grey_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_blue_grey_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_blue_grey_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_blue_grey_on_tertiary_container</item>
         <item name="android:colorBackground">@color/m3_blue_grey_surface</item>
         <item name="colorSurface">@color/m3_blue_grey_surface</item>
         <item name="colorOnSurface">@color/m3_blue_grey_on_surface</item>
         <item name="colorOnBackground">@color/m3_blue_grey_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_blue_grey_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_blue_grey_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_blue_grey_surface_container_lowest</item>
         <item name="colorSurfaceContainerLow">@color/m3_blue_grey_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/m3_blue_grey_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/m3_blue_grey_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/m3_blue_grey_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/m3_blue_grey_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/m3_blue_grey_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_blue_grey_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_blue_grey_inverse_on_surface</item>
         <item name="colorOutline">@color/m3_blue_grey_outline</item>
         <item name="colorOutlineVariant">@color/m3_blue_grey_outline_variant</item>
         <item name="colorMaterial100">@color/m3_blue_grey_primary</item>
         <item name="colorMaterial300">@color/m3_blue_grey_primary_container</item>
     </style>
 
-    <style name="ThemeOverlay.SagerNet.TopBar" parent="ThemeOverlay.MaterialComponents.Toolbar.Surface">
-        <!-- navigation / action icons and overflow in onSurface (the bar is the surface color) -->
+    <!-- Re-NekoBox typography -->
+    <style name="TextAppearance.SagerNet.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
+        <item name="android:textSize">57sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="fontFamily">sans-serif</item>
+    </style>
+    <style name="TextAppearance.SagerNet.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
+        <item name="android:textSize">45sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="fontFamily">sans-serif</item>
+    </style>
+    <style name="TextAppearance.SagerNet.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:textSize">36sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="fontFamily">sans-serif</item>
+    </style>
+    <style name="TextAppearance.SagerNet.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:textSize">32sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="fontFamily">sans-serif</item>
+    </style>
+    <style name="TextAppearance.SagerNet.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:textSize">28sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="fontFamily">sans-serif</item>
+    </style>
+    <style name="TextAppearance.SagerNet.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textSize">24sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="fontFamily">sans-serif</item>
+    </style>
+    <style name="TextAppearance.SagerNet.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">22sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="fontFamily">sans-serif</item>
+    </style>
+    <style name="TextAppearance.SagerNet.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:letterSpacing">0.006</item>
+    </style>
+    <style name="TextAppearance.SagerNet.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:letterSpacing">0.007</item>
+    </style>
+    <style name="TextAppearance.SagerNet.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">normal</item>
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:letterSpacing">0.009</item>
+    </style>
+    <style name="TextAppearance.SagerNet.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">normal</item>
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:letterSpacing">0.011</item>
+    </style>
+    <style name="TextAppearance.SagerNet.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">normal</item>
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">0.017</item>
+    </style>
+    <style name="TextAppearance.SagerNet.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:letterSpacing">0.007</item>
+    </style>
+    <style name="TextAppearance.SagerNet.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:letterSpacing">0.025</item>
+    </style>
+    <style name="TextAppearance.SagerNet.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">11sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:letterSpacing">0.027</item>
+    </style>
+
+    <!-- Re-NekoBox shapes -->
+    <style name="ShapeAppearance.SagerNet.Corner.ExtraSmall" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">10dp</item>
+    </style>
+    <style name="ShapeAppearance.SagerNet.Corner.Small" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">14dp</item>
+    </style>
+    <style name="ShapeAppearance.SagerNet.Corner.Medium" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">20dp</item>
+    </style>
+    <style name="ShapeAppearance.SagerNet.Corner.Large" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">28dp</item>
+    </style>
+    <style name="ShapeAppearance.SagerNet.Corner.ExtraLarge" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">36dp</item>
+    </style>
+
+    <style name="ThemeOverlay.SagerNet.TopBar" parent="ThemeOverlay.Material3.Toolbar.Surface">
+        <!-- navigation / action icons and overflow in onSurface (the bar pills are surfaceContainer) -->
         <item name="colorControlNormal">?colorOnSurface</item>
         <item name="actionMenuTextColor">?colorOnSurface</item>
     </style>
 
-    <style name="AppearanceFoundation.Title" parent="TextAppearance.AppCompat.Title">
+    <style name="AppearanceFoundation.Title" parent="TextAppearance.SagerNet.TitleLarge">
         <item name="android:textColor">?attr/colorOnSurface</item>
-        <item name="android:textStyle">bold</item>
     </style>
 
-    <style name="ThemeOverlay.MaterialComponents.MaterialAlertDialog.SagerNet">
-        <!-- rounder dialogs on surfaceContainerHigh (Re-NekoBox / Material 3) -->
+    <!-- Re-NekoBox AppDialog: Material 3 AlertDialog, centered title, 36dp corners (shapes.extraLarge) -->
+    <style name="ThemeOverlay.SagerNet.MaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog.Centered">
         <item name="alertDialogStyle">@style/MaterialAlertDialog.SagerNet</item>
-        <item name="colorSurface">?colorSurfaceContainerHigh</item>
         <item name="materialAlertDialogTitleTextStyle">@style/MaterialAlertDialog.SagerNet.Title</item>
-        <item name="buttonBarPositiveButtonStyle">
-            @style/Widget.MaterialComponents.Button.TextButton.Dialog.Primary
-        </item>
-        <item name="buttonBarNegativeButtonStyle">
-            @style/Widget.MaterialComponents.Button.TextButton.Dialog.Primary
-        </item>
-        <item name="buttonBarNeutralButtonStyle">
-            @style/Widget.MaterialComponents.Button.TextButton.Dialog.Flush.Primary
-        </item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.SagerNet.Button.TextButton.Dialog</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.SagerNet.Button.TextButton.Dialog</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.SagerNet.Button.TextButton.Dialog.Flush</item>
     </style>
 
-    <style name="Widget.MaterialComponents.Button.TextButton.Dialog.Primary">
-        <item name="android:textColor">?primaryOrTextPrimary</item>
+    <style name="Widget.SagerNet.Button.TextButton.Dialog" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/dialog_button_text</item>
     </style>
 
-    <style name="Widget.MaterialComponents.Button.TextButton.Dialog.Flush.Primary">
-        <item name="android:textColor">?primaryOrTextPrimary</item>
+    <style name="Widget.SagerNet.Button.TextButton.Dialog.Flush" parent="Widget.Material3.Button.TextButton.Dialog.Flush">
+        <item name="android:textColor">@color/dialog_button_text</item>
     </style>
 
-    <style name="Widget.MaterialComponents.Chip.Choice.SagerNet">
+    <style name="Widget.SagerNet.Chip.Choice" parent="Widget.Material3.Chip.Filter">
         <item name="textStartPadding">30dp</item>
         <item name="textEndPadding">30dp</item>
-        <item name="chipBackgroundColor">@color/chip_background</item>
-        <item name="android:textColor">@color/chip_text_color</item>
         <item name="checkedIconTint">?primaryOrTextPrimary</item>
-        <item name="rippleColor">@color/chip_ripple_color</item>
     </style>
 
-    <style name="Theme.SagerNet.Start" parent="Theme.MaterialComponents.Light.NoActionBar">
+    <!-- Re-NekoBox ExpressiveSwitch: Material 3 switch with a check / close icon in the thumb -->
+    <style name="Widget.SagerNet.MaterialSwitch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="thumbIcon">@drawable/switch_thumb_icon</item>
+    </style>
+
+    <style name="Theme.SagerNet.Start" parent="Theme.Material3.Light.NoActionBar">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="colorPrimary">@android:color/transparent</item>
         <item name="colorPrimaryDark">@android:color/transparent</item>
         <!-- app-level theme: defined so a layout using them can never fail to resolve -->
         <item name="topBarColor">@android:color/transparent</item>
+        <item name="topBarPillColor">@android:color/transparent</item>
         <item name="bottomBarColor">@android:color/transparent</item>
+        <item name="bottomBarTextColor">@android:color/white</item>
         <item name="fabColorIcon">@android:color/white</item>
+        <item name="fabColorIconActive">@android:color/white</item>
+        <item name="fabColorBackground">@android:color/darker_gray</item>
+        <item name="fabColorBackgroundActive">@android:color/darker_gray</item>
+        <item name="segmentColor">@android:color/transparent</item>
+        <item name="segmentSelectedColor">@android:color/darker_gray</item>
+        <item name="prefBadgeColor">@android:color/darker_gray</item>
+        <item name="prefBadgeIconColor">@android:color/white</item>
+        <item name="prefCategoryColor">@android:color/darker_gray</item>
         <item name="android:backgroundDimEnabled">false</item>
         <item name="android:windowNoTitle">true</item>
         <item name="windowActionBar">false</item>

@@ -5,11 +5,16 @@
     android:id="@+id/content"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="4dp"
+    android:layout_marginStart="12dp"
+    android:layout_marginTop="2dp"
+    android:layout_marginEnd="12dp"
+    android:layout_marginBottom="2dp"
     android:clickable="true"
     android:focusable="true"
-    app:strokeColor="?attr/colorOutlineVariant"
-    app:strokeWidth="1dp">
+    app:strokeWidth="0dp">
+    <!-- round 14: Re-NekoBox ProfileExpressiveCard: segmented surfaceContainer card (24dp outer / 6dp inner
+         corners, 4dp apart, 16dp from the screen edges), titleMedium name, pill badges for protocol and
+         latency. Shape / colors are set in ConfigurationFragment. -->
 
     <LinearLayout
         android:id="@+id/content_lin"
@@ -46,17 +51,16 @@
                     android:layout_gravity="center_vertical"
                     android:layout_weight="1"
                     android:gravity="center_vertical"
-                    android:paddingStart="12dp"
-                    android:paddingTop="8dp"
-                    android:paddingBottom="8dp">
+                    android:paddingStart="16dp"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="4dp">
 
                     <TextView
                         android:id="@+id/profile_name"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textAppearance="?android:attr/textAppearanceSmall"
-                        android:textColor="?android:attr/textColorPrimary"
-                        android:textStyle="bold"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textColor="?attr/colorOnSurface"
                         tools:text="@string/profile_name" />
                 </LinearLayout>
 
@@ -113,8 +117,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:paddingStart="12dp"
-                android:paddingEnd="8dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
                 android:paddingBottom="4dp"
                 android:visibility="gone"
                 tools:visibility="visible">
@@ -124,8 +128,8 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorSecondary"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:textDirection="locale"
                     tools:text="@string/server_address" />
 
@@ -134,8 +138,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorSecondary"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:textDirection="locale"
                     tools:text="@string/traffic" />
 
@@ -144,31 +148,32 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="12dp"
-                android:paddingEnd="8dp"
-                android:paddingBottom="12dp">
+                android:paddingStart="16dp"
+                android:paddingTop="2dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="14dp">
 
                 <TextView
                     android:id="@+id/profile_type"
-                    android:layout_width="0dp"
+                    style="@style/Widget.SagerNet.StatusPill"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?colorAccent"
+                    android:maxLines="1"
                     android:textDirection="locale"
                     tools:text="Protocol" />
 
                 <TextView
                     android:id="@+id/profile_status"
+                    style="@style/Widget.SagerNet.StatusPill"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?colorAccent"
+                    android:layout_marginStart="6dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:textDirection="locale"
-                    tools:text="1 ms"
-                    tools:textColor="@color/material_green_500"/>
+                    tools:text="1 ms" />
 
             </LinearLayout>
 

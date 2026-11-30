@@ -48,6 +48,8 @@ import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.utils.FormatFileSizeCompat
 import io.nekohasekai.sagernet.widget.QRCodeDialog
 import io.nekohasekai.sagernet.widget.UndoSnackbarManager
+import io.nekohasekai.sagernet.widget.Segmented
+import com.google.android.material.card.MaterialCardView
 import java.util.*
 
 class GroupFragment : ToolbarFragment(R.layout.layout_group),
@@ -85,6 +87,10 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
         groupAdapter = GroupAdapter()
         GroupManager.addListener(groupAdapter)
         groupListView.adapter = groupAdapter
+        // round 14: Re-NekoBox segmented cards, corners kept right after moves / deletes
+        Segmented.keepShapes(groupListView) { holder, position, count ->
+            (holder.itemView as? MaterialCardView)?.let { Segmented.apply(it, position, count) }
+        }
 
         undoManager = UndoSnackbarManager(requireActivity() as ThemedActivity, groupAdapter)
 
@@ -259,6 +265,7 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
 
         override fun onBindViewHolder(holder: GroupHolder, position: Int) {
             holder.bind(groupList[position])
+            (holder.itemView as? MaterialCardView)?.let { Segmented.apply(it, position, itemCount) }
         }
 
         override fun getItemCount(): Int {

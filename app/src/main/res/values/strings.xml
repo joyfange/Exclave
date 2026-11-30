@@ -68,6 +68,7 @@
     <string name="speed_detail">Proxy: %1$s↑ %2$s↓
 \nDirect: %3$s↑ %4$s↓</string>
     <string name="speed">%s/s</string>
+    <string name="stats_separator" translatable="false">"  •  "</string>
     <string name="connection_test_testing">Testing…</string>
     <string name="connection_test_available">Success: HTTPS latency %d ms</string>
     <string name="connection_test_available_http">Success: HTTP latency %d ms</string>

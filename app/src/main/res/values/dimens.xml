@@ -3,7 +3,15 @@
     <dimen name="main_list_padding_bottom">88dp</dimen>
     <dimen name="bottom_sheet_padding">8dp</dimen>
     <!-- Re-NekoBox-style shapes -->
-    <dimen name="card_corner_radius">16dp</dimen>
-    <dimen name="card_corner_radius_small">16dp</dimen>
-    <dimen name="dialog_corner_radius">28dp</dimen>
+    <dimen name="card_corner_radius">24dp</dimen>
+    <dimen name="card_corner_radius_small">20dp</dimen>
+    <dimen name="dialog_corner_radius">36dp</dimen>
+    <!-- round 14: Re-NekoBox segmented lists (outer 24dp, inner 6dp, 4dp gaps, 16dp side margins) -->
+    <dimen name="segment_corner_outer">24dp</dimen>
+    <dimen name="segment_corner_inner">6dp</dimen>
+    <dimen name="segment_gap">4dp</dimen>
+    <dimen name="segment_side_margin">16dp</dimen>
+    <!-- floating top bar / dock (Re-NekoBox FloatingChrome) -->
+    <dimen name="floating_bar_height">56dp</dimen>
+    <dimen name="floating_bar_gap">8dp</dimen>
 </resources>
