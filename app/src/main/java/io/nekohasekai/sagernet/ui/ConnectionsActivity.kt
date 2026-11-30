@@ -527,7 +527,7 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
                 color = getColorAttr(androidx.appcompat.R.attr.colorPrimary))
         } else {
             item(R.string.connection_status, getString(R.string.connection_closed),
-                color = getColorAttr(com.google.android.material.R.attr.colorError))
+                color = getColorAttr(androidx.appcompat.R.attr.colorError))
         }
         item(R.string.connection_created, dateFormat.format(Date(info.start)))
         if (!info.isActive && info.end > 0L) item(R.string.connection_ended, dateFormat.format(Date(info.end)))
