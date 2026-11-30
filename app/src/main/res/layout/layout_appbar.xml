@@ -27,6 +27,7 @@
         android:paddingRight="4dp"
         android:theme="?actionBarTheme"
         android:touchscreenBlocksFocus="false"
+        app:collapseIcon="@drawable/baseline_arrow_back_24"
         app:contentInsetEnd="0dp"
         app:contentInsetRight="0dp"
         app:contentInsetStart="20dp"

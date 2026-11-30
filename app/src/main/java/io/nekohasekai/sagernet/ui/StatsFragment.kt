@@ -53,7 +53,7 @@ class StatsFragment : Fragment(R.layout.layout_traffic_list) {
                         or WindowInsetsCompat.Type.displayCutout()
             )
             v.updatePadding(
-                bottom = bars.bottom + dp2px(64),
+                bottom = bars.bottom + dp2px(108),
             )
             insets
         }
@@ -65,9 +65,9 @@ class StatsFragment : Fragment(R.layout.layout_traffic_list) {
             // while the keyboard is up (search) the bottom bar is hidden and the list ends above the keyboard
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
             v.updatePadding(
-                left = bars.left + dp2px(4),
-                right = bars.right + dp2px(4),
-                bottom = maxOf(bars.bottom + dp2px(64), ime + dp2px(8)),
+                left = bars.left + dp2px(12),
+                right = bars.right + dp2px(12),
+                bottom = maxOf(bars.bottom + dp2px(108), ime + dp2px(8)),
             )
             insets
         }

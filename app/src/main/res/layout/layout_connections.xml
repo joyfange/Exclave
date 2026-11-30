@@ -22,8 +22,8 @@
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp">
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/filter_group"
@@ -35,7 +35,7 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/filter_active"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/Widget.SagerNet.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
@@ -43,7 +43,7 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/filter_closed"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/Widget.SagerNet.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/connection_closed" />

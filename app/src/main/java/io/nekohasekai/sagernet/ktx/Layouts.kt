@@ -55,35 +55,20 @@ class FixedLinearLayoutManager(val recyclerView: RecyclerView) :
             return scrollRange
         }
 
+        // round 15: the connect button lives in the connection dock; at the end of the list the
+        // whole dock moves out of the way when it covers the last item (it comes back when the list
+        // is scrolled up, see StatsBar.DockBehavior)
         val overscroll = dx - scrollRange
         if (overscroll > 0) {
             val view =
                 (recyclerView.findViewHolderForAdapterPosition(findLastVisibleItemPosition())
                     ?: return scrollRange).itemView
             val itemLocation = Rect().also { view.getGlobalVisibleRect(it) }
-            val fabLocation = Rect().also { activity.binding.fab.getGlobalVisibleRect(it) }
-            if (!itemLocation.contains(fabLocation.left, fabLocation.top) && !itemLocation.contains(fabLocation.right, fabLocation.bottom)) {
+            val dockLocation = Rect().also { activity.binding.stats.getGlobalVisibleRect(it) }
+            if (!Rect.intersects(itemLocation, dockLocation)) {
                 return scrollRange
             }
-            activity.binding.fab.apply {
-                if (isShown) hide()
-            }
-        } else {
-            /*val screen = Rect().also { activity.window.decorView.getGlobalVisibleRect(it) }
-            val location = Rect().also { activity.stats.getGlobalVisibleRect(it) }
-            if (screen.bottom < location.bottom) {
-                return scrollRange
-            }
-            val height = location.bottom - location.top
-            val mH = activity.stats.measuredHeight
-
-            if (mH > height) {
-                return scrollRange
-            }*/
-
-            activity.binding.fab.apply {
-                if (!isShown) show()
-            }
+            activity.binding.stats.slideOut()
         }
         return scrollRange
     }
@@ -112,17 +97,11 @@ class FixedGridLayoutManager(val recyclerView: RecyclerView, spanCount: Int) :
             val view = (recyclerView.findViewHolderForAdapterPosition(findLastVisibleItemPosition())
                 ?: return scrollRange).itemView
             val itemLocation = Rect().also { view.getGlobalVisibleRect(it) }
-            val fabLocation = Rect().also { activity.binding.fab.getGlobalVisibleRect(it) }
-            if (!Rect.intersects(itemLocation, fabLocation)) {
+            val dockLocation = Rect().also { activity.binding.stats.getGlobalVisibleRect(it) }
+            if (!Rect.intersects(itemLocation, dockLocation)) {
                 return scrollRange
             }
-            activity.binding.fab.apply {
-                if (isShown) hide()
-            }
-        } else {
-            activity.binding.fab.apply {
-                if (!isShown) show()
-            }
+            activity.binding.stats.slideOut()
         }
         return scrollRange
     }

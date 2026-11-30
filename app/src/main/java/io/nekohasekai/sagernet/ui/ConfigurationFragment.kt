@@ -41,6 +41,8 @@ import androidx.core.view.isVisible
 import android.content.res.ColorStateList
 import androidx.core.graphics.ColorUtils
 import io.nekohasekai.sagernet.widget.Segmented
+import io.nekohasekai.sagernet.widget.applyFloatingSearchStyle
+import io.nekohasekai.sagernet.widget.followPager
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -104,9 +106,19 @@ class ConfigurationFragment @JvmOverloads constructor(
 
     val onBackPressedCallback = object : OnBackPressedCallback(enabled = false) {
         override fun handleOnBackPressed() {
-            searchView?.onActionViewCollapsed()
+            collapseSearch()
+        }
+    }
+
+    /** Close the search box (round 15: the search item is expanded by the toolbar). */
+    fun collapseSearch() {
+        val item = searchItem
+        if (item != null && item.isActionViewExpanded) {
+            item.collapseActionView()
+        } else {
             searchView?.clearFocus()
         }
+        onBackPressedCallback.isEnabled = false
     }
 
     interface SelectCallback {
@@ -117,6 +129,7 @@ class ConfigurationFragment @JvmOverloads constructor(
     lateinit var tabLayout: TabLayout
     lateinit var groupPager: ViewPager2
     var searchView: SearchView? = null
+    var searchItem: MenuItem? = null
     val selectedGroup get() = if (tabLayout.isGone && adapter.groupList.size > 0) adapter.groupList[0] else (if (adapter.groupList.size > 0 && tabLayout.selectedTabPosition > -1) adapter.groupList[tabLayout.selectedTabPosition] else ProxyGroup())
     val alwaysShowAddress by lazy { DataStore.alwaysShowAddress }
 
@@ -174,8 +187,12 @@ class ConfigurationFragment @JvmOverloads constructor(
             insets
         }
 
-        searchView = toolbar.findViewById(R.id.action_search)
-        searchView?.maxWidth = Int.MAX_VALUE
+        // round 15: the search item is "always|collapseActionView": the toolbar swaps the title for a
+        // Re-NekoBox search pill (arrow button to close it), see applyFloatingSearchStyle
+        searchItem = toolbar.menu.findItem(R.id.action_search)
+        searchView = searchItem?.actionView as? SearchView
+        searchView?.applyFloatingSearchStyle()
+        searchView?.queryHint = getString(android.R.string.search_go)
         searchView?.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?) = false
             override fun onQueryTextChange(query: String?): Boolean {
@@ -190,9 +207,18 @@ class ConfigurationFragment @JvmOverloads constructor(
                 return false
             }
         })
-        searchView?.setOnQueryTextFocusChangeListener { _, hasFocus ->
-            onBackPressedCallback.isEnabled = hasFocus
-        }
+        // back closes the search box while it is open
+        searchItem?.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
+            override fun onMenuItemActionExpand(item: MenuItem): Boolean {
+                onBackPressedCallback.isEnabled = true
+                return true
+            }
+
+            override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
+                onBackPressedCallback.isEnabled = false
+                return true
+            }
+        })
         searchView?.let {
             // override onBackPressedCallback of MainActivity
             (requireActivity() as? MainActivity)?.onBackPressedDispatcher?.addCallback(this, onBackPressedCallback)
@@ -209,13 +235,14 @@ class ConfigurationFragment @JvmOverloads constructor(
 
         tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
-                searchView?.onActionViewCollapsed()
-                searchView?.clearFocus()
+                collapseSearch()
             }
 
             override fun onTabUnselected(tab: TabLayout.Tab) {
                 try {
-                    val fragment = (childFragmentManager.findFragmentByTag("f" + selectedGroup.id) as? GroupFragment)
+                    // the group being left (selectedGroup is already the new one here)
+                    val group = adapter.groupList.getOrNull(tab.position) ?: return
+                    val fragment = (childFragmentManager.findFragmentByTag("f" + group.id) as? GroupFragment)
                     fragment?.adapter?.filter("")
                 } catch (e: Exception) {
                     Logs.w(e)
@@ -236,6 +263,9 @@ class ConfigurationFragment @JvmOverloads constructor(
                 true
             }
         }.attach()
+        // round 15: the selected group tab follows the page after every swipe, also one the system
+        // back gesture cut short at the screen edge (tapping a tab still switches the page)
+        tabLayout.followPager(groupPager)
 
         toolbar.setOnClickListener {
 
@@ -1291,6 +1321,7 @@ class ConfigurationFragment @JvmOverloads constructor(
             configurationListView.layoutManager = layoutManager
             if (::adapter.isInitialized) adapter.notifyDataSetChanged()
             if (position >= 0) layoutManager.scrollToPosition(position)
+            ViewCompat.requestApplyInsets(configurationListView)
         }
 
         override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -1303,9 +1334,12 @@ class ConfigurationFragment @JvmOverloads constructor(
                     WindowInsetsCompat.Type.systemBars()
                             or WindowInsetsCompat.Type.displayCutout()
                 )
+                // round 15: cards 16dp from the screen edges like the tabs and the top bar
+                // (list cards have 12dp side margins, grid cards 4dp)
+                val side = dp2px(if (columns > 1) 12 else 4)
                 v.updatePadding(
-                    left = bars.left + dp2px(4),
-                    right = bars.right + dp2px(4),
+                    left = bars.left + side,
+                    right = bars.right + side,
                     bottom = bars.bottom + dp2px(108), // round 14: room for the floating connection dock
                 )
                 insets

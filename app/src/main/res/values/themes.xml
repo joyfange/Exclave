@@ -54,6 +54,7 @@
         <item name="windowNoTitle">true</item>
 
         <item name="chipStyle">@style/Widget.SagerNet.Chip.Choice</item>
+        <item name="searchViewStyle">@style/Widget.SagerNet.SearchView</item>
 
         <item name="itemShapeAppearance">
             @style/ShapeAppearance.MaterialComponents.MediumComponent
@@ -142,6 +143,7 @@
         <item name="windowNoTitle">true</item>
 
         <item name="chipStyle">@style/Widget.SagerNet.Chip.Choice</item>
+        <item name="searchViewStyle">@style/Widget.SagerNet.SearchView</item>
 
         <item name="itemShapeAppearance">
             @style/ShapeAppearance.MaterialComponents.MediumComponent
@@ -1996,6 +1998,8 @@
         <!-- navigation / action icons and overflow in onSurface (the bar pills are surfaceContainer) -->
         <item name="colorControlNormal">?colorOnSurface</item>
         <item name="actionMenuTextColor">?colorOnSurface</item>
+        <!-- round 15: Re-NekoBox search pill for search items in the top bar -->
+        <item name="searchViewStyle">@style/Widget.SagerNet.SearchView</item>
     </style>
 
     <style name="AppearanceFoundation.Title" parent="TextAppearance.SagerNet.TitleLarge">
@@ -2020,6 +2024,8 @@
     </style>
 
     <style name="Widget.SagerNet.Chip.Choice" parent="Widget.Material3.Chip.Filter">
+        <!-- round 15: pill chips, the same shape as the tabs and the top bar -->
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.SagerNet.Pill</item>
         <item name="textStartPadding">30dp</item>
         <item name="textEndPadding">30dp</item>
         <item name="checkedIconTint">?primaryOrTextPrimary</item>

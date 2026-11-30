@@ -58,6 +58,7 @@ import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.utils.FormatFileSizeCompat
 import io.nekohasekai.sagernet.utils.PackageCache
+import io.nekohasekai.sagernet.widget.applyFloatingSearchStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -155,7 +156,7 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            v.updatePadding(left = bars.left + dp2px(12), right = bars.right + dp2px(12))
+            v.updatePadding(left = bars.left + dp2px(16), right = bars.right + dp2px(16))
             insets
         }
 
@@ -329,6 +330,7 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
             setIcon(R.drawable.ic_baseline_manage_search_24)
             setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS or MenuItem.SHOW_AS_ACTION_COLLAPSE_ACTION_VIEW)
             val searchView = SearchView(supportActionBar?.themedContext ?: this@ConnectionsActivity)
+            searchView.applyFloatingSearchStyle()
             searchView.queryHint = getString(R.string.connection_search_hint)
             actionView = searchView
             if (query.isNotEmpty()) {

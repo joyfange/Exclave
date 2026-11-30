@@ -43,6 +43,8 @@ import io.nekohasekai.sagernet.aidl.AppStats
 import io.nekohasekai.sagernet.databinding.LayoutTrafficBinding
 import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.utils.PackageCache
+import io.nekohasekai.sagernet.widget.applyFloatingSearchStyle
+import io.nekohasekai.sagernet.widget.followPager
 
 class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
     Toolbar.OnMenuItemClickListener {
@@ -92,6 +94,7 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
         toolbar.menu.findItem(R.id.action_search)?.let { item ->
             val searchView = item.actionView as? SearchView ?: return@let
             this.searchView = searchView
+            searchView.applyFloatingSearchStyle()
             searchView.queryHint = getString(R.string.traffic_search_hint)
             if (query.isNotEmpty()) {
                 // expanding clears the box: put the saved query back afterwards
@@ -150,6 +153,7 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
                 true
             }
         }.attach()
+        binding.trafficTab.followPager(binding.trafficPager)
 
         (requireActivity() as MainActivity).connection.trafficTimeout = 1500
 

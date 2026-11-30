@@ -113,4 +113,69 @@
         <item name="android:paddingTop">4dp</item>
         <item name="android:paddingBottom">4dp</item>
     </style>
+    <!-- ===== Round 15: one shape system (Re-NekoBox) =====
+         top bar: 56dp circle / pills; segmented tabs + chips: 40dp pills (connected group, 2dp gaps);
+         connect button: 56dp circle in the 76dp dock pill; cards: 24dp outer / 6dp inner corners -->
+
+    <!-- group tabs (配置) and 活动 / 统计 tabs (流量): the same connected button group -->
+    <style name="Widget.SagerNet.SegmentedTabs" parent="Widget.Material3.TabLayout">
+        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_marginStart">16dp</item>
+        <item name="android:layout_marginLeft">16dp</item>
+        <item name="android:layout_marginEnd">16dp</item>
+        <item name="android:layout_marginRight">16dp</item>
+        <item name="android:background">@android:color/transparent</item>
+        <item name="android:elevation">0dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="tabGravity">start</item>
+        <item name="tabMode">scrollable</item>
+        <item name="tabContentStart">0dp</item>
+        <item name="tabIndicatorColor">@android:color/transparent</item>
+        <item name="tabIndicatorHeight">0dp</item>
+        <item name="tabMinWidth">72dp</item>
+        <item name="tabPaddingBottom">0dp</item>
+        <item name="tabPaddingEnd">18dp</item>
+        <item name="tabPaddingStart">18dp</item>
+        <item name="tabPaddingTop">0dp</item>
+        <item name="tabRippleColor">?tabRippleColor</item>
+        <item name="tabSelectedTextAppearance">@style/TabTextAppearance.Selected</item>
+        <item name="tabSelectedTextColor">?tabSelectedTextColor</item>
+        <item name="tabTextAppearance">@style/TabTextAppearance</item>
+        <item name="tabTextColor">?tabTextColor</item>
+        <item name="tabUnboundedRipple">false</item>
+    </style>
+
+    <!-- filter chips (连接: 活动 / 已关闭): 40dp pills like the tabs -->
+    <style name="Widget.SagerNet.Chip.Filter" parent="Widget.Material3.Chip.Filter">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.SagerNet.Pill</item>
+        <item name="chipMinHeight">@dimen/segment_height</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipBackgroundColor">@color/segment_chip_background</item>
+        <item name="android:textColor">@color/segment_chip_text</item>
+        <item name="checkedIconTint">@color/segment_chip_text</item>
+    </style>
+
+    <!-- navigation drawer: Material 3 modal drawer, pill items, 16dp end corners -->
+    <style name="Widget.SagerNet.NavigationView" parent="Widget.Material3.NavigationView">
+        <item name="android:background">?attr/colorSurfaceContainerLow</item>
+        <item name="drawerLayoutCornerSize">16dp</item>
+        <item name="itemIconTint">@color/navigation_item_content</item>
+        <item name="itemTextColor">@color/navigation_item_content</item>
+        <item name="itemShapeAppearance">@style/ShapeAppearance.SagerNet.Pill</item>
+        <item name="itemShapeFillColor">@color/navigation_item_pill</item>
+        <item name="itemShapeInsetStart">12dp</item>
+        <item name="itemShapeInsetEnd">12dp</item>
+        <item name="itemMaxLines">10</item>
+    </style>
+
+    <!-- search box in the floating top bar (Re-NekoBox FloatingSearchBar): no underline, no hint
+         icon, the search icon at the start of the pill, a clear button only while there is text -->
+    <style name="Widget.SagerNet.SearchView" parent="Widget.AppCompat.SearchView.ActionBar">
+        <item name="queryBackground">@null</item>
+        <item name="submitBackground">@null</item>
+        <item name="searchHintIcon">@null</item>
+        <item name="searchIcon">@drawable/ic_action_search</item>
+        <item name="closeIcon">@drawable/ic_navigation_close</item>
+    </style>
 </resources>

@@ -105,7 +105,9 @@ class FloatingToolbar @JvmOverloads constructor(
         if (middleContent) {
             val start = if (leadEnd >= 0f) leadEnd + gap else 0f
             val end = if (menuStart >= 0f) menuStart - gap else w
-            pill(canvas, start, end)
+            // round 15: a title squeezed to nothing by a wide action view (an always-expanded search
+            // box in the actions) left a thin stray bar between the buttons: draw no sliver
+            if (end - start >= height) pill(canvas, start, end)
         }
     }
 }

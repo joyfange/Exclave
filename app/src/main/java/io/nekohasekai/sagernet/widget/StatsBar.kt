@@ -21,23 +21,23 @@
 
 package io.nekohasekai.sagernet.widget
 
+import android.animation.ArgbEvaluator
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
-import android.os.Build
-import android.util.AttributeSet
 import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.drawable.RippleDrawable
+import android.util.AttributeSet
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowInsets
+import android.view.animation.DecelerateInterpolator
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.TooltipCompat
 import androidx.coordinatorlayout.widget.CoordinatorLayout
-import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
-import androidx.core.view.doOnPreDraw
-import com.google.android.material.bottomappbar.BottomAppBar
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.RelativeCornerSize
 import com.google.android.material.shape.ShapeAppearanceModel
@@ -50,145 +50,130 @@ import io.nekohasekai.sagernet.utils.FormatFileSizeCompat
 import io.nekohasekai.sagernet.utils.Theme
 import kotlinx.coroutines.Job
 
+/**
+ * Round 15: Re-NekoBox's ExpressiveConnectionDock as one control. A floating pill (16dp from the
+ * sides, 12dp above the navigation bar) that always shows the connection state and the traffic
+ * speed, with the round connect button ([ServiceButton], a child of this view) at its end.
+ * The pill color follows the state like Re-NekoBox (surfaceContainer when idle, secondaryContainer
+ * while connecting / stopping, primaryContainer when connected) and cross-fades between them.
+ * Tapping the pill while connected runs the URL test; the button starts / stops the service.
+ * The dock slides out while a list is scrolled down and back in when it is scrolled up.
+ */
 class StatsBar @JvmOverloads constructor(
-    context: Context, attrs: AttributeSet? = null,
-    defStyleAttr: Int = com.google.android.material.R.attr.bottomAppBarStyle,
-) : BottomAppBar(context, attrs, defStyleAttr) {
+    context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0,
+) : LinearLayout(context, attrs, defStyleAttr), CoordinatorLayout.AttachedBehavior {
+
     private var testJob: Job? = null
-    private lateinit var statusText: TextView
-    private lateinit var txText: TextView
-    private lateinit var rxText: TextView
-    private lateinit var behavior: YourBehavior
-    override fun getBehavior(): YourBehavior {
-        if (!this::behavior.isInitialized) behavior = YourBehavior()
-        return behavior
+    private val statusText: TextView by lazy { findViewById(R.id.status) }
+    private val txText: TextView by lazy { findViewById(R.id.tx) }
+    private val rxText: TextView by lazy { findViewById(R.id.rx) }
+    private val separatorText: TextView? by lazy { findViewById(R.id.stats_separator) }
+
+    private val density = resources.displayMetrics.density
+    private val baseMargin = (16 * density).toInt()
+    private val baseBottomMargin = (12 * density).toInt()
+
+    private val idleColor = context.getColorAttr(R.attr.topBarPillColor)
+    private val busyColor = context.getColorAttr(com.google.android.material.R.attr.colorSecondaryContainer)
+    private val activeColor = context.getColorAttr(R.attr.bottomBarColor)
+    private val idleTextColor = context.getColorAttr(com.google.android.material.R.attr.colorOnSurface)
+    private val idleSubTextColor = context.getColorAttr(com.google.android.material.R.attr.colorOnSurfaceVariant)
+    private val busyTextColor = context.getColorAttr(com.google.android.material.R.attr.colorOnSecondaryContainer)
+    private val activeTextColor = context.getColorAttr(R.attr.bottomBarTextColor)
+
+    private val shape = MaterialShapeDrawable(
+        ShapeAppearanceModel.builder().setAllCornerSizes(RelativeCornerSize(0.5f)).build()
+    ).apply {
+        fillColor = ColorStateList.valueOf(idleColor)
+        // the same hairline the floating top bar draws at night
+        if (Theme.usingNightMode()) setStroke(density, Color.argb(0x28, 0xFF, 0xFF, 0xFF))
     }
 
-    private val setNavigationBarColor = DataStore.setNavigationBarColor
+    private var currentColor = idleColor
+    private var currentTextColor = idleTextColor
+    private var currentSubTextColor = idleSubTextColor
+    private var colorAnimator: ValueAnimator? = null
 
-    /**
-     * Round 14: Re-NekoBox's ExpressiveConnectionDock: a fully rounded pill instead of the edge-to-edge
-     * bar (the connect button is embedded at its end, fabAnchorMode="embed"). Only the background
-     * drawable changes; BottomAppBar keeps positioning the button and hiding on scroll.
-     */
-    private val baseBottomMargin = (12 * resources.displayMetrics.density).toInt()
+    private val dockBehavior = DockBehavior()
+    override fun getBehavior(): CoordinatorLayout.Behavior<*> = dockBehavior
 
     init {
-        background = MaterialShapeDrawable(
-            ShapeAppearanceModel.builder().setAllCornerSizes(RelativeCornerSize(0.5f)).build()
-        ).apply {
-            fillColor = backgroundTint ?: ColorStateList.valueOf(context.getColorAttr(R.attr.bottomBarColor))
+        val ripple = context.getColorAttr(com.google.android.material.R.attr.colorOnSurface)
+        background = RippleDrawable(
+            ColorStateList.valueOf(Color.argb(0x1F, Color.red(ripple), Color.green(ripple), Color.blue(ripple))),
+            shape,
+            null,
+        )
+        ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
+            updateFloatingMargin(insets)
+            insets
         }
     }
 
-    /** The pill floats 12dp above the navigation bar (margin, not padding: the bar is not padded). */
+    /** The pill floats 12dp above the navigation bar and 16dp from the sides (margins, no padding). */
     private fun updateFloatingMargin(insets: WindowInsetsCompat) {
-        val bottom = insets.getInsets(
+        val bars = insets.getInsets(
             WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout()
-        ).bottom + baseBottomMargin
+        )
         val lp = layoutParams as? ViewGroup.MarginLayoutParams ?: return
-        if (lp.bottomMargin != bottom) {
+        val bottom = bars.bottom + baseBottomMargin
+        val left = bars.left + baseMargin
+        val right = bars.right + baseMargin
+        if (lp.bottomMargin != bottom || lp.leftMargin != left || lp.rightMargin != right) {
             lp.bottomMargin = bottom
+            lp.leftMargin = left
+            lp.rightMargin = right
+            lp.marginStart = if (layoutDirection == View.LAYOUT_DIRECTION_RTL) right else left
+            lp.marginEnd = if (layoutDirection == View.LAYOUT_DIRECTION_RTL) left else right
             layoutParams = lp
         }
     }
 
-    /**
-     * The window is edge-to-edge and not resized by the keyboard. BottomAppBar pads itself by the
-     * system window bottom inset, which includes the keyboard, so the bar (and the FAB anchored to
-     * it) rose above the keyboard. Give the bar the insets without the keyboard: it stays at the
-     * bottom, under the keyboard. No visibility changes (those are owned by the hide-on-scroll
-     * behavior, which re-showed the bar while scrolling in round 12).
-     */
-    override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets {
-        val compat = WindowInsetsCompat.toWindowInsetsCompat(insets, this)
-        updateFloatingMargin(compat)
-        if (!compat.isVisible(WindowInsetsCompat.Type.ime())) {
-            return super.dispatchApplyWindowInsets(insets)
+    /** Bring the dock back (e.g. when another page is shown). */
+    fun slideIn() = dockBehavior.slideIn(this)
+
+    /** Move the dock out of the way (e.g. the end of a list is reached). */
+    fun slideOut() = dockBehavior.slideOut(this)
+
+    private fun animateColors(background: Int, text: Int, subText: Int) {
+        colorAnimator?.cancel()
+        val fromBackground = currentColor
+        val fromText = currentTextColor
+        val fromSubText = currentSubTextColor
+        if (!isLaidOut) {
+            applyColors(background, text, subText)
+            return
         }
-        val withoutIme = WindowInsetsCompat.Builder(compat)
-            .setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE)
-            .build()
-            .toWindowInsets() ?: return super.dispatchApplyWindowInsets(insets)
-        super.dispatchApplyWindowInsets(withoutIme)
-        return insets
-    }
-
-    override fun performShow() {
-        super.performShow()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !setNavigationBarColor
-            && isNavigationBarAtBottom(this)) {
-            val activity = context.findActivity<MainActivity>()!!
-            val insetController = WindowInsetsControllerCompat(activity.window, activity.window.decorView)
-            insetController.isAppearanceLightNavigationBars =
-                !Theme.usingNightMode() // surface-colored bars (round 13): dark icons by day
-        }
-    }
-
-    override fun performHide() {
-        super.performHide()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !setNavigationBarColor
-            && isNavigationBarAtBottom(this)) {
-            val activity = context.findActivity<MainActivity>()!!
-            val insetController = WindowInsetsControllerCompat(activity.window, activity.window.decorView)
-            insetController.isAppearanceLightNavigationBars = !Theme.usingNightMode()
-        }
-    }
-
-    private fun isNavigationBarAtBottom(view: View): Boolean {
-        val insets = ViewCompat.getRootWindowInsets(view)!!
-        val navigationBar = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
-        return navigationBar.bottom > 0 && navigationBar.left == 0 && navigationBar.right == 0
-    }
-
-    class YourBehavior : Behavior() {
-        private fun isNavigationBarAtBottom(child: View): Boolean {
-            val insets = ViewCompat.getRootWindowInsets(child)!!
-            val navigationBar = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
-            return navigationBar.bottom > 0 && navigationBar.left == 0 && navigationBar.right == 0
-        }
-
-        private val setNavigationBarColor = DataStore.setNavigationBarColor
-
-        override fun onNestedScroll(
-            coordinatorLayout: CoordinatorLayout, child: BottomAppBar, target: View,
-            dxConsumed: Int, dyConsumed: Int, dxUnconsumed: Int, dyUnconsumed: Int,
-            type: Int, consumed: IntArray,
-        ) {
-            super.onNestedScroll(
-                coordinatorLayout,
-                child,
-                target,
-                dxConsumed,
-                dyConsumed + dyUnconsumed,
-                dxUnconsumed,
-                0,
-                type,
-                consumed
-            )
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !setNavigationBarColor
-                && isNavigationBarAtBottom(child)) {
-                val activity = child.context.findActivity<MainActivity>()!!
-                val insetController = WindowInsetsControllerCompat(activity.window, activity.window.decorView)
-                when {
-                    dyConsumed + dyUnconsumed > 0 -> {
-                        insetController.isAppearanceLightNavigationBars = !Theme.usingNightMode()
-                    }
-                    dyConsumed + dyUnconsumed < 0 -> {
-                        insetController.isAppearanceLightNavigationBars =
-                            !Theme.usingNightMode() // surface-colored bars (round 13): dark icons by day
-                    }
-                }
+        val evaluator = ArgbEvaluator()
+        colorAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = resources.getInteger(android.R.integer.config_mediumAnimTime).toLong()
+            interpolator = DecelerateInterpolator()
+            addUpdateListener {
+                val f = it.animatedFraction
+                applyColors(
+                    evaluator.evaluate(f, fromBackground, background) as Int,
+                    evaluator.evaluate(f, fromText, text) as Int,
+                    evaluator.evaluate(f, fromSubText, subText) as Int,
+                )
             }
+            start()
         }
     }
 
+    private fun applyColors(background: Int, text: Int, subText: Int) {
+        currentColor = background
+        currentTextColor = text
+        currentSubTextColor = subText
+        shape.fillColor = ColorStateList.valueOf(background)
+        statusText.setTextColor(text)
+        txText.setTextColor(subText)
+        rxText.setTextColor(subText)
+        separatorText?.setTextColor(subText)
+    }
 
-    override fun setOnClickListener(l: OnClickListener?) {
-        statusText = findViewById(R.id.status)
-        txText = findViewById(R.id.tx)
-        rxText = findViewById(R.id.rx)
-        super.setOnClickListener(l)
+    override fun onDetachedFromWindow() {
+        colorAnimator?.cancel()
+        super.onDetachedFromWindow()
     }
 
     private fun setStatus(text: CharSequence) {
@@ -197,28 +182,36 @@ class StatsBar @JvmOverloads constructor(
     }
 
     fun changeState(state: BaseService.State) {
-        if ((state == BaseService.State.Connected).also { hideOnScroll = it }) {
-            doOnPreDraw {
-                performShow()
+        when (state) {
+            BaseService.State.Connected -> {
+                animateColors(activeColor, activeTextColor, activeTextColor)
                 setStatus(context.getText(R.string.vpn_connected))
+                isEnabled = true
+                isClickable = true
             }
-            isEnabled = true
-        } else {
-            doOnPreDraw {
-                performHide()
-            }
-            testJob?.cancel()
-            updateTraffic(0, 0)
-            setStatus(
-                context.getText(
-                    when (state) {
-                        BaseService.State.Connecting -> R.string.connecting
-                        BaseService.State.Stopping -> R.string.stopping
-                        else -> R.string.not_connected
-                    }
+            else -> {
+                testJob?.cancel()
+                updateTraffic(0, 0)
+                val busy = state == BaseService.State.Connecting || state == BaseService.State.Stopping
+                if (busy) {
+                    animateColors(busyColor, busyTextColor, busyTextColor)
+                } else {
+                    animateColors(idleColor, idleTextColor, idleSubTextColor)
+                }
+                setStatus(
+                    context.getText(
+                        when (state) {
+                            BaseService.State.Connecting -> R.string.connecting
+                            BaseService.State.Stopping -> R.string.stopping
+                            else -> R.string.not_connected
+                        }
+                    )
                 )
-            )
+                // nothing to test: no ripple / click feedback on the pill itself
+                isClickable = false
+            }
         }
+        slideIn()
     }
 
     @SuppressLint("SetTextI18n")
@@ -272,6 +265,49 @@ class StatsBar @JvmOverloads constructor(
                     setStatus(context.getString(R.string.connection_test_error, msg))
                 }
             }
+        }
+    }
+
+    /** Slides the dock out while content is scrolled down and back in when it is scrolled up. */
+    class DockBehavior : CoordinatorLayout.Behavior<StatsBar>() {
+        private var hidden = false
+
+        override fun onStartNestedScroll(
+            coordinatorLayout: CoordinatorLayout, child: StatsBar, directTargetChild: View,
+            target: View, axes: Int, type: Int,
+        ): Boolean = axes and ViewCompat.SCROLL_AXIS_VERTICAL != 0
+
+        override fun onNestedScroll(
+            coordinatorLayout: CoordinatorLayout, child: StatsBar, target: View,
+            dxConsumed: Int, dyConsumed: Int, dxUnconsumed: Int, dyUnconsumed: Int,
+            type: Int, consumed: IntArray,
+        ) {
+            val dy = dyConsumed + dyUnconsumed
+            if (dy > 0) slideOut(child) else if (dy < 0) slideIn(child)
+        }
+
+        fun slideIn(child: View) {
+            if (!hidden) return
+            hidden = false
+            child.animate().cancel()
+            child.animate()
+                .translationY(0f)
+                .setInterpolator(DecelerateInterpolator())
+                .setDuration(225L)
+                .start()
+        }
+
+        fun slideOut(child: View) {
+            if (hidden) return
+            hidden = true
+            val lp = child.layoutParams as? ViewGroup.MarginLayoutParams
+            val distance = child.height + (lp?.bottomMargin ?: 0)
+            child.animate().cancel()
+            child.animate()
+                .translationY(distance.toFloat())
+                .setInterpolator(DecelerateInterpolator())
+                .setDuration(175L)
+                .start()
         }
     }
 

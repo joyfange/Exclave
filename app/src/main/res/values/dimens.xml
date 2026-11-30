@@ -14,4 +14,15 @@
     <!-- floating top bar / dock (Re-NekoBox FloatingChrome) -->
     <dimen name="floating_bar_height">56dp</dimen>
     <dimen name="floating_bar_gap">8dp</dimen>
+    <!-- round 15: connection dock (Re-NekoBox ExpressiveConnectionDock: 56dp button, 10dp padding) -->
+    <dimen name="dock_min_height">76dp</dimen>
+    <dimen name="dock_button_size">56dp</dimen>
+    <dimen name="dock_button_ring_size">64dp</dimen>
+    <!-- room below the last list item for the dock (76dp + 12dp margin + 20dp) -->
+    <dimen name="dock_list_padding">108dp</dimen>
+    <!-- round 15: one control height / shape system: segmented tabs and chips are 40dp pills,
+         icon buttons 48dp circles, top bar 56dp pills -->
+    <dimen name="segment_height">40dp</dimen>
+    <!-- navigation drawer: Material 3 modal drawer width, capped (it used to take the 360dp maximum) -->
+    <dimen name="drawer_width">280dp</dimen>
 </resources>

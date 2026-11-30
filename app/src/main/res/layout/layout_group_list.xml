@@ -12,35 +12,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 
-    <!-- round 14: Re-NekoBox connected-button-group tabs (SegmentedTabLayout) -->
+    <!-- round 15: one connected-button-group tab style (SegmentedTabs) on 配置 and 流量 -->
     <io.nekohasekai.sagernet.widget.SegmentedTabLayout
         android:id="@+id/group_tab"
+        style="@style/Widget.SagerNet.SegmentedTabs"
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginLeft="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginRight="16dp"
-        android:background="@android:color/transparent"
-        android:elevation="0dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp"
-        android:visibility="gone"
-        app:tabGravity="fill"
-        app:tabIndicatorColor="@android:color/transparent"
-        app:tabIndicatorHeight="0dp"
-        app:tabMinWidth="64dp"
-        app:tabMode="scrollable"
-        app:tabPaddingBottom="0dp"
-        app:tabPaddingEnd="16dp"
-        app:tabPaddingStart="16dp"
-        app:tabPaddingTop="0dp"
-        app:tabRippleColor="?tabRippleColor"
-        app:tabSelectedTextAppearance="@style/TabTextAppearance.Selected"
-        app:tabSelectedTextColor="?tabSelectedTextColor"
-        app:tabTextAppearance="@style/TabTextAppearance"
-        app:tabTextColor="?tabTextColor"
-        app:tabUnboundedRipple="false" />
+        android:visibility="gone" />
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/group_pager"

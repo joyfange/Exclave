@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- round 15: navigation drawer width on phones 380dp and wider -->
+    <dimen name="drawer_width">300dp</dimen>
+</resources>

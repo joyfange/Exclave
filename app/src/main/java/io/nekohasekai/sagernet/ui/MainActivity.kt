@@ -45,8 +45,6 @@ import androidx.core.view.setPadding
 import androidx.core.view.updatePadding
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.preference.PreferenceDataStore
-import com.google.android.material.bottomappbar.BottomAppBar
-import com.google.android.material.bottomappbar.BottomAppBar.FAB_ALIGNMENT_MODE_END
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.navigation.NavigationView
 import com.google.android.material.snackbar.Snackbar
@@ -92,12 +90,9 @@ class MainActivity : ThemedActivity(),
         }
 
         binding = LayoutMainBinding.inflate(layoutInflater)
-        // Round 14: Re-NekoBox connection dock for both FAB styles: the connect button is embedded at the
-        // end of the floating pill (layout_main.xml). The style still decides the progress ring
+        // Round 15: one connection dock (StatsBar) for both FAB styles: the round connect button is a
+        // child of the floating pill (layout_main.xml). The style still decides the progress ring
         // (SagerNet style), see ServiceButton.
-        binding.stats.fabAnchorMode = BottomAppBar.FAB_ANCHOR_MODE_EMBED
-        binding.stats.fabAlignmentMode = FAB_ALIGNMENT_MODE_END
-
         binding.fab.initProgress(binding.fabProgress)
         if (themeResId !in intArrayOf(
                 R.style.Theme_SagerNet_Black, R.style.Theme_SagerNet_LightBlack
@@ -372,7 +367,7 @@ class MainActivity : ThemedActivity(),
 
     fun displayFragment(fragment: ToolbarFragment) {
         if (fragment !is LogcatFragment) {
-            binding.fab.show()
+            binding.stats.slideIn()
         }
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragment_holder, fragment)
@@ -449,7 +444,7 @@ class MainActivity : ThemedActivity(),
 
     override fun snackbarInternal(text: CharSequence): Snackbar {
         return Snackbar.make(binding.coordinator, text, Snackbar.LENGTH_LONG).apply {
-            anchorView = binding.fab
+            anchorView = binding.stats
         }
     }
 
