@@ -47,6 +47,11 @@ object Key {
     const val UI_AUTO_SCALE = "uiAutoScale"
     const val UI_DISPLAY_SCALE = "uiDisplayScale"
     const val UI_FONT_SCALE = "uiFontScale"
+    // round 17: card opacity over a dynamic background; entry rows of the appearance sub pages
+    const val UI_CARD_OPACITY = "uiCardOpacity"
+    const val UI_PAGE_CUSTOMIZATION = "uiPageCustomization"
+    const val UI_PAGE_BACKGROUND = "uiPageBackground"
+    const val UI_PAGE_SCALE = "uiPageScale"
     const val APP_LANGUAGE = "appLanguage"
     const val SERVICE_MODE = "serviceMode"
     const val MODE_VPN = "vpn"

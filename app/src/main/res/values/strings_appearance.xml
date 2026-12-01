@@ -172,4 +172,11 @@
     <string name="ui_accent_deep_orange">Deep Orange</string>
     <string name="ui_accent_black">Black</string>
     <string name="ui_extracted_colors_none">No colors found in this image</string>
+    <!-- round 17: appearance sub pages, card opacity -->
+    <string name="ui_appearance">Appearance</string>
+    <string name="ui_customization_desc">Color scheme, palette style, contrast, AMOLED and haptics</string>
+    <string name="ui_scale_entry_desc">Display %1$d%% · Font %2$d%%</string>
+    <string name="ui_card_opacity">Card opacity</string>
+    <string name="ui_card_opacity_desc">%1$d%%, lets the background show through cards and lists</string>
+    <string name="ui_card_opacity_dialog_desc">Opacity of node cards and list rows while a dynamic background is shown</string>
 </resources>

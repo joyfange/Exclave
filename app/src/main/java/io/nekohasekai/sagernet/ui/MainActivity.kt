@@ -44,6 +44,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.setPadding
 import androidx.core.view.updatePadding
 import androidx.drawerlayout.widget.DrawerLayout
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentTransaction
 import androidx.preference.PreferenceDataStore
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.navigation.NavigationView
@@ -366,20 +368,77 @@ class MainActivity : ThemedActivity(),
     }
 
 
+    /**
+     * Round 17: the 配置 page is kept (hidden) while another page is shown, so coming back to it is
+     * instant instead of rebuilding the group pager and every node card (it used to be replaced and
+     * re-created on each visit, which made returning to it lag). Other pages are still replaced.
+     */
+    private var currentPage: Fragment? = null
+
+    /** the settings shown on the node cards: a kept 配置 page built with other values is rebuilt */
+    private fun configurationDisplaySettings() = listOf(
+        DataStore.alwaysShowAddress,
+        DataStore.enableProfileBackup,
+        DataStore.useIECUnit,
+        DataStore.profileSecurityAdvisory,
+    ).joinToString(",")
+
+    private fun keptConfiguration(): ConfigurationFragment? {
+        val fragment = supportFragmentManager.findFragmentByTag(TAG_CONFIGURATION) as? ConfigurationFragment
+        return fragment?.takeIf { it.isAdded && !it.isRemoving }
+    }
+
+    /** removes the shown page(s) of the holder except the kept 配置 page */
+    private fun removePages(transaction: FragmentTransaction, kept: Fragment?) {
+        val pages = supportFragmentManager.fragments.filter { it.id == R.id.fragment_holder }.toMutableList()
+        currentPage?.let { if (it !in pages) pages.add(it) }
+        for (page in pages) {
+            if (page !== kept) transaction.remove(page)
+        }
+    }
+
     fun displayFragment(fragment: ToolbarFragment) {
         if (fragment !is LogcatFragment) {
             binding.stats.slideIn()
         }
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.fragment_holder, fragment)
-            .commitAllowingStateLoss()
+        val kept = keptConfiguration()
+        val transaction = supportFragmentManager.beginTransaction()
+        removePages(transaction, kept)
+        if (fragment is ConfigurationFragment) {
+            kept?.let { transaction.remove(it) }
+            fragment.arguments = (fragment.arguments ?: Bundle()).apply {
+                putString(ConfigurationFragment.ARG_DISPLAY_SETTINGS, configurationDisplaySettings())
+            }
+            transaction.add(R.id.fragment_holder, fragment, TAG_CONFIGURATION)
+        } else {
+            kept?.let { transaction.hide(it) }
+            transaction.add(R.id.fragment_holder, fragment)
+        }
+        currentPage = fragment
+        transaction.commitAllowingStateLoss()
+        binding.drawerLayout.closeDrawers()
+    }
+
+    /** round 17: shows the kept 配置 page again, or builds it when there is none (or it is outdated) */
+    private fun displayConfiguration() {
+        val kept = keptConfiguration()
+        if (kept == null || kept.displaySettings != configurationDisplaySettings()) {
+            displayFragment(ConfigurationFragment())
+            return
+        }
+        binding.stats.slideIn()
+        val transaction = supportFragmentManager.beginTransaction()
+        removePages(transaction, kept)
+        transaction.show(kept)
+        currentPage = kept
+        transaction.commitAllowingStateLoss()
         binding.drawerLayout.closeDrawers()
     }
 
     fun displayFragmentWithId(@IdRes id: Int): Boolean {
         when (id) {
             R.id.nav_configuration -> {
-                displayFragment(ConfigurationFragment())
+                displayConfiguration()
                 connection.bandwidthTimeout = connection.bandwidthTimeout
             }
             R.id.nav_group -> displayFragment(GroupFragment())
@@ -648,3 +707,4 @@ class MainActivity : ThemedActivity(),
 
 }
 private const val STATE_PENDING_NAVIGATION = "pendingNavigationId"
+private const val TAG_CONFIGURATION = "configuration"

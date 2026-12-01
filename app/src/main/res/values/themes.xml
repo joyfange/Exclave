@@ -256,6 +256,7 @@
     </style>
 
     <style name="Theme.SagerNet.Black">
+        <item name="materialSwitchStyle">@style/Widget.SagerNet.MaterialSwitch.Mono</item>
         <item name="colorPrimary">@color/material_light_black</item>
         <item name="colorPrimaryDark">@color/black</item>
         <item name="colorAccent">@color/white</item>
@@ -315,6 +316,7 @@
     </style>
 
     <style name="Theme.SagerNet.LightBlack">
+        <item name="materialSwitchStyle">@style/Widget.SagerNet.MaterialSwitch.Mono</item>
         <item name="colorPrimary">@color/white</item>
         <item name="colorPrimaryDark">@color/material_light_white</item>
         <item name="colorAccent">@color/black</item>
@@ -380,6 +382,7 @@
     </style>
 
     <style name="Theme.SagerNet.Dialog.Black">
+        <item name="materialSwitchStyle">@style/Widget.SagerNet.MaterialSwitch.Mono</item>
         <item name="colorPrimary">@color/material_light_black</item>
         <item name="colorPrimaryDark">@color/black</item>
         <item name="colorAccent">@color/white</item>
@@ -439,6 +442,7 @@
     </style>
 
     <style name="Theme.SagerNet.Dialog.LightBlack">
+        <item name="materialSwitchStyle">@style/Widget.SagerNet.MaterialSwitch.Mono</item>
         <item name="colorPrimary">@color/white</item>
         <item name="colorPrimaryDark">@color/material_light_white</item>
         <item name="colorAccent">@color/black</item>
@@ -2034,6 +2038,20 @@
     <!-- Re-NekoBox ExpressiveSwitch: Material 3 switch with a check / close icon in the thumb -->
     <style name="Widget.SagerNet.MaterialSwitch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
         <item name="thumbIcon">@drawable/switch_thumb_icon</item>
+        <!-- round 17: every part tinted from the theme's own color roles (preset, generated and
+             Material You schemes alike): checked track primary / handle onPrimary, unchecked track
+             surfaceContainerHighest / handle and outline colorOutline -->
+        <item name="thumbTint">@color/switch_thumb_tint</item>
+        <item name="thumbIconTint">@color/switch_thumb_icon_tint</item>
+        <item name="trackTint">@color/switch_track_tint</item>
+        <item name="trackDecorationTint">@color/switch_track_decoration_tint</item>
+    </style>
+
+    <!-- round 17: black / white color theme (primary = the surface color): onSurface track -->
+    <style name="Widget.SagerNet.MaterialSwitch.Mono">
+        <item name="thumbTint">@color/switch_thumb_tint_mono</item>
+        <item name="thumbIconTint">@color/switch_thumb_icon_tint_mono</item>
+        <item name="trackTint">@color/switch_track_tint_mono</item>
     </style>
 
     <style name="Theme.SagerNet.Start" parent="Theme.Material3.Light.NoActionBar">

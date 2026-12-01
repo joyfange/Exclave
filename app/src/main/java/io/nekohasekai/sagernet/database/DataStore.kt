@@ -161,6 +161,8 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var uiDisplayScale by configurationStore.int(Key.UI_DISPLAY_SCALE) { 100 }
     /** percent of the default font size (50..200) */
     var uiFontScale by configurationStore.int(Key.UI_FONT_SCALE) { 100 }
+    /** round 17: percent opacity (30..100) of cards and rows while a dynamic background is shown */
+    var uiCardOpacity by configurationStore.int(Key.UI_CARD_OPACITY) { 100 }
     var serviceMode by configurationStore.string(Key.SERVICE_MODE) { Key.MODE_VPN }
 
     var domainStrategy by configurationStore.string(Key.DOMAIN_STRATEGY) { "AsIs" }

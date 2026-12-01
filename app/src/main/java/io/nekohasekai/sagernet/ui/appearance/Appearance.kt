@@ -22,6 +22,10 @@ package io.nekohasekai.sagernet.ui.appearance
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
+import android.graphics.Color
+import androidx.core.graphics.ColorUtils
+import io.nekohasekai.sagernet.ui.ThemedActivity
 import android.content.res.Configuration
 import android.os.Build
 import android.view.HapticFeedbackConstants
@@ -123,6 +127,21 @@ object Appearance {
         }
     }
 
+    // round 17: the generated scheme is computed once and reused by every screen opened afterwards
+    // (it was generated again in each activity's onCreate)
+    private var generatedKey: String? = null
+    private var generatedValues: Map<Int, Int>? = null
+
+    @SuppressLint("RestrictedApi")
+    private fun generatedColors(seed: Int, dark: Boolean, style: PaletteStyle, level: Double): Map<Int, Int> {
+        val key = "$seed/$dark/${style.name}/$level"
+        generatedValues?.let { if (generatedKey == key) return it }
+        val values = MaterialColorUtilitiesHelper.createColorResourcesIdsToColorValues(scheme(seed, dark, style, level))
+        generatedKey = key
+        generatedValues = values
+        return values
+    }
+
     /**
      * Called by ThemedActivity right after the theme is set (before any view is inflated): lays a
      * generated scheme over the theme when a custom color, palette style or contrast is chosen, and
@@ -142,10 +161,9 @@ object Appearance {
                     else -> null
                 }
                 if (seed != null) {
-                    val scheme = scheme(seed, Theme.usingNightMode(), style, level)
                     val override = ColorResourcesOverride.getInstance()
                     if (override != null && override.applyIfPossible(
-                            activity, MaterialColorUtilitiesHelper.createColorResourcesIdsToColorValues(scheme)
+                            activity, generatedColors(seed, Theme.usingNightMode(), style, level)
                         )
                     ) {
                         activity.theme.applyStyle(R.style.ThemeOverlay_SagerNet_GeneratedScheme, true)
@@ -289,6 +307,34 @@ object Appearance {
             order[0] = order[1].also { order[1] = order[0] }
         }
         return order
+    }
+
+    /** round 17: 卡片不透明度 (percent) */
+    const val CARD_OPACITY_MIN = 30
+    const val CARD_OPACITY_MAX = 100
+
+    val cardOpacityPercent get() = DataStore.uiCardOpacity.coerceIn(CARD_OPACITY_MIN, CARD_OPACITY_MAX)
+
+    /** the alpha (0-255) of cards and rows while a dynamic background is shown */
+    fun cardOpacityAlpha(): Int = (cardOpacityPercent * 255 + 50) / 100
+
+    /**
+     * The card / row alpha of the screen [context] belongs to: below 255 only on a screen showing a
+     * dynamic background (ThemedActivity.cardAlpha).
+     */
+    fun cardAlpha(context: Context): Int {
+        var current: Context? = context
+        while (current is ContextWrapper) {
+            if (current is ThemedActivity) return current.cardAlpha
+            current = current.baseContext
+        }
+        return 255
+    }
+
+    /** [color] at the card alpha of [context]'s screen */
+    fun cardColor(context: Context, color: Int): Int {
+        val alpha = cardAlpha(context)
+        return if (alpha >= 255) color else ColorUtils.setAlphaComponent(color, Color.alpha(color) * alpha / 255)
     }
 
     // ---------------------------------------------------------------- 界面缩放

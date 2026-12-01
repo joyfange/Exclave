@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Round 17: the 外观自定义 page (AppearanceSettingsFragment), opened from its entry row in the settings
+     (global_preferences.xml). Same rows and keys as the round 16 group; the page title is the
+     toolbar title. -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <io.nekohasekai.sagernet.widget.ColorPickerPreference
+        app:icon="@drawable/ic_round_palette"
+        app:key="appTheme"
+        app:summary="@string/ui_color_scheme_desc"
+        app:title="@string/ui_color_scheme" />
+    <Preference
+        app:icon="@drawable/ic_round_colorize"
+        app:key="uiCustomColor"
+        app:summary="@string/ui_custom_color_desc"
+        app:title="@string/ui_custom_color" />
+    <io.nekohasekai.sagernet.widget.SimpleMenuPreference
+        app:defaultValue="TonalSpot"
+        app:entries="@array/ui_palette_style_entries"
+        app:entryValues="@array/ui_palette_style_values"
+        app:icon="@drawable/ic_round_style"
+        app:key="uiPaletteStyle"
+        app:singleLineTitle="false"
+        app:title="@string/ui_palette_style"
+        app:useSimpleSummaryProvider="true" />
+    <io.nekohasekai.sagernet.widget.SimpleMenuPreference
+        app:defaultValue="0"
+        app:entries="@array/ui_contrast_entries"
+        app:entryValues="@array/ui_contrast_values"
+        app:icon="@drawable/ic_round_contrast"
+        app:key="uiContrast"
+        app:singleLineTitle="false"
+        app:title="@string/ui_contrast"
+        app:useSimpleSummaryProvider="true" />
+    <SwitchPreference
+        app:icon="@drawable/ic_round_wallpaper"
+        app:key="uiDynamicColor"
+        app:summary="@string/ui_dynamic_colors_desc"
+        app:title="@string/ui_dynamic_colors" />
+    <SwitchPreference
+        app:icon="@drawable/ic_round_dark_mode"
+        app:key="uiAmoled"
+        app:summary="@string/ui_amoled_mode_desc"
+        app:title="@string/ui_amoled_mode" />
+    <SwitchPreference
+        app:defaultValue="true"
+        app:icon="@drawable/ic_round_vibration"
+        app:key="uiHaptics"
+        app:summary="@string/ui_haptics_desc"
+        app:title="@string/ui_haptics" />
+</PreferenceScreen>

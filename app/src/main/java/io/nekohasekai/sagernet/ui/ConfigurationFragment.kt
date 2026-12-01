@@ -106,6 +106,10 @@ class ConfigurationFragment @JvmOverloads constructor(
     PopupMenu.OnMenuItemClickListener,
     Toolbar.OnMenuItemClickListener {
 
+    companion object {
+        const val ARG_DISPLAY_SETTINGS = "displaySettings"
+    }
+
     val onBackPressedCallback = object : OnBackPressedCallback(enabled = false) {
         override fun handleOnBackPressed() {
             collapseSearch()
@@ -134,6 +138,23 @@ class ConfigurationFragment @JvmOverloads constructor(
     var searchItem: MenuItem? = null
     val selectedGroup get() = if (tabLayout.isGone && adapter.groupList.size > 0) adapter.groupList[0] else (if (adapter.groupList.size > 0 && tabLayout.selectedTabPosition > -1) adapter.groupList[tabLayout.selectedTabPosition] else ProxyGroup())
     val alwaysShowAddress by lazy { DataStore.alwaysShowAddress }
+
+    /** round 17: the node card settings this page was built with (MainActivity keeps the page) */
+    val displaySettings: String? get() = arguments?.getString(ARG_DISPLAY_SETTINGS)
+
+    /**
+     * Round 17: MainActivity hides this page instead of destroying it while another page is shown;
+     * coming back shows the same page, which catches up with the selection and back handling.
+     */
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        if (hidden) {
+            collapseSearch()
+        } else {
+            (activity as? MainActivity)?.onBackPressedCallback?.isEnabled = false
+            refreshAllSelections()
+        }
+    }
 
     fun refreshAllSelections() {
         if (!::adapter.isInitialized) return
@@ -1895,20 +1916,23 @@ class ConfigurationFragment @JvmOverloads constructor(
                 }
             }
 
-            /** Round 14: latency / state as a Re-NekoBox pill badge (colored text on a 14 % tint). */
+            /**
+             * Round 14: latency / state as a Re-NekoBox pill badge (colored text on a 14 % tint).
+             * Round 17: also in the grid card (right-aligned there; an empty pill keeps its line so
+             * both cards of a row stay equal), latency colored by speed (NodeCardColors.latency).
+             */
             private fun styleStatusPill(proxyEntity: ProxyEntity) {
                 val colors = cardColors ?: NodeCardColors(view.context).also { cardColors = it }
-                if (columns > 1) {
-                    // grid card: right-aligned colored text, the line is always kept (equal card heights)
-                    if (proxyEntity.status == 2 || proxyEntity.status == 3) profileStatus.setTextColor(colors.error)
-                    return
-                }
                 val empty = profileStatus.text.isNullOrEmpty()
-                profileStatus.visibility = if (empty) View.GONE else View.VISIBLE
+                profileStatus.visibility = when {
+                    !empty -> View.VISIBLE
+                    columns > 1 -> View.INVISIBLE
+                    else -> View.GONE
+                }
                 if (empty) return
                 when (proxyEntity.status) {
                     1 -> {
-                        val c = colors.latency(proxyEntity.ping, false)
+                        val c = colors.latency(proxyEntity.ping)
                         profileStatus.setTextColor(c)
                         profileStatus.backgroundTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(c, 0x24))
                     }
@@ -2108,14 +2132,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                     trafficDown.text = ""
                 }
                 if (proxyEntity.status <= 0) profileStatus.text = ""
-                if (proxyEntity.status == 1) {
-                    // latency color: green / yellow / red
-                    profileStatus.setTextColor(view.context.getColour(when {
-                        proxyEntity.ping <= 500 -> R.color.material_green_500
-                        proxyEntity.ping <= 1500 -> R.color.material_amber_700
-                        else -> R.color.material_red_500
-                    }))
-                }
+                // round 17: the latency color is the pill's (styleStatusPill)
             }
 
             private fun showTrafficTexts(show: Boolean) {
@@ -2222,8 +2239,13 @@ class ConfigurationFragment @JvmOverloads constructor(
 
 /** Node card colors (round 13, Re-NekoBox / Material 3 look), resolved from the theme once. */
 class NodeCardColors(context: android.content.Context) {
-    val fill = context.getColorAttr(com.google.android.material.R.attr.colorSurfaceContainer)
-    val selectedFill = context.getColorAttr(com.google.android.material.R.attr.colorPrimaryContainer)
+    // round 17 (卡片不透明度): see-through cards while a dynamic background is shown
+    val fill = Appearance.cardColor(
+        context, context.getColorAttr(com.google.android.material.R.attr.colorSurfaceContainer)
+    )
+    val selectedFill = Appearance.cardColor(
+        context, context.getColorAttr(com.google.android.material.R.attr.colorPrimaryContainer)
+    )
 
     // round 14, Re-NekoBox pill badges
     val name = context.getColorAttr(com.google.android.material.R.attr.colorOnSurface)
@@ -2237,13 +2259,16 @@ class NodeCardColors(context: android.content.Context) {
     val errorContainer = context.getColorAttr(com.google.android.material.R.attr.colorErrorContainer)
     val onErrorContainer = context.getColorAttr(com.google.android.material.R.attr.colorOnErrorContainer)
     private val night = io.nekohasekai.sagernet.utils.Theme.usingNightMode()
+    // round 17: latency pill colors, darker tones by day and lighter ones at night so the text stays
+    // readable on its own 14 % tint over the card (timeouts / errors use the theme's error colors)
     private val green = if (night) 0xFF81C784.toInt() else 0xFF2E7D32.toInt()
-    private val orange = if (night) 0xFFFFB74D.toInt() else 0xFFEF6C00.toInt()
+    private val amber = if (night) 0xFFFFD54F.toInt() else 0xFF8D6E00.toInt()
+    private val orange = if (night) 0xFFFFB74D.toInt() else 0xFFE65100.toInt()
 
-    /** list: available = green (as before); [thresholds] = the grid's 500 / 1500 ms steps */
-    fun latency(ping: Int, thresholds: Boolean): Int = when {
-        !thresholds || ping <= 500 -> green
-        ping <= 1500 -> orange
-        else -> error
+    /** round 17: < 150 ms green, < 400 ms amber, slower orange (failed tests are red, see the pill) */
+    fun latency(ping: Int): Int = when {
+        ping < 150 -> green
+        ping < 400 -> amber
+        else -> orange
     }
 }

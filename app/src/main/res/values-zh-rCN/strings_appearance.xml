@@ -172,4 +172,11 @@
     <string name="ui_accent_deep_orange">深橙</string>
     <string name="ui_accent_black">黑色</string>
     <string name="ui_extracted_colors_none">未能从图片中提取到颜色</string>
+    <!-- round 17: appearance sub pages, card opacity -->
+    <string name="ui_appearance">外观</string>
+    <string name="ui_customization_desc">配色方案、调色板风格、对比度、AMOLED 与触感反馈</string>
+    <string name="ui_scale_entry_desc">显示 %1$d%% · 字体 %2$d%%</string>
+    <string name="ui_card_opacity">卡片不透明度</string>
+    <string name="ui_card_opacity_desc">%1$d%%，让动态背景透过卡片和列表显示</string>
+    <string name="ui_card_opacity_dialog_desc">显示动态背景时节点卡片和列表行的不透明度</string>
 </resources>

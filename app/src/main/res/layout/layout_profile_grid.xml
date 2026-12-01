@@ -106,20 +106,25 @@
                         android:textDirection="locale"
                         tools:text="VLESS" />
 
-                    <TextView
-                        android:id="@+id/profile_status"
+                    <!-- round 17: latency / state as a colored pill at the end of the line -->
+                    <FrameLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
-                        android:layout_weight="1"
-                        android:ellipsize="end"
-                        android:gravity="end"
-                        android:maxLines="1"
-                        android:textColor="?colorAccent"
-                        android:textDirection="locale"
-                        android:textSize="13sp"
-                        tools:text="141 ms"
-                        tools:textColor="@color/material_green_500" />
+                        android:layout_weight="1">
+
+                        <TextView
+                            android:id="@+id/profile_status"
+                            style="@style/Widget.SagerNet.PillBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="end|center_vertical"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textDirection="locale"
+                            tools:text="141 ms" />
+
+                    </FrameLayout>
 
                 </LinearLayout>
 

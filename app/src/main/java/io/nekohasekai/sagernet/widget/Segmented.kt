@@ -58,6 +58,14 @@ object Segmented {
         ShapeAppearanceModel.builder().setAllCornerSizes(radius).build()
 
     fun apply(card: MaterialCardView, position: Int, count: Int) {
+        // round 17 (卡片不透明度): list cards let a dynamic background show through
+        val alpha = io.nekohasekai.sagernet.ui.appearance.Appearance.cardAlpha(card.context)
+        if (alpha < 255) {
+            val color = card.cardBackgroundColor.defaultColor
+            if (android.graphics.Color.alpha(color) != alpha) {
+                card.setCardBackgroundColor(androidx.core.graphics.ColorUtils.setAlphaComponent(color, alpha))
+            }
+        }
         val model = shape(card.context, position, count)
         if (card.shapeAppearanceModel.topLeftCornerSize != model.topLeftCornerSize ||
             card.shapeAppearanceModel.bottomLeftCornerSize != model.bottomLeftCornerSize
@@ -111,6 +119,9 @@ class SegmentedPreferenceDecoration(context: Context) : RecyclerView.ItemDecorat
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = context.getColorAttr(com.google.android.material.R.attr.colorSurfaceContainer)
     }
+
+    // round 17 (卡片不透明度): the rows let a dynamic background show through
+    private val rowAlpha = io.nekohasekai.sagernet.ui.appearance.Appearance.cardAlpha(context)
     private val path = Path()
     private val rect = RectF()
     private val radii = FloatArray(8)
@@ -181,7 +192,7 @@ class SegmentedPreferenceDecoration(context: Context) : RecyclerView.ItemDecorat
             )
             path.reset()
             path.addRoundRect(rect, radii, Path.Direction.CW)
-            paint.alpha = (child.alpha * 255).toInt().coerceIn(0, 255)
+            paint.alpha = (child.alpha * rowAlpha).toInt().coerceIn(0, 255)
             c.drawPath(path, paint)
         }
     }

@@ -21,7 +21,11 @@ package io.nekohasekai.sagernet.ui
 
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.os.SystemClock
+import android.widget.ImageView
 import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
@@ -41,6 +45,7 @@ import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.snackbar.Snackbar
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.ktx.Logs
 import io.nekohasekai.sagernet.ktx.getColorAttr
 import io.nekohasekai.sagernet.utils.Theme
 import io.nekohasekai.sagernet.ui.appearance.AnimatedBackgroundView
@@ -68,6 +73,13 @@ abstract class ThemedActivity : AppCompatActivity {
 
     /** round 16: the animated background shown behind the content, if any */
     var backgroundView: AnimatedBackgroundView? = null
+        private set
+
+    /**
+     * Round 17 (卡片不透明度): alpha (0-255) of the card and row surfaces, below 255 only while a
+     * dynamic background is shown so that it shows through them.
+     */
+    var cardAlpha = 255
         private set
 
     override fun attachBaseContext(newBase: Context) {
@@ -142,6 +154,53 @@ abstract class ThemedActivity : AppCompatActivity {
     override fun onContentChanged() {
         super.onContentChanged()
         installAnimatedBackground()
+        showCrossfade()
+    }
+
+    /**
+     * Round 17: applies an appearance change (color scheme, night mode, background, scale) by
+     * recreating the screen without the white flash: a picture of the screen as it is now is laid
+     * over the recreated one and fades out, so the old look crossfades into the new one.
+     */
+    fun recreateSmoothly() {
+        crossfadeSnapshot = try {
+            val decor = window.decorView
+            if (decor.width > 0 && decor.height > 0) {
+                Bitmap.createBitmap(decor.width, decor.height, Bitmap.Config.ARGB_8888).also {
+                    decor.draw(Canvas(it))
+                }
+            } else null
+        } catch (e: Throwable) {
+            Logs.w(e)
+            null
+        }
+        crossfadeTime = SystemClock.uptimeMillis()
+        ActivityCompat.recreate(this)
+    }
+
+    private fun showCrossfade() {
+        val snapshot = crossfadeSnapshot ?: return
+        crossfadeSnapshot = null
+        if (SystemClock.uptimeMillis() - crossfadeTime > CROSSFADE_MAX_AGE_MS) return
+        val decor = window.decorView as? ViewGroup ?: return
+        val cover = ImageView(this).apply {
+            setImageBitmap(snapshot)
+            scaleType = ImageView.ScaleType.FIT_XY
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        decor.addView(
+            cover,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
+        cover.animate()
+            .alpha(0f)
+            .setStartDelay(CROSSFADE_DELAY_MS)
+            .setDuration(CROSSFADE_DURATION_MS)
+            .withEndAction {
+                decor.removeView(cover)
+                cover.setImageDrawable(null)
+            }
+            .start()
     }
 
     private fun installAnimatedBackground() {
@@ -151,6 +210,7 @@ abstract class ThemedActivity : AppCompatActivity {
             .firstOrNull { it is AnimatedBackgroundView } as? AnimatedBackgroundView
         if (existing != null) {
             backgroundView = existing
+            cardAlpha = Appearance.cardOpacityAlpha()
         } else {
             val background = Appearance.activeBackground()
             if (background == Appearance.BackgroundType.NONE) return
@@ -160,6 +220,7 @@ abstract class ThemedActivity : AppCompatActivity {
                 FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             )
             backgroundView = view
+            cardAlpha = Appearance.cardOpacityAlpha()
         }
         clearBarBackground(findViewById(R.id.appbar))
     }
@@ -209,5 +270,14 @@ abstract class ThemedActivity : AppCompatActivity {
     internal open fun snackbarInternal(text: CharSequence): Snackbar = throw NotImplementedError()
 
     open val onBackPressedCallback: OnBackPressedCallback? get() = null
+
+    companion object {
+        // round 17: the picture of the screen being recreated (recreateSmoothly), shown once
+        private var crossfadeSnapshot: Bitmap? = null
+        private var crossfadeTime = 0L
+        private const val CROSSFADE_MAX_AGE_MS = 5_000L
+        private const val CROSSFADE_DELAY_MS = 60L
+        private const val CROSSFADE_DURATION_MS = 320L
+    }
 
 }
