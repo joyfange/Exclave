@@ -723,7 +723,12 @@ fun buildV2RayConfig(
 
                     if (isBalancer || index == 0) {
                         outboundTags.add(tagIn)
-                        if (tagOutbound == TAG_AGENT) {
+                        // round 20: the member chains of the started balancer (landing / front proxy) are
+                        // built under "proxy-chain-<id>", but their head is a member of "proxy" and its
+                        // traffic is the started profile's: count it as current, not as a side outbound
+                        if (tagOutbound == TAG_AGENT ||
+                            index == 0 && headTag != null && parseBalancerMemberTag(headTag)?.first == TAG_AGENT
+                        ) {
                             outboundTagsCurrent.add(tagIn)
                         }
                     }

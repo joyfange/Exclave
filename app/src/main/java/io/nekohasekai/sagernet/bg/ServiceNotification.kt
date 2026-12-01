@@ -103,8 +103,8 @@ class ServiceNotification(
                     setSubText(
                         service.getString(
                             R.string.traffic,
-                            FormatFileSizeCompat.formatFileSize(service, stats.txTotal, DataStore.useIECUnit),
-                            FormatFileSizeCompat.formatFileSize(service, stats.rxTotal, DataStore.useIECUnit)
+                            FormatFileSizeCompat.formatFileSize(service, stats.txTotalProxy, DataStore.useIECUnit),
+                            FormatFileSizeCompat.formatFileSize(service, stats.rxTotalProxy, DataStore.useIECUnit)
                         )
                     )
                 }

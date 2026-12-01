@@ -34,9 +34,15 @@ data class TrafficStats(
     // Outbound "bypass" usage is not counted
     var txTotal: Long = 0L,
     var rxTotal: Long = 0L,
+
+    // round 20: bytes of all proxied traffic this session (what the 代理 speed counts: the started
+    // profile plus the nodes / balancers routing rules send to), for the notification
+    var txTotalProxy: Long = 0L,
+    var rxTotalProxy: Long = 0L,
 ) : Parcelable {
     operator fun plus(other: TrafficStats) = TrafficStats(
         txRateProxy + other.txRateProxy, rxRateProxy + other.rxRateProxy,
         txRateDirect + other.txRateDirect, rxRateDirect + other.rxRateDirect,
-        txTotal + other.txTotal, rxTotal + other.rxTotal)
+        txTotal + other.txTotal, rxTotal + other.rxTotal,
+        txTotalProxy + other.txTotalProxy, rxTotalProxy + other.rxTotalProxy)
 }

@@ -159,7 +159,9 @@ class BaseService {
                     if (showDirectSpeed) (proxy.uplinkDirect() / sinceLastQueryInSeconds).toLong() else 0L,
                     if (showDirectSpeed) (proxy.downlinkDirect() / sinceLastQueryInSeconds).toLong() else 0L,
                     statsOut.uplinkTotal,
-                    statsOut.downlinkTotal
+                    statsOut.downlinkTotal,
+                    proxy.uplinkTotalProxy,
+                    proxy.downlinkTotalProxy,
                 )
                 if (data?.state == State.Connected && bandwidthListeners.isNotEmpty()) {
                     broadcast { item ->
@@ -168,7 +170,8 @@ class BaseService {
                             outs.forEach { (profileId, stats) ->
                                 item.trafficUpdated(
                                     profileId, TrafficStats(
-                                        txRateDirect = stats.uplinkTotal,
+                                        // round 20: was txRateDirect, so other cards' upload never grew
+                                        txTotal = stats.uplinkTotal,
                                         rxTotal = stats.downlinkTotal
                                     ), false
                                 )
