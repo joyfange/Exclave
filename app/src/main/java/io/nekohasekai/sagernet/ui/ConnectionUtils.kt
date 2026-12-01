@@ -23,12 +23,12 @@ import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.ProfileManager
 import io.nekohasekai.sagernet.database.ProxyEntity
 import io.nekohasekai.sagernet.database.SagerDatabase
-import io.nekohasekai.sagernet.fmt.internal.BalancerBean
 import io.nekohasekai.sagernet.fmt.TAG_AGENT
 import io.nekohasekai.sagernet.fmt.TAG_BLOCK
 import io.nekohasekai.sagernet.fmt.TAG_BYPASS
 import io.nekohasekai.sagernet.fmt.TAG_DIRECT
 import io.nekohasekai.sagernet.fmt.TAG_DNS_OUT
+import io.nekohasekai.sagernet.fmt.parseBalancerMemberTag
 import io.nekohasekai.sagernet.ktx.app
 import io.nekohasekai.sagernet.utils.PackageCache
 
@@ -41,7 +41,8 @@ class OutboundNameResolver {
 
     enum class Kind { PROXY, DIRECT, BLOCK, DNS, UNKNOWN }
 
-    class Outbound(val kind: Kind, val node: ProxyEntity?, val label: String)
+    /** [balancer]: the balancer that sent the connection to [node] (from its member tag), if any */
+    class Outbound(val kind: Kind, val node: ProxyEntity?, val label: String, val balancer: ProxyEntity? = null)
 
     private val cache = HashMap<String, Outbound>()
 
@@ -53,10 +54,29 @@ class OutboundNameResolver {
             tag == TAG_DIRECT || tag == TAG_BYPASS -> Outbound(Kind.DIRECT, null, app.getString(R.string.connection_direct))
             tag == TAG_BLOCK -> Outbound(Kind.BLOCK, null, app.getString(R.string.connection_block))
             tag == TAG_DNS_OUT -> Outbound(Kind.DNS, null, "DNS")
-            tag == TAG_AGENT -> proxy(ProfileManager.getProfile(DataStore.startedProfile.takeIf { it > 0L } ?: DataStore.selectedProxy), tag)
-            else -> profileTag.find(tag)?.let { proxy(ProfileManager.getProfile(it.groupValues[1].toLong()), tag) }
+            tag == TAG_AGENT -> proxy(ProfileManager.getProfile(startedProfileId()), tag)
+            else -> memberOf(tag)
+                ?: profileTag.find(tag)?.let { proxy(ProfileManager.getProfile(it.groupValues[1].toLong()), tag) }
                 ?: if (tag.startsWith(TAG_AGENT)) proxy(null, tag) else Outbound(Kind.UNKNOWN, null, tag)
         }
+    }
+
+    private fun startedProfileId() = DataStore.startedProfile.takeIf { it > 0L } ?: DataStore.selectedProxy
+
+    /**
+     * Round 19: a balancer member tag ("proxy-member-27." for the started balancer, "proxy-12-member-27."
+     * for the balancer of a rule) names both the node and the balancer that picked it.
+     */
+    private fun memberOf(tag: String): Outbound? {
+        val (balancerTag, nodeId) = parseBalancerMemberTag(tag) ?: return null
+        val balancerId = if (balancerTag == TAG_AGENT) {
+            startedProfileId()
+        } else {
+            profileTag.find(balancerTag)?.groupValues?.get(1)?.toLongOrNull()
+        }
+        val balancer = balancerId?.takeIf { it > 0L }?.let { ProfileManager.getProfile(it) }
+            ?.takeIf { it.type == ProxyEntity.TYPE_BALANCER }
+        return proxy(ProfileManager.getProfile(nodeId), tag, balancer)
     }
 
     /** Readable outbound name for the detail sheet: the node / profile name, 直连, 拦截, DNS. */
@@ -75,9 +95,10 @@ class OutboundNameResolver {
     }
 
     /**
-     * The 链 row, as far as the app can tell from the outbound tag (the core reports no matched
-     * rule or balancer): the hops of a chain profile, or the node followed by the balancers in use
-     * (the started profile and balancers used by enabled rules) that contain it.
+     * The 链 row: the hops of a chain profile, or the node followed by the balancer that picked it.
+     * Round 19: the balancer is read from the outbound's member tag (each balancer has member outbounds
+     * of its own). It used to be guessed from every balancer in use that contains the node, so a node
+     * in two balancers (e.g. "Auto" and "🇯🇵") was shown as coming from both.
      * Hits the database: call off the main thread.
      */
     fun chainOf(outbound: Outbound): String {
@@ -92,41 +113,13 @@ class OutboundNameResolver {
             }
             return (listOf(node.displayName()) + hops).joinToString(" → ")
         }
-        val balancers = try {
-            balancersInUse().filter { (_, members) -> node.id in members }.map { it.first.displayName() }
-        } catch (_: Exception) {
-            emptyList()
-        }
-        return (listOf(node.displayName()) + balancers.distinct().let {
-            if (it.isEmpty()) emptyList() else listOf(it.joinToString(" / "))
-        }).joinToString(" → ")
+        val balancer = outbound.balancer ?: return node.displayName()
+        return node.displayName() + " → " + balancer.displayName()
     }
 
-    private var balancers: List<Pair<ProxyEntity, Set<Long>>>? = null
-
-    private fun balancersInUse(): List<Pair<ProxyEntity, Set<Long>>> = balancers ?: run {
-        val ids = LinkedHashSet<Long>()
-        (DataStore.startedProfile.takeIf { it > 0L } ?: DataStore.selectedProxy).takeIf { it > 0L }?.let { ids.add(it) }
-        SagerDatabase.rulesDao.enabledRules().forEach { if (it.outbound > 0L) ids.add(it.outbound) }
-        SagerDatabase.proxyDao.getEntities(ids.toList())
-            .filter { it.type == ProxyEntity.TYPE_BALANCER && it.balancerBean != null }
-            .map { it to membersOf(it.balancerBean!!) }
-    }.also { balancers = it }
-
-    // same member selection as ConfigBuilder's balancer
-    private fun membersOf(bean: BalancerBean): Set<Long> {
-        if (bean.type == BalancerBean.TYPE_LIST) return bean.proxies.toSet()
-        val exclude = bean.nameFilter.takeIf { it.isNotEmpty() }?.let { runCatching { Regex(it) }.getOrNull() }
-        val include = bean.nameFilter1.takeIf { it.isNotEmpty() }?.let { runCatching { Regex(it) }.getOrNull() }
-        return SagerDatabase.proxyDao.getByGroup(bean.groupId).filter {
-            val name = it.requireBean().name ?: ""
-            (exclude == null || !exclude.containsMatchIn(name)) && (include == null || include.containsMatchIn(name))
-        }.map { it.id }.toSet()
-    }
-
-    private fun proxy(node: ProxyEntity?, tag: String): Outbound {
+    private fun proxy(node: ProxyEntity?, tag: String, balancer: ProxyEntity? = null): Outbound {
         val name = node?.displayName() ?: tag
-        return Outbound(Kind.PROXY, node, app.getString(R.string.connection_proxy) + " · " + name)
+        return Outbound(Kind.PROXY, node, app.getString(R.string.connection_proxy) + " · " + name, balancer)
     }
 
     /**

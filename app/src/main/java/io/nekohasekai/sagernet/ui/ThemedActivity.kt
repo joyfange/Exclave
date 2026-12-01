@@ -24,6 +24,7 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.SystemClock
 import android.widget.ImageView
 import android.view.Menu
@@ -227,10 +228,22 @@ abstract class ThemedActivity : AppCompatActivity {
         clearBarBackground(findViewById(R.id.appbar))
     }
 
-    /** the top bar area shows the animated background (the bar's pills stay opaque) */
+    /**
+     * the top bar area shows the animated background (the bar's pills stay opaque). Round 19: under
+     * Re-NekoBox's top scrim (the window color at 85 % under the status bar, fading out smoothly by
+     * the bottom of the bar), so the clock and battery stay readable and the bar blends into the page.
+     */
     fun clearBarBackground(appBar: View?) {
         if (backgroundView == null || appBar == null) return
-        appBar.setBackgroundColor(Color.TRANSPARENT)
+        val base = getColorAttr(android.R.attr.colorBackground)
+        val steps = 16
+        val colors = IntArray(steps + 1) { i ->
+            val t = i / steps.toFloat()
+            val smooth = t * t * (3f - 2f * t)
+            val alpha = (Color.alpha(base) * 0.85f * (1f - smooth)).toInt().coerceIn(0, 255)
+            Color.argb(alpha, Color.red(base), Color.green(base), Color.blue(base))
+        }
+        appBar.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, colors)
     }
 
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {

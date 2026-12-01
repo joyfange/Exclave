@@ -142,6 +142,29 @@ const val TAG_DNS_OUT = "dns-out"
 
 const val TAG_DNS_DIRECT = "dns-direct"
 
+/**
+ * Round 19: tag of a balancer member outbound, one per balancer and member ("proxy-member-27.",
+ * "proxy-12-member-27."). The core matches a balancer's selector and an observer's subjectSelector
+ * as tag PREFIXES, so the old shared "proxy-global-<id>" member tags made a balancer with node 27 also
+ * pick (and probe) nodes 270-279, 2700 ... of other balancers and rules; the closing "." keeps every
+ * member tag from being the prefix of another tag. Being per balancer, the tag the core reports for a
+ * connection also says which balancer sent it (the 链 row).
+ */
+fun balancerMemberTag(balancerTag: String, profileId: Long) = "$balancerTag-member-$profileId."
+
+private val balancerMemberTagRegex = Regex("^(.+)-member-(\\d+)\\.$")
+
+/** (balancer outbound tag, member profile id) of a [balancerMemberTag], null for other tags */
+fun parseBalancerMemberTag(tag: String): Pair<String, Long>? =
+    balancerMemberTagRegex.find(tag)?.let { it.groupValues[1] to it.groupValues[2].toLong() }
+
+/** the profile an observed / balanced outbound tag stands for */
+fun profileIdOfOutboundTag(tag: String): Long? = parseBalancerMemberTag(tag)?.second ?: if (tag.contains("global-")) {
+    tag.substringAfter("global-").toLongOrNull()
+} else {
+    tag.substringAfter("chain-").toLongOrNull()
+}
+
 const val LOCALHOST = "127.0.0.1"
 const val LOCALHOST6 = "::1"
 
@@ -592,13 +615,64 @@ fun buildV2RayConfig(
 
         var rootBalancer: RoutingObject.RuleObject? = null
         var rootObserver: MultiObservatoryObject.MultiObservatoryItem? = null
+        // round 19: landing / front proxies a group balancer adds to its members: their server domains
+        // are resolved by the direct DNS like every other server (see bypassDomainSkipFakeDns)
+        val balancerChainProxies = ArrayList<ProxyEntity>()
 
         fun buildChain(
             tagOutbound: String,
             profileList: List<ProxyEntity>,
             isBalancer: Boolean,
             balancer: () -> BalancerBean?,
+            headTag: String? = null,
         ): String {
+            // Group balancer with the group's landing / front proxy (round 18: both in one chain per
+            // member, landing + member + front, in the order resolveChain() uses for a single node:
+            // the first entry is the hop next to the destination). Building the landing and the front
+            // chains separately gave two outbounds with the same "-chain-<id>" tag when both were
+            // enabled and dropped the landing proxy; a proxy-chain landing / front proxy was also
+            // put in the reverse hop order.
+            val balancerBean = if (isBalancer) balancer()!! else null
+            val group = if (balancerBean != null && balancerBean.type == BalancerBean.TYPE_GROUP &&
+                (balancerBean.useLandingProxy == true || balancerBean.useFrontProxy == true)
+            ) SagerDatabase.groupDao.getById(balancerBean.groupId) else null
+
+            val landingProxyList = if (group != null && balancerBean!!.useLandingProxy == true && group.landingProxy > 0L) {
+                SagerDatabase.proxyDao.getById(group.landingProxy)?.let { landingProxyEntity ->
+                    when (landingProxyEntity.type) {
+                        ProxyEntity.TYPE_BALANCER -> error("balancer can not be the landing proxy")
+                        ProxyEntity.TYPE_CONFIG -> if (landingProxyEntity.configBean!!.type == "v2ray")
+                            error("custom config can not be the landing proxy")
+                    }
+                    if (landingProxyEntity.type != ProxyEntity.TYPE_CHAIN && !landingProxyEntity.requireBean().canMapping()) {
+                        error("${landingProxyEntity.displayName()} can be the front proxy only and can not be the landing proxy")
+                    }
+                    when (landingProxyEntity.type) {
+                        ProxyEntity.TYPE_CHAIN -> landingProxyEntity.resolveChainRecursively().asReversed()
+                        else -> listOf(landingProxyEntity)
+                    }
+                }
+            } else null
+
+            val frontProxyList = if (group != null && balancerBean!!.useFrontProxy == true && group.frontProxy > 0L) {
+                SagerDatabase.proxyDao.getById(group.frontProxy)?.let { frontProxyEntity ->
+                    when (frontProxyEntity.type) {
+                        ProxyEntity.TYPE_BALANCER -> error("balancer can not be the front proxy")
+                        ProxyEntity.TYPE_CONFIG -> if (frontProxyEntity.configBean!!.type == "v2ray")
+                            error("custom config can not be the front proxy")
+                    }
+                    when (frontProxyEntity.type) {
+                        ProxyEntity.TYPE_CHAIN -> frontProxyEntity.resolveChainRecursively().asReversed()
+                        else -> listOf(frontProxyEntity)
+                    }
+                }
+            } else null
+            // round 19: with a landing / front proxy the members are only built inside their chains
+            // (below); building them as plain members first left unused outbounds behind
+            val chainedMembers = landingProxyList != null || frontProxyList != null
+            landingProxyList?.let { balancerChainProxies.addAll(it) }
+            frontProxyList?.let { balancerChainProxies.addAll(it) }
+
             var pastExternal = false
             lateinit var pastOutbound: OutboundObject
             lateinit var currentOutbound: OutboundObject
@@ -608,14 +682,21 @@ fun buildV2RayConfig(
             val chainOutbounds = ArrayList<OutboundObject>()
             var chainOutbound = ""
 
-            profileList.forEachIndexed { index, proxyEntity ->
+            (if (chainedMembers) emptyList<ProxyEntity>() else profileList).forEachIndexed { index, proxyEntity ->
                 val bean = proxyEntity.requireBean()
                 currentOutbound = OutboundObject()
 
                 val tagIn: String
                 var needGlobal: Boolean
 
-                if (isBalancer || index == profileList.lastIndex && !pastExternal) {
+                if (isBalancer) {
+                    // round 19: a member outbound of its own per balancer (see balancerMemberTag)
+                    tagIn = balancerMemberTag(tagOutbound, proxyEntity.id)
+                    needGlobal = false
+                } else if (headTag != null && index == 0) {
+                    tagIn = headTag
+                    needGlobal = false
+                } else if (index == profileList.lastIndex && !pastExternal) {
                     tagIn = "$TAG_AGENT-global-${proxyEntity.id}"
                     needGlobal = true
                 } else {
@@ -2198,78 +2279,33 @@ fun buildV2RayConfig(
                     chainOutbounds.add(currentOutbound)
                     pastExternal = proxyEntity.needExternal()
                     pastOutbound = currentOutbound
-                } else if (isBalancer) {
-                    // The node is already an outbound (shared with an earlier balancer or the selected node):
-                    // reuse that outbound as a member, otherwise this balancer loses the node and, when every
-                    // member is shared, ends up with an empty selector ("empty selector list").
-                    outbounds.find { it.tag == tagIn }?.let { chainOutbounds.add(it) }
                 }
 
             }
 
-            if (isBalancer) {
-                val balancerBean = balancer()!!
-
-                // Group balancer with the group's landing / front proxy (round 18: both in one chain per
-                // member, landing + member + front, in the order resolveChain() uses for a single node:
-                // the first entry is the hop next to the destination). Building the landing and the front
-                // chains separately gave two outbounds with the same "-chain-<id>" tag when both were
-                // enabled and dropped the landing proxy; a proxy-chain landing / front proxy was also
-                // put in the reverse hop order.
-                val group = if (balancerBean.type == BalancerBean.TYPE_GROUP &&
-                    (balancerBean.useLandingProxy == true || balancerBean.useFrontProxy == true)
-                ) SagerDatabase.groupDao.getById(balancerBean.groupId) else null
-
-                val landingProxyList = if (group != null && balancerBean.useLandingProxy == true && group.landingProxy > 0L) {
-                    SagerDatabase.proxyDao.getById(group.landingProxy)?.let { landingProxyEntity ->
-                        when (landingProxyEntity.type) {
-                            ProxyEntity.TYPE_BALANCER -> error("balancer can not be the landing proxy")
-                            ProxyEntity.TYPE_CONFIG -> if (landingProxyEntity.configBean!!.type == "v2ray")
-                                error("custom config can not be the landing proxy")
-                        }
-                        if (landingProxyEntity.type != ProxyEntity.TYPE_CHAIN && !landingProxyEntity.requireBean().canMapping()) {
-                            error("${landingProxyEntity.displayName()} can be the front proxy only and can not be the landing proxy")
-                        }
-                        when (landingProxyEntity.type) {
-                            ProxyEntity.TYPE_CHAIN -> landingProxyEntity.resolveChainRecursively().asReversed()
-                            else -> listOf(landingProxyEntity)
-                        }
-                    }
-                } else null
-
-                val frontProxyList = if (group != null && balancerBean.useFrontProxy == true && group.frontProxy > 0L) {
-                    SagerDatabase.proxyDao.getById(group.frontProxy)?.let { frontProxyEntity ->
-                        when (frontProxyEntity.type) {
-                            ProxyEntity.TYPE_BALANCER -> error("balancer can not be the front proxy")
-                            ProxyEntity.TYPE_CONFIG -> if (frontProxyEntity.configBean!!.type == "v2ray")
-                                error("custom config can not be the front proxy")
-                        }
-                        when (frontProxyEntity.type) {
-                            ProxyEntity.TYPE_CHAIN -> frontProxyEntity.resolveChainRecursively().asReversed()
-                            else -> listOf(frontProxyEntity)
-                        }
-                    }
-                } else null
-
-                if (landingProxyList != null || frontProxyList != null) {
-                    val originalProxies = profileList.toList()
+            if (balancerBean != null) {
+                if (chainedMembers) {
                     chainOutbounds.clear()
 
-                    for (mainProxy in originalProxies) {
+                    for (mainProxy in profileList) {
                         val chainList = ArrayList<ProxyEntity>()
                         landingProxyList?.let { chainList.addAll(it) }
                         chainList.add(mainProxy)
                         frontProxyList?.let { chainList.addAll(it) }
 
+                        // the chain's first outbound is the member: a member tag (round 19), its
+                        // other hops "<balancer>-chain-<member id>-<hop id>" never start with it
                         val chainTag = buildChain(
                             "$tagOutbound-chain-${mainProxy.id}",
                             chainList,
                             false, // not a balancer
-                            { null }
+                            { null },
+                            headTag = balancerMemberTag(tagOutbound, mainProxy.id),
                         )
 
                         // the first outbound of this chain is the balancer member
                         outbounds.findLast { it.tag == chainTag }?.let { chainOutbounds.add(it) }
+                        if (chainOutbound.isEmpty()) chainOutbound = chainTag
                     }
                 }
 
@@ -2467,7 +2503,8 @@ fun buildV2RayConfig(
                     balancerMap.containsKey(rule.outbound) -> {
                         balancerTag = balancerMap[rule.outbound]
                     }
-                    mainIsBalancer && rule.outbound == 0L -> balancerTag = "balancer-$TAG_AGENT"
+                    // round 19: a rule naming the started balancer itself used its first member only
+                    mainIsBalancer && (rule.outbound == 0L || rule.outbound == proxy.id) -> balancerTag = "balancer-$TAG_AGENT"
                     else -> {
                         outboundTag = when (val outId = rule.outbound) {
                             0L -> tagProxy
@@ -2614,7 +2651,7 @@ fun buildV2RayConfig(
         val proxyDomain = HashSet<String>()
         val bootstrapDomain = HashSet<String>()
 
-        (proxies + extraProxies.values.flatten()).forEach { it ->
+        (proxies + extraProxies.values.flatten() + balancerChainProxies).forEach { it ->
             val bean = it.requireBean()
             bean.apply {
                 if (bean is ConfigBean && bean.type == "v2ray_outbound") {
