@@ -2378,8 +2378,8 @@ fun buildV2RayConfig(
         val mainIsBalancer = proxy.balancerBean != null
 
         val tagProxy = buildChain(
-            TAG_AGENT, proxies, mainIsBalancer
-        ) { proxy.balancerBean }
+            TAG_AGENT, proxies, mainIsBalancer, { proxy.balancerBean }
+        )
 
         val balancerMap = mutableMapOf<Long, String>()
         val tagMap = mutableMapOf<Long, String>()
