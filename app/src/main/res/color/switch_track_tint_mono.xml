@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Round 17: black / white color theme: checked track = onSurface. -->
+<!-- Round 17: black / white color theme: checked track = onSurface.
+     Round 18: unchecked track = 16 % onSurface, clearly apart from the rows. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:alpha="0.12" android:color="?attr/colorSurfaceContainerHighest" android:state_checked="false" android:state_enabled="false" />
+    <item android:alpha="0.12" android:color="?attr/colorOnSurface" android:state_checked="false" android:state_enabled="false" />
     <item android:alpha="0.12" android:color="?attr/colorOnSurface" android:state_checked="true" android:state_enabled="false" />
     <item android:color="?attr/colorOnSurface" android:state_checked="true" />
-    <item android:color="?attr/colorSurfaceContainerHighest" />
+    <item android:alpha="0.16" android:color="?attr/colorOnSurface" />
 </selector>

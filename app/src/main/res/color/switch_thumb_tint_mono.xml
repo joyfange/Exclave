@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Round 17: switch handle for the black / white color theme, whose primary is the surface color
-     itself (a primary track would vanish into the rows): checked = surface on an onSurface track. -->
+     itself (a primary track would vanish into the rows): checked = surface on an onSurface track.
+     Round 18: unchecked handle onSurfaceVariant (stronger than outline on the 16 % track). -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:alpha="0.38" android:color="?attr/colorOnSurface" android:state_checked="false" android:state_enabled="false" />
     <item android:color="?attr/colorSurface" android:state_checked="true" android:state_enabled="false" />
     <item android:color="?attr/colorSurface" android:state_checked="true" />
-    <item android:color="?attr/colorOnSurfaceVariant" android:state_pressed="true" />
-    <item android:color="?attr/colorOutline" />
+    <item android:color="?attr/colorOnSurface" android:state_pressed="true" />
+    <item android:color="?attr/colorOnSurfaceVariant" />
 </selector>

@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Round 17: check / close icon in the handle: primary on the checked handle, the track color on the
-     unchecked one. -->
+<!-- Round 17: check / close icon in the handle.
+     Round 18: onPrimaryContainer on the primaryContainer checked handle, onPrimary on the primary
+     unchecked handle. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:alpha="0.38" android:color="?attr/colorSurfaceContainerHighest" android:state_checked="false" android:state_enabled="false" />
     <item android:alpha="0.38" android:color="?attr/colorOnSurface" android:state_checked="true" android:state_enabled="false" />
-    <item android:color="?attr/colorPrimary" android:state_checked="true" />
-    <item android:color="?attr/colorSurfaceContainerHighest" />
+    <item android:color="?attr/colorOnPrimaryContainer" android:state_checked="true" />
+    <item android:color="?attr/colorOnPrimary" />
 </selector>

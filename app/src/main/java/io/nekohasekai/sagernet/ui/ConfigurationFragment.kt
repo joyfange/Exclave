@@ -2260,10 +2260,13 @@ class NodeCardColors(context: android.content.Context) {
     val onErrorContainer = context.getColorAttr(com.google.android.material.R.attr.colorOnErrorContainer)
     private val night = io.nekohasekai.sagernet.utils.Theme.usingNightMode()
     // round 17: latency pill colors, darker tones by day and lighter ones at night so the text stays
-    // readable on its own 14 % tint over the card (timeouts / errors use the theme's error colors)
+    // readable on its own 14 % tint over the card (timeouts / errors use the theme's error colors).
+    // Round 18: the night amber (FFD54F) and orange (FFB74D) were nearly the same yellow, so every
+    // pill looked alike; the three tiers are now three clearly different hues (green / yellow /
+    // red-orange), day and night.
     private val green = if (night) 0xFF81C784.toInt() else 0xFF2E7D32.toInt()
-    private val amber = if (night) 0xFFFFD54F.toInt() else 0xFF8D6E00.toInt()
-    private val orange = if (night) 0xFFFFB74D.toInt() else 0xFFE65100.toInt()
+    private val amber = if (night) 0xFFFFE082.toInt() else 0xFF8D6E00.toInt()
+    private val orange = if (night) 0xFFFF8A65.toInt() else 0xFFD84315.toInt()
 
     /** round 17: < 150 ms green, < 400 ms amber, slower orange (failed tests are red, see the pill) */
     fun latency(ping: Int): Int = when {

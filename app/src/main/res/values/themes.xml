@@ -2039,8 +2039,9 @@
     <style name="Widget.SagerNet.MaterialSwitch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
         <item name="thumbIcon">@drawable/switch_thumb_icon</item>
         <!-- round 17: every part tinted from the theme's own color roles (preset, generated and
-             Material You schemes alike): checked track primary / handle onPrimary, unchecked track
-             surfaceContainerHighest / handle and outline colorOutline -->
+             Material You schemes alike). Round 18 (departs from M3): checked track primary / handle
+             primaryContainer, unchecked track 24 % primary / handle and outline primary, so the
+             switch follows the color scheme in light mode too and stands out from the rows -->
         <item name="thumbTint">@color/switch_thumb_tint</item>
         <item name="thumbIconTint">@color/switch_thumb_icon_tint</item>
         <item name="trackTint">@color/switch_track_tint</item>
@@ -2052,6 +2053,7 @@
         <item name="thumbTint">@color/switch_thumb_tint_mono</item>
         <item name="thumbIconTint">@color/switch_thumb_icon_tint_mono</item>
         <item name="trackTint">@color/switch_track_tint_mono</item>
+        <item name="trackDecorationTint">@color/switch_track_decoration_tint_mono</item>
     </style>
 
     <style name="Theme.SagerNet.Start" parent="Theme.Material3.Light.NoActionBar">

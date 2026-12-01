@@ -208,10 +208,17 @@ fun buildV2RayConfig(
             }
             val beansMap = beans.associateBy { it.id }
             val beanList = ArrayList<ProxyEntity>()
+            // round 18: a list balancer keeps the order of its list (the first member is the default
+            // outbound when every member is dead); the database returns the rows in id order
+            val memberIds = if (balancerBean!!.type == BalancerBean.TYPE_LIST) {
+                balancerBean!!.proxies.distinct()
+            } else {
+                beansMap.keys.toList()
+            }
 
             // For balancer, we don't add landing proxy here
             // It will be handled in buildChain() function
-            for (proxyId in beansMap.keys) {
+            for (proxyId in memberIds) {
                 val item = beansMap[proxyId] ?: continue
                 if (item.id == id) continue
                 when (item.type) {
@@ -2203,112 +2210,66 @@ fun buildV2RayConfig(
             if (isBalancer) {
                 val balancerBean = balancer()!!
 
-                // Check if we need to apply landing proxy for TYPE_GROUP balancer
-                val shouldUseLandingProxy = balancerBean.type == BalancerBean.TYPE_GROUP &&
-                                            balancerBean.useLandingProxy == true
+                // Group balancer with the group's landing / front proxy (round 18: both in one chain per
+                // member, landing + member + front, in the order resolveChain() uses for a single node:
+                // the first entry is the hop next to the destination). Building the landing and the front
+                // chains separately gave two outbounds with the same "-chain-<id>" tag when both were
+                // enabled and dropped the landing proxy; a proxy-chain landing / front proxy was also
+                // put in the reverse hop order.
+                val group = if (balancerBean.type == BalancerBean.TYPE_GROUP &&
+                    (balancerBean.useLandingProxy == true || balancerBean.useFrontProxy == true)
+                ) SagerDatabase.groupDao.getById(balancerBean.groupId) else null
 
-                if (shouldUseLandingProxy) {
-                    // Get the group and landing proxy
-                    val group = SagerDatabase.groupDao.getById(balancerBean.groupId)
-                    val landingProxyEntity = if (group != null && group.landingProxy > 0L) {
-                        SagerDatabase.proxyDao.getById(group.landingProxy)
-                    } else null
-
-                    if (landingProxyEntity != null) {
-                        // Validate landing proxy
+                val landingProxyList = if (group != null && balancerBean.useLandingProxy == true && group.landingProxy > 0L) {
+                    SagerDatabase.proxyDao.getById(group.landingProxy)?.let { landingProxyEntity ->
                         when (landingProxyEntity.type) {
                             ProxyEntity.TYPE_BALANCER -> error("balancer can not be the landing proxy")
                             ProxyEntity.TYPE_CONFIG -> if (landingProxyEntity.configBean!!.type == "v2ray")
                                 error("custom config can not be the landing proxy")
                         }
-                        if (!landingProxyEntity.requireBean().canMapping()) {
+                        if (landingProxyEntity.type != ProxyEntity.TYPE_CHAIN && !landingProxyEntity.requireBean().canMapping()) {
                             error("${landingProxyEntity.displayName()} can be the front proxy only and can not be the landing proxy")
                         }
-
-                        // Get landing proxy chain
-                        val landingProxyList = when (landingProxyEntity.type) {
-                            ProxyEntity.TYPE_CHAIN -> landingProxyEntity.resolveChainRecursively()
-                            else -> mutableListOf(landingProxyEntity)
-                        }
-
-                        // For each proxy in profileList, we need to create a chain with landing proxy
-                        // We'll rebuild chainOutbounds with chains
-                        val originalProxies = profileList.toList()
-                        chainOutbounds.clear()
-
-                        for (mainProxy in originalProxies) {
-                            // Create a chain: landingProxyList + mainProxy
-                            // Landing proxy goes first to bypass whitelists, then mainProxy
-                            val chainList = landingProxyList.toMutableList()
-                            chainList.add(mainProxy)
-
-                            // Build this chain as a sub-chain
-                            val chainTag = buildChain(
-                                "$tagOutbound-chain-${mainProxy.id}",
-                                chainList,
-                                false, // not a balancer
-                                { null }
-                            )
-
-                            // Find the first outbound of this chain and add it to chainOutbounds
-                            val chainFirstOutbound = outbounds.findLast { it.tag == chainTag }
-                            if (chainFirstOutbound != null) {
-                                chainOutbounds.add(chainFirstOutbound)
-                            }
+                        when (landingProxyEntity.type) {
+                            ProxyEntity.TYPE_CHAIN -> landingProxyEntity.resolveChainRecursively().asReversed()
+                            else -> listOf(landingProxyEntity)
                         }
                     }
-                }
+                } else null
 
-                // Check if we need to apply front proxy for TYPE_GROUP balancer
-                val shouldUseFrontProxy = balancerBean.type == BalancerBean.TYPE_GROUP &&
-                                            balancerBean.useFrontProxy == true
-
-                if (shouldUseFrontProxy) {
-                    // Get the group and front proxy
-                    val group = SagerDatabase.groupDao.getById(balancerBean.groupId)
-                    val frontProxyEntity = if (group != null && group.frontProxy > 0L) {
-                        SagerDatabase.proxyDao.getById(group.frontProxy)
-                    } else null
-
-                    if (frontProxyEntity != null) {
-                        // Validate front proxy
+                val frontProxyList = if (group != null && balancerBean.useFrontProxy == true && group.frontProxy > 0L) {
+                    SagerDatabase.proxyDao.getById(group.frontProxy)?.let { frontProxyEntity ->
                         when (frontProxyEntity.type) {
                             ProxyEntity.TYPE_BALANCER -> error("balancer can not be the front proxy")
                             ProxyEntity.TYPE_CONFIG -> if (frontProxyEntity.configBean!!.type == "v2ray")
                                 error("custom config can not be the front proxy")
                         }
-
-                        // Get front proxy chain
-                        val frontProxyList = when (frontProxyEntity.type) {
-                            ProxyEntity.TYPE_CHAIN -> frontProxyEntity.resolveChainRecursively()
-                            else -> mutableListOf(frontProxyEntity)
+                        when (frontProxyEntity.type) {
+                            ProxyEntity.TYPE_CHAIN -> frontProxyEntity.resolveChainRecursively().asReversed()
+                            else -> listOf(frontProxyEntity)
                         }
+                    }
+                } else null
 
-                        // For each proxy in profileList, we need to create a chain with front proxy
-                        // We'll rebuild chainOutbounds with chains
-                        val originalProxies = profileList.toList()
-                        chainOutbounds.clear()
+                if (landingProxyList != null || frontProxyList != null) {
+                    val originalProxies = profileList.toList()
+                    chainOutbounds.clear()
 
-                        for (mainProxy in originalProxies) {
-                            // Create a chain: mainProxy + frontProxyList
-                            // Main proxy goes first, then front proxy
-                            val chainList = mutableListOf(mainProxy)
-                            chainList.addAll(frontProxyList)
+                    for (mainProxy in originalProxies) {
+                        val chainList = ArrayList<ProxyEntity>()
+                        landingProxyList?.let { chainList.addAll(it) }
+                        chainList.add(mainProxy)
+                        frontProxyList?.let { chainList.addAll(it) }
 
-                            // Build this chain as a sub-chain
-                            val chainTag = buildChain(
-                                "$tagOutbound-chain-${mainProxy.id}",
-                                chainList,
-                                false, // not a balancer
-                                { null }
-                            )
+                        val chainTag = buildChain(
+                            "$tagOutbound-chain-${mainProxy.id}",
+                            chainList,
+                            false, // not a balancer
+                            { null }
+                        )
 
-                            // Find the first outbound of this chain and add it to chainOutbounds
-                            val chainFirstOutbound = outbounds.findLast { it.tag == chainTag }
-                            if (chainFirstOutbound != null) {
-                                chainOutbounds.add(chainFirstOutbound)
-                            }
-                        }
+                        // the first outbound of this chain is the balancer member
+                        outbounds.findLast { it.tag == chainTag }?.let { chainOutbounds.add(it) }
                     }
                 }
 

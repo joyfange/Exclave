@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Round 17: Material 3 switch handle, from the theme's color roles (every scheme, day and night):
-     checked = onPrimary (primaryContainer while pressed), unchecked = outline (onSurfaceVariant while
-     pressed). -->
+<!-- Round 17: switch handle from the theme's color roles.
+     Round 18 (departs from M3 on purpose): the checked handle is primaryContainer instead of onPrimary,
+     so it is tinted with the scheme by day too (M3 makes it white in light mode); the unchecked handle
+     is primary, matching its primary-tinted track. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:alpha="0.38" android:color="?attr/colorOnSurface" android:state_checked="false" android:state_enabled="false" />
     <item android:color="?attr/colorSurface" android:state_checked="true" android:state_enabled="false" />
-    <item android:color="?attr/colorPrimaryContainer" android:state_checked="true" android:state_pressed="true" />
-    <item android:color="?attr/colorOnPrimary" android:state_checked="true" />
-    <item android:color="?attr/colorOnSurfaceVariant" android:state_pressed="true" />
-    <item android:color="?attr/colorOutline" />
+    <item android:color="?attr/colorOnPrimary" android:state_checked="true" android:state_pressed="true" />
+    <item android:color="?attr/colorPrimaryContainer" android:state_checked="true" />
+    <item android:color="?attr/colorOnPrimaryContainer" android:state_pressed="true" />
+    <item android:color="?attr/colorPrimary" />
 </selector>

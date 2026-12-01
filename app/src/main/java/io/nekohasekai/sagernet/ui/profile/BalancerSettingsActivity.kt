@@ -256,13 +256,18 @@ class BalancerSettingsActivity : ProfileSettingsActivity<BalancerBean>(R.layout.
                 idList = it.split(",")
                     .mapNotNull { it.takeIf { it.isNotBlank() }?.toLong() }
             }
+            val loaded = ArrayList<ProxyEntity>()
             if (idList.isNotEmpty()) {
                 val profiles = ProfileManager.getProfiles(idList).map { it.id to it }.toMap()
                 for (id in idList) {
-                    proxyList.add(profiles[id] ?: continue)
+                    loaded.add(profiles[id] ?: continue)
                 }
             }
             onMainDispatcher {
+                // round 18: replace (not append to) the list on the main thread, so a second load
+                // (the preference view created again) can not list every member twice
+                proxyList.clear()
+                proxyList.addAll(loaded)
                 notifyDataSetChanged()
             }
         }

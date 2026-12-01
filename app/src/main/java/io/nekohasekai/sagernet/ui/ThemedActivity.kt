@@ -40,6 +40,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnAttach
 import androidx.core.view.updatePadding
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.snackbar.Snackbar
@@ -153,6 +154,7 @@ abstract class ThemedActivity : AppCompatActivity {
 
     override fun onContentChanged() {
         super.onContentChanged()
+        findViewById<View>(R.id.appbar)?.let { applyTopBarInsets(it) }
         installAnimatedBackground()
         showCrossfade()
     }
@@ -278,6 +280,28 @@ abstract class ThemedActivity : AppCompatActivity {
         private const val CROSSFADE_MAX_AGE_MS = 5_000L
         private const val CROSSFADE_DELAY_MS = 60L
         private const val CROSSFADE_DURATION_MS = 320L
+
+        /**
+         * Round 18: the top bar pads itself for the status bar (and side cutouts). The activity-wide
+         * listener only found the first "appbar" of the window: since round 17 keeps the node page
+         * alive (hidden) under the other pages of MainActivity, that was always the node page's bar,
+         * so the bars of 分组 / 路由 / 设置 / 日志 / 流量 ... stayed under the status bar.
+         */
+        fun applyTopBarInsets(appBar: View) {
+            ViewCompat.setOnApplyWindowInsetsListener(appBar) { v, insets ->
+                val bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+                )
+                v.updatePadding(top = bars.top, left = bars.left, right = bars.right)
+                insets
+            }
+            // a page added after the window got its insets has to ask for them again
+            if (appBar.isAttachedToWindow) {
+                ViewCompat.requestApplyInsets(appBar)
+            } else {
+                appBar.doOnAttach { ViewCompat.requestApplyInsets(it) }
+            }
+        }
     }
 
 }

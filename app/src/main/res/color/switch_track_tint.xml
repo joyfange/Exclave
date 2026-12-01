@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Round 17: Material 3 switch track: checked = primary, unchecked = surfaceContainerHighest. -->
+<!-- Round 17: switch track: checked = primary.
+     Round 18: the unchecked track (M3: surfaceContainerHighest) was hardly different from the rows,
+     above all in the red scheme; it is now a 24 % tint of the scheme's primary, so it stands out from
+     every row and follows the color scheme. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:alpha="0.12" android:color="?attr/colorSurfaceContainerHighest" android:state_checked="false" android:state_enabled="false" />
+    <item android:alpha="0.12" android:color="?attr/colorOnSurface" android:state_checked="false" android:state_enabled="false" />
     <item android:alpha="0.12" android:color="?attr/colorOnSurface" android:state_checked="true" android:state_enabled="false" />
     <item android:color="?attr/colorPrimary" android:state_checked="true" />
-    <item android:color="?attr/colorSurfaceContainerHighest" />
+    <item android:alpha="0.24" android:color="?attr/colorPrimary" />
 </selector>

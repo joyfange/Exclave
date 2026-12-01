@@ -43,6 +43,8 @@ open class ToolbarFragment : Fragment {
         }
         // round 16: the animated background shows through the top bar area (the pills stay opaque)
         (activity as? ThemedActivity)?.clearBarBackground(view.findViewById(R.id.appbar))
+        // round 18: this page's own bar pads for the status bar (see ThemedActivity.applyTopBarInsets)
+        view.findViewById<View>(R.id.appbar)?.let { ThemedActivity.applyTopBarInsets(it) }
     }
 
     open fun onKeyDown(ketCode: Int, event: KeyEvent) = false
