@@ -1666,6 +1666,12 @@ class ConfigurationFragment @JvmOverloads constructor(
                     val profile = configurationList[profileId]
                     if (profile != null) {
                         profile.stats = trafficStats
+                        // round 21: the kept 配置 page is hidden behind another page: keep the numbers
+                        // (shown when the card is bound again) but skip the per-node main-thread work
+                        // every second; also skip group pages that are not on screen
+                        val parentPage = parentFragment
+                        if (parentPage == null || parentPage.isHidden) return
+                        if (!isResumed) return
                         onMainDispatcher {
                             val holder = configurationListView.findViewHolderForAdapterPosition(index) as? ConfigurationHolder
                             if (holder != null && holder.entity.id == profileId) {
@@ -1705,6 +1711,27 @@ class ConfigurationFragment @JvmOverloads constructor(
                 reloadProfiles()
             }
 
+            /** round 21: what a node card shows (state line and, separately, the node itself) */
+            private inner class CardSignature(val state: String, val bean: Int) {
+                override fun equals(other: Any?) =
+                    other is CardSignature && other.state == state && other.bean == bean
+
+                override fun hashCode() = state.hashCode() * 31 + bean
+            }
+
+            private fun cardSignature(profile: ProxyEntity): CardSignature {
+                val bean = try {
+                    io.nekohasekai.sagernet.fmt.KryoConverters.serialize(profile.requireBean()).contentHashCode()
+                } catch (_: Exception) {
+                    profile.hashCode()
+                }
+                val state = listOf(
+                    profile.status, profile.ping, profile.error, profile.tx, profile.rx, profile.type,
+                    profile.userOrder,
+                ).joinToString("|")
+                return CardSignature(state, bean)
+            }
+
             fun reloadProfiles() {
                 val selectedItem = try {
                     requirePrent().selectedItem
@@ -1712,9 +1739,17 @@ class ConfigurationFragment @JvmOverloads constructor(
                     return
                 }
 
+                val oldSelection = Triple(activeSelectionId, activeStarted, activeStartedProfile)
                 activeSelectionId = selectedItem?.id ?: DataStore.selectedProxy
                 activeStarted = SagerNet.started
                 activeStartedProfile = DataStore.startedProfile
+                val selectionChanged = oldSelection != Triple(activeSelectionId, activeStarted, activeStartedProfile)
+                // round 21: what each card shows, to rebind only the cards that changed
+                val oldCards = try {
+                    HashMap(configurationList).mapValues { (_, profile) -> cardSignature(profile) to profile.stats }
+                } catch (_: Exception) {
+                    null
+                }
 
                 var newProfiles = SagerDatabase.proxyDao.getByGroup(proxyGroup.id)
                 newProfiles = newProfiles.filter { it.id !in pendingDeletedIds }
@@ -1728,6 +1763,13 @@ class ConfigurationFragment @JvmOverloads constructor(
                     }
                 }
 
+                // the session traffic of a card is not in the database: keep it
+                if (oldCards != null) for (profile in newProfiles) {
+                    if (profile.stats == null) profile.stats = oldCards[profile.id]?.second
+                }
+                val newCards = if (oldCards != null && !selectionChanged) {
+                    newProfiles.associate { it.id to cardSignature(it) }
+                } else null
                 configurationList.clear()
                 configurationList.putAll(newProfiles.associateBy { it.id })
                 val newProfileIds = newProfiles.map { it.id }
@@ -1740,9 +1782,25 @@ class ConfigurationFragment @JvmOverloads constructor(
                 }
 
                 configurationListView.post {
-                    configurationIdList.clear()
-                    configurationIdList.addAll(newProfileIds)
-                    notifyDataSetChanged()
+                    if (newCards != null && configurationIdList == newProfileIds) {
+                        // Round 21: the same nodes in the same order, e.g. the balancer's probe results
+                        // (a reload of the group every probe round): rebind only the cards whose
+                        // numbers changed. A full notifyDataSetChanged() every few seconds rebound and
+                        // re-laid out every card and made scrolling the node list stutter.
+                        newProfileIds.forEachIndexed { index, id ->
+                            val old = oldCards!![id]?.first
+                            val new = newCards[id]
+                            if (old == null || new == null || old.bean != new.bean) {
+                                notifyItemChanged(index)
+                            } else if (old != new) {
+                                notifyItemChanged(index, "PAYLOAD_STATE_UPDATE")
+                            }
+                        }
+                    } else {
+                        configurationIdList.clear()
+                        configurationIdList.addAll(newProfileIds)
+                        notifyDataSetChanged()
+                    }
 
                     if (selectedProfileIndex != -1 && !scrolled) {
                         layoutManager.scrollToPositionWithOffset(selectedProfileIndex, 0)

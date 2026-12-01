@@ -2341,6 +2341,11 @@ fun buildV2RayConfig(
                 routing.balancers.add(RoutingObject.BalancerObject().apply {
                     tag = "balancer-$tagOutbound"
                     selector = chainOutbounds.map { it.tag }
+                    // Round 21: when no member is usable (no probe result alive yet, every probe failed)
+                    // the core takes its first candidate, but it lists the candidates in the random
+                    // order of a Go map, so "the first member is the default" (list order, round 18)
+                    // did not hold: name the first member as the fallback explicitly.
+                    chainOutbounds.firstOrNull()?.tag?.let { fallbackTag = it }
                     if (multiObservatory == null) {
                         multiObservatory = MultiObservatoryObject().apply {
                             observers = mutableListOf()

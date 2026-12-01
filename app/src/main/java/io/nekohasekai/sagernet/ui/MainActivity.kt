@@ -481,9 +481,9 @@ class MainActivity : ThemedActivity(),
     ) {
         val started = state == BaseService.State.Connected
 
-        if (!started) {
-            statsUpdated(emptyList())
-        }
+        // round 21: the 流量 page re-checks its empty-page text (it said 应用流量统计已禁用 while the
+        // service was not bound yet, e.g. in a new MIUI small window) and drops a stopped session's stats
+        trafficFragment()?.serviceStateChanged(started)
 
         binding.fab.changeState(state, this.state, animate)
         binding.stats.changeState(state)
@@ -492,7 +492,6 @@ class MainActivity : ThemedActivity(),
 
         when (state) {
             BaseService.State.Connected, BaseService.State.Stopped -> {
-                statsUpdated(emptyList())
                 runOnDefaultDispatcher {
                     // refresh view
                     ProfileManager.postUpdate(DataStore.currentProfile)
@@ -515,10 +514,19 @@ class MainActivity : ThemedActivity(),
             ?.refreshAllSelections()
     }
 
+    /**
+     * Round 21: the 流量 page wherever it is in the holder (findFragmentById returned the last added
+     * page, which is not always the shown one, e.g. after the kept 配置 page was rebuilt).
+     */
+    private fun trafficFragment(): TrafficFragment? = supportFragmentManager.fragments
+        .firstOrNull { it is TrafficFragment && it.isAdded && !it.isRemoving } as? TrafficFragment
+
+    // called on a binder thread: the fragment manager is read on the main thread
     override fun statsUpdated(stats: List<AppStats>) {
-        (supportFragmentManager.findFragmentById(R.id.fragment_holder) as? TrafficFragment)?.emitStats(
-            stats
-        )
+        runOnMainDispatcher {
+            if (isDestroyed) return@runOnMainDispatcher
+            trafficFragment()?.emitStats(stats, fromService = true)
+        }
     }
 
     override fun routeAlert(type: Int, routeName: String) {

@@ -189,8 +189,12 @@ class BaseService {
             appStats.add(t)
         }
 
+        /** round 21: the last stats sent, handed at once to a listener that joins a running loop */
+        private var lastStatsList: AppStatsList? = null
+
         private suspend fun loopStats() {
             var lastQueryTime = 0L
+            lastStatsList = null
             var tun = (data?.proxy?.service as? VpnService)?.tun ?: return
             if (!tun.trafficStatsEnabled) return
 
@@ -222,6 +226,7 @@ class BaseService {
                     )
                 })
                 if (data?.state == State.Connected && statsListeners.isNotEmpty()) {
+                    lastStatsList = statsList
                     broadcast { item ->
                         if (statsListeners.contains(item.asBinder())) {
                             item.statsUpdated(statsList)
@@ -238,14 +243,12 @@ class BaseService {
             timeout: Long,
         ) {
             launch {
-                if (bandwidthListeners.isEmpty() and (bandwidthListeners.put(
-                        cb.asBinder(), timeout
-                    ) == null)
-                ) {
-                    check(looper == null)
+                bandwidthListeners[cb.asBinder()] = timeout
+                // round 21: a loop that already ended (no proxy yet) is started again; checking for null
+                // only kept a finished job around when the loop returned before its first suspension
+                if (looper?.isActive != true) {
                     looper = launch {
                         loop()
-                        looper = null
                     }
                 }
                 if (data?.state != State.Connected) return@launch
@@ -258,8 +261,8 @@ class BaseService {
 
         override fun stopListeningForBandwidth(cb: ISagerNetServiceCallback) {
             launch {
-                if (bandwidthListeners.remove(cb.asBinder()) != null && bandwidthListeners.isEmpty() && looper != null) {
-                    looper!!.cancel()
+                if (bandwidthListeners.remove(cb.asBinder()) != null && bandwidthListeners.isEmpty()) {
+                    looper?.cancel()
                     looper = null
                 }
             }
@@ -287,41 +290,52 @@ class BaseService {
             }
         }
 
+        /**
+         * Round 21: the 流量 page (re)opened while the stats loop already runs (e.g. a second window,
+         * or a recreated activity) gets the last stats at once instead of after the next round, and a
+         * loop that ended (no tun yet, a restart) is started again. Before, a loop that returned before
+         * its first suspension left a finished job behind ("statsLooper = null" ran before the job was
+         * stored), so the loop never started again for that service run and the page stayed on
+         * 暂无数据 / 应用流量统计已禁用.
+         */
         override fun startListeningForStats(cb: ISagerNetServiceCallback, timeout: Long) {
             launch {
-                if (statsListeners.isEmpty() and (statsListeners.put(
-                        cb.asBinder(), timeout
-                    ) == null)
-                ) {
-                    check(statsLooper == null)
+                val added = statsListeners.put(cb.asBinder(), timeout) == null
+                if (statsLooper?.isActive != true) {
                     statsLooper = launch {
                         loopStats()
-                        statsLooper = null
+                    }
+                } else if (added && data?.state == State.Connected) {
+                    lastStatsList?.let {
+                        try {
+                            cb.statsUpdated(it)
+                        } catch (_: RemoteException) {
+                        } catch (_: Exception) {
+                        }
                     }
                 }
             }
         }
 
         fun checkLoop() {
-            if (bandwidthListeners.isNotEmpty() && looper == null) {
+            if (bandwidthListeners.isNotEmpty() && looper?.isActive != true) {
                 looper = launch {
                     loop()
-                    looper = null
                 }
             }
-            if (statsListeners.isNotEmpty() && statsLooper == null) {
+            // round 21: the listeners are kept when the loop ends (it used to forget them, so a 流量
+            // page open across a service restart never got stats again)
+            if (statsListeners.isNotEmpty() && statsLooper?.isActive != true) {
                 statsLooper = launch {
                     loopStats()
-                    statsListeners.clear()
-                    statsLooper = null
                 }
             }
         }
 
         override fun stopListeningForStats(cb: ISagerNetServiceCallback) {
             launch {
-                if (statsListeners.remove(cb.asBinder()) != null && statsListeners.isEmpty() && statsLooper != null) {
-                    statsLooper!!.cancel()
+                if (statsListeners.remove(cb.asBinder()) != null && statsListeners.isEmpty()) {
+                    statsLooper?.cancel()
                     statsLooper = null
                 }
             }

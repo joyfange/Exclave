@@ -48,6 +48,7 @@ object PackageCache {
         app.listenForPackageChanges(false) {
             reload()
             labelMap.clear()
+            iconMap.clear()
         }
         loaded.unlock()
     }
@@ -113,7 +114,33 @@ object PackageCache {
         }
     }
 
-    private val labelMap = mutableMapOf<String, String>()
+    // round 21: read from the traffic lists' background threads and the main thread at once
+    private val labelMap = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /** the label if it was loaded before (never asks the package manager: safe on the main thread) */
+    fun cachedLabel(packageName: String): String? = labelMap[packageName]
+
+    private val iconMap = java.util.concurrent.ConcurrentHashMap<String, android.graphics.drawable.Drawable.ConstantState>()
+
+    /**
+     * Round 21: app icons of the 流量 lists, loaded once per app instead of on every stats update
+     * (1.5 s). [loadIcon] asks the package manager: call it off the main thread.
+     */
+    fun cachedIcon(packageName: String): android.graphics.drawable.Drawable? =
+        iconMap[packageName]?.newDrawable(app.resources)
+
+    fun loadIcon(packageName: String): android.graphics.drawable.Drawable? {
+        cachedIcon(packageName)?.let { return it }
+        val info = installedApps[packageName] ?: return null
+        val icon = try {
+            info.loadIcon(app.packageManager)
+        } catch (_: Exception) {
+            return null
+        }
+        icon.constantState?.let { iconMap[packageName] = it }
+        return icon
+    }
+
     fun loadLabel(packageName: String): String {
         var label = labelMap[packageName]
         if (label != null) return label

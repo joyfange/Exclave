@@ -30,17 +30,16 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
-import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.R
-import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.aidl.AppStats
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.databinding.LayoutTrafficItemBinding
 import io.nekohasekai.sagernet.databinding.LayoutTrafficListBinding
 import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.utils.FormatFileSizeCompat
-import io.nekohasekai.sagernet.utils.PackageCache
+import kotlinx.coroutines.sync.withLock
 
 class ActiveFragment : Fragment(R.layout.layout_traffic_list) {
 
@@ -76,8 +75,13 @@ class ActiveFragment : Fragment(R.layout.layout_traffic_list) {
         adapter = ActiveAdapter()
         binding.trafficList.layoutManager = FixedLinearLayoutManager(binding.trafficList)
         binding.trafficList.adapter = adapter
-        (parentFragment as TrafficFragment).listeners.add(statsListener)
-        emitStats(emptyList())
+        binding.trafficList.useInPlaceTrafficUpdates()
+        // round 21: nothing (not 暂无数据) until the first stats arrive; the last stats at once if any
+        showTrafficEmpty(binding.holder, binding.trafficList, "")
+        val parent = parentFragment as TrafficFragment
+        parent.listeners.add(statsListener)
+        val last = parent.lastStats
+        runOnDefaultDispatcher { emitStats(last) }
     }
 
     // one instance, so that the same listener is removed again when the view goes away
@@ -88,61 +92,66 @@ class ActiveFragment : Fragment(R.layout.layout_traffic_list) {
         super.onDestroyView()
     }
 
+    override fun onResume() {
+        super.onResume()
+        // round 21: updates are skipped while the 统计 tab is the one on screen
+        val parent = parentFragment as? TrafficFragment ?: return
+        val last = parent.lastStats
+        runOnDefaultDispatcher { emitStats(last) }
+    }
+
+    /** serializes the background work of one update after another (they arrive every 1.5 s) */
+    private val emitLock = kotlinx.coroutines.sync.Mutex()
+
+    /** runs off the main thread */
     fun emitStats(allStats: List<AppStats>) {
+        // round 21: the tab next to the shown one does nothing (it is refreshed in onResume)
+        if (!isResumed && adapter.data.isNotEmpty()) return
+        runOnDefaultDispatcher {
+            emitLock.withLock { emitStatsLocked(allStats) }
+        }
+    }
+
+    private suspend fun emitStatsLocked(allStats: List<AppStats>) {
         val parent = parentFragment as? TrafficFragment ?: return
         val statsList = if (parent.query.isEmpty()) allStats else allStats.filter { parent.matches(it.uid) }
         if (statsList.isEmpty()) {
-            runOnMainDispatcher {
+            onMainDispatcher {
                 // stats computed in the background can arrive after the page was left
-                if (!isAdded) return@runOnMainDispatcher
-                binding.holder.isVisible = true
-                binding.trafficList.isVisible = false
-
-                if (allStats.isNotEmpty()) {
-                    binding.holder.text = getString(R.string.traffic_search_empty)
-                } else if (!SagerNet.started || DataStore.serviceMode != Key.MODE_VPN) {
-                    binding.holder.text = getString(R.string.traffic_holder)
-                } else if ((activity as MainActivity).connection.service?.trafficStatsEnabled != true) {
-                    binding.holder.text = getString(R.string.app_statistics_disabled)
+                if (!isAdded || view == null) return@onMainDispatcher
+                showTrafficEmpty(binding.holder, binding.trafficList, trafficEmptyText(parent, allStats.isNotEmpty()))
+                adapter.submit(emptyList())
+            }
+            return
+        }
+        val now = System.currentTimeMillis() / 1000
+        val shown = statsList.filter { it.deactivateAt == 0 || now - it.deactivateAt < 5 }
+        val routeSummaries = loadRouteSummaries(shown)
+        val sorted = shown
+            .toSortedSet { a, b ->
+                val dataA = a.uplink + a.downlink
+                val dataB = b.uplink + b.downlink
+                if (dataA != dataB) {
+                    dataB.compareTo(dataA)
                 } else {
-                    binding.holder.text = getString(R.string.no_statistics)
-                }
-            }
-            binding.trafficList.post {
-                adapter.data = emptyList()
-                adapter.notifyDataSetChanged()
-            }
-        } else {
-            runOnMainDispatcher {
-                binding.holder.isVisible = false
-                binding.trafficList.isVisible = true
-            }
-
-            val now = System.currentTimeMillis() / 1000
-            val shown = statsList.filter { it.deactivateAt == 0 || now - it.deactivateAt < 5 }
-            val routeSummaries = loadRouteSummaries(shown)
-            val list = shown
-                .toSortedSet { a, b ->
-                    val dataA = a.uplink + a.downlink
-                    val dataB = b.uplink + b.downlink
-                    if (dataA != dataB) {
-                        dataB.compareTo(dataA)
+                    val connA = a.tcpConnections + a.udpConnections
+                    val connB = b.tcpConnections + b.udpConnections
+                    if (connA != connB) {
+                        connB.compareTo(connA)
                     } else {
-                        val connA = a.tcpConnections + a.udpConnections
-                        val connB = b.tcpConnections + b.udpConnections
-                        if (connA != connB) {
-                            connB.compareTo(connA)
-                        } else {
-                            b.uid.compareTo(a.uid)
-                        }
+                        b.uid.compareTo(a.uid)
                     }
                 }
-                .toList()
-            binding.trafficList.post {
-                adapter.routeSummaries = routeSummaries
-                adapter.data = list
-                adapter.notifyDataSetChanged()
             }
+            .toList()
+        val rows = buildTrafficRows(sorted, routeSummaries)
+        val old = adapter.data
+        val diff = DiffUtil.calculateDiff(TrafficRowDiff(old, rows))
+        onMainDispatcher {
+            if (!isAdded || view == null) return@onMainDispatcher
+            showTrafficEmpty(binding.holder, binding.trafficList, null)
+            // the list may have changed meanwhile (an empty update): diff again on the main thread then
+            if (adapter.data === old) adapter.apply(rows, diff) else adapter.submit(rows)
         }
     }
 
@@ -176,11 +185,25 @@ class ActiveFragment : Fragment(R.layout.layout_traffic_list) {
             setHasStableIds(true)
         }
 
-        lateinit var data: List<AppStats>
-        var routeSummaries: Map<Int, String> = emptyMap()
+        /** replaced on the main thread only */
+        @Volatile
+        var data: List<TrafficRow> = emptyList()
+            private set
+
+        fun apply(rows: List<TrafficRow>, diff: DiffUtil.DiffResult) {
+            data = rows
+            diff.dispatchUpdatesTo(this)
+        }
+
+        fun submit(rows: List<TrafficRow>) {
+            val old = data
+            if (old.isEmpty() && rows.isEmpty()) return
+            data = rows
+            DiffUtil.calculateDiff(TrafficRowDiff(old, rows)).dispatchUpdatesTo(this)
+        }
 
         override fun getItemId(position: Int): Long {
-            return data[position].uid.toLong()
+            return data[position].stats.uid.toLong()
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ActiveViewHolder {
@@ -190,11 +213,10 @@ class ActiveFragment : Fragment(R.layout.layout_traffic_list) {
         }
 
         override fun onBindViewHolder(holder: ActiveViewHolder, position: Int) {
-            holder.bind(data[position], routeSummaries[data[position].uid])
+            holder.bind(data[position])
         }
 
         override fun getItemCount(): Int {
-            if (!::data.isInitialized) return 0
             return data.size
         }
     }
@@ -203,34 +225,35 @@ class ActiveFragment : Fragment(R.layout.layout_traffic_list) {
         binding.root
     ) {
 
-        fun bind(stats: AppStats, routeSummary: String?) {
-            PackageCache.awaitLoadSync()
+        private var row: TrafficRow? = null
 
-            val packageName = when (stats.uid) {
-                1000 -> "android"
-                else -> PackageCache.uidMap[stats.uid]?.iterator()?.next()
-            }
-
-            binding.routeSummary.isVisible = !routeSummary.isNullOrEmpty()
-            binding.routeSummary.text = routeSummary
+        init {
             binding.root.setOnClickListener {
+                val stats = row?.stats ?: return@setOnClickListener
                 startActivity(Intent(requireContext(), ConnectionsActivity::class.java).apply {
                     putExtra(ConnectionsActivity.EXTRA_UID, stats.uid)
                 })
             }
-
             binding.menu.setOnClickListener {
+                val row = row ?: return@setOnClickListener
                 val popup = PopupMenu(requireContext(), it)
                 popup.menuInflater.inflate(R.menu.traffic_item_menu, popup.menu)
                 popup.setOnMenuItemClickListener(
-                    (requireParentFragment() as TrafficFragment).ItemMenuListener(stats, packageName)
+                    (requireParentFragment() as TrafficFragment).ItemMenuListener(row.stats, row.packageName)
                 )
                 popup.showWithIcons()
             }
+        }
 
-            binding.label.text = packageName?.let {
-                PackageCache.loadLabel(it)
-            } ?: "UID ${stats.uid}"
+        fun bind(row: TrafficRow) {
+            this.row = row
+            val stats = row.stats
+            val packageName = row.packageName
+
+            binding.routeSummary.isVisible = !row.routeSummary.isNullOrEmpty()
+            binding.routeSummary.text = row.routeSummary
+
+            binding.label.text = row.label
             binding.desc.text = packageName?.let {
                 "$packageName (${stats.uid})"
             } ?: "UID ${stats.uid} (${stats.uid})"
@@ -246,18 +269,7 @@ class ActiveFragment : Fragment(R.layout.layout_traffic_list) {
                 FormatFileSizeCompat.formatFileSize(requireContext(), stats.downlinkTotal, DataStore.useIECUnit),
                 FormatFileSizeCompat.formatFileSize(requireContext(), stats.downlink, DataStore.useIECUnit)
             )
-            val info = packageName?.let {
-                PackageCache.installedApps[packageName]
-            } ?: PackageCache.installedApps["android"]
-            if (info != null) runOnDefaultDispatcher {
-                try {
-                    val icon = info.loadIcon(app.packageManager)
-                    onMainDispatcher {
-                        binding.icon.setImageDrawable(icon)
-                    }
-                } catch (_: Exception) {
-                }
-            }
+            bindTrafficIcon(binding.icon, packageName)
         }
 
     }

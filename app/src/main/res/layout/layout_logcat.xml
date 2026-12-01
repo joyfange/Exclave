@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
@@ -10,30 +9,18 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/logsScrollView"
+    <!-- Round 21: one row per log line (was one TextView holding every line, re-laid out whole on
+         every append and cleared once it reached 2048 wrapped lines) -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/logsList"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:focusable="true"
-        android:focusableInTouchMode="true"
         android:scrollbars="vertical"
         android:paddingTop="8dp"
         android:paddingStart="8dp"
         android:paddingEnd="8dp"
-        android:paddingBottom="64dp" >
-
-        <TextView
-            android:id="@+id/logsTextView"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="monospace"
-            android:textIsSelectable="true"
-            android:textSize="8sp"
-            android:textDirection="ltr"
-            tools:ignore="SmallSp,SpeakableTextPresentCheck" />
-
-    </androidx.core.widget.NestedScrollView>
+        android:paddingBottom="64dp" />
 
 </LinearLayout>

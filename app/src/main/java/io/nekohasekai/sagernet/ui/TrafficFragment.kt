@@ -199,7 +199,17 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
     var query = ""
 
     @Volatile
-    private var lastStats: List<AppStats> = emptyList()
+    var lastStats: List<AppStats> = emptyList()
+        private set
+
+    /**
+     * Round 21: whether the service sent stats since this page opened. Until then the lists show an
+     * empty page instead of 暂无数据 / 应用流量统计已禁用 (those were shown while the service was
+     * still being bound or its first round was on the way).
+     */
+    @Volatile
+    var statsReceived = false
+        private set
 
     /** Whether the app of [uid] matches [query] by name, package name or UID. Call off the main thread. */
     fun matches(uid: Int): Boolean {
@@ -211,10 +221,22 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
         return packages.any { it.contains(q, true) || PackageCache.loadLabel(it).contains(q, true) }
     }
 
-    fun emitStats(statsList: List<AppStats>) {
+    fun emitStats(statsList: List<AppStats>, fromService: Boolean = false) {
+        if (fromService) statsReceived = true
         lastStats = statsList
         runOnDefaultDispatcher {
             for (listener in listeners) listener(statsList)
+        }
+    }
+
+    /** round 21: the service connected / disconnected or the proxy started / stopped */
+    fun serviceStateChanged(started: Boolean) {
+        if (!started) {
+            statsReceived = false
+            emitStats(emptyList())
+        } else {
+            // the connected service answers trafficStatsEnabled now: refresh the empty-page text
+            emitStats(lastStats)
         }
     }
 
