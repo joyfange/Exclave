@@ -342,7 +342,9 @@ class ConfigurationFragment @JvmOverloads constructor(
             true
         }
 
-        (requireActivity() as? MainActivity)?.onBackPressedCallback?.isEnabled = false
+        // round 22: only while this page is shown: restored hidden behind another page (the screen
+        // was recreated on 设置), it switched back off there and back closed the app
+        (requireActivity() as? MainActivity)?.updatePageBack()
     }
 
     override fun onDestroy() {

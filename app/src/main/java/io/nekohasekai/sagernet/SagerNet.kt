@@ -196,12 +196,12 @@ class SagerNet : Application(),
             val keyStore = KeyStore.getInstance("AndroidCAStore")
             keyStore.load(null, null)
             val stringWriter = StringWriter()
-            val pemWriter = PemWriter(stringWriter)
-            val aliases = keyStore.aliases()
-            while (aliases.hasMoreElements()) {
-                pemWriter.writeObject(PemObject("CERTIFICATE", keyStore.getCertificate(aliases.nextElement()).encoded))
+            PemWriter(stringWriter).use {
+                val aliases = keyStore.aliases()
+                while (aliases.hasMoreElements()) {
+                    it.writeObject(PemObject("CERTIFICATE", keyStore.getCertificate(aliases.nextElement()).encoded))
+                }
             }
-            pemWriter.close()
             return stringWriter.toString().toByteArray()
         } catch (e: Exception) {
             throw e
@@ -391,7 +391,7 @@ class SagerNet : Application(),
         fun stopService() =
             application.sendBroadcast(Intent(Action.CLOSE).setPackage(application.packageName))
 
-        fun setDynamicShortcuts(context: Context) {
+        fun setDynamicShortcuts(context: Context, disableToggleShortcut: Boolean) {
             /**
              * Publish the shortcuts as dynamic shortcuts instead of declaring it in
              * shortcuts.xml. The system forcibly adds FLAG_ACTIVITY_NEW_TASK, FLAG_ACTIVITY_CLEAR_TASK
@@ -401,7 +401,7 @@ class SagerNet : Application(),
              * Publish the shortcuts as dynamic shortcuts to avoid hardcoding targetPackage too.
              */
             try {
-                val shortcuts = if (DataStore.disableToggleShortcut) {
+                val shortcuts = if (disableToggleShortcut) {
                     listOf(ScannerActivity.buildShortcut(context))
                 } else {
                     listOf(

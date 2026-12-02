@@ -992,13 +992,8 @@ fun buildV2RayConfig(
                                                     "ws" -> !bean.wsUseBrowserForwarder
                                                     else -> true
                                                 }
-                                                if (canSetFingerprint) {
-                                                    val overrideFingerprint = DataStore.overrideUTLSFingerprintForTLS
-                                                    if (overrideFingerprint.isNotEmpty()) {
-                                                        fingerprint = overrideFingerprint
-                                                    } else if (bean.utlsFingerprint.isNotEmpty()) {
-                                                        fingerprint = bean.utlsFingerprint
-                                                    }
+                                                if (canSetFingerprint && bean.utlsFingerprint.isNotEmpty()) {
+                                                    fingerprint = bean.utlsFingerprint
                                                 }
                                                 if (bean.echEnabled) {
                                                     ech = TLSObject.ECHObject().apply {
@@ -1035,13 +1030,8 @@ fun buildV2RayConfig(
                                                     "splithttp" -> !bean.wsUseBrowserForwarder
                                                     else -> true
                                                 }
-                                                if (canSetFingerprint) {
-                                                    val overrideFingerprint = DataStore.overrideUTLSFingerprintForREALITY
-                                                    if (overrideFingerprint.isNotEmpty()) {
-                                                        fingerprint = overrideFingerprint
-                                                    } else if (bean.realityFingerprint.isNotEmpty()) {
-                                                        fingerprint = bean.realityFingerprint
-                                                    }
+                                                if (canSetFingerprint && bean.utlsFingerprint.isNotEmpty()) {
+                                                    fingerprint = bean.utlsFingerprint
                                                 }
                                                 if (DataStore.realityDisableX25519Mlkem768 || bean.realityDisableX25519Mlkem768 && !forExport) {
                                                     disableX25519MLKEM768 = true
@@ -1761,10 +1751,7 @@ fun buildV2RayConfig(
                                                 if (bean.allowInsecure) {
                                                     allowInsecure = true
                                                 }
-                                                val overrideFingerprint = DataStore.overrideUTLSFingerprintForTLS
-                                                if (overrideFingerprint.isNotEmpty()) {
-                                                    fingerprint = overrideFingerprint
-                                                } else if (bean.utlsFingerprint.isNotEmpty()) {
+                                                if (bean.utlsFingerprint.isNotEmpty()) {
                                                     fingerprint = bean.utlsFingerprint
                                                 }
                                                 if (bean.echEnabled) {
@@ -1793,11 +1780,8 @@ fun buildV2RayConfig(
                                                 if (bean.realityShortId.isNotEmpty()) {
                                                     shortId = bean.realityShortId
                                                 }
-                                                val overrideFingerprint = DataStore.overrideUTLSFingerprintForREALITY
-                                                if (overrideFingerprint.isNotEmpty()) {
-                                                    fingerprint = overrideFingerprint
-                                                } else if (bean.realityFingerprint.isNotEmpty()) {
-                                                    fingerprint = bean.realityFingerprint
+                                                if (bean.utlsFingerprint.isNotEmpty()) {
+                                                    fingerprint = bean.utlsFingerprint
                                                 }
                                                 if (DataStore.realityDisableX25519Mlkem768 || bean.realityDisableX25519Mlkem768 && !forExport) {
                                                     disableX25519MLKEM768 = true
@@ -2008,13 +1992,8 @@ fun buildV2RayConfig(
                                         if (bean.allowInsecure) {
                                             allowInsecure = true
                                         }
-                                        if (bean.protocol == "https") {
-                                            val overrideFingerprint = DataStore.overrideUTLSFingerprintForTLS
-                                            if (overrideFingerprint.isNotEmpty()) {
-                                                fingerprint = overrideFingerprint
-                                            } else if (bean.utlsFingerprint.isNotEmpty()) {
-                                                fingerprint = bean.utlsFingerprint
-                                            }
+                                        if (bean.protocol == "https" && bean.utlsFingerprint.isNotEmpty()) {
+                                            fingerprint = bean.utlsFingerprint
                                         }
                                         if (bean.echEnabled) {
                                             ech = TLSObject.ECHObject().apply {
@@ -2118,13 +2097,8 @@ fun buildV2RayConfig(
                                             if (bean.allowInsecure) {
                                                 allowInsecure = true
                                             }
-                                            if (!bean.http3) {
-                                                val overrideFingerprint = DataStore.overrideUTLSFingerprintForTLS
-                                                if (overrideFingerprint.isNotEmpty()) {
-                                                    fingerprint = overrideFingerprint
-                                                } else if (bean.utlsFingerprint.isNotEmpty()) {
-                                                    fingerprint = bean.utlsFingerprint
-                                                }
+                                            if (!bean.http3 && bean.utlsFingerprint.isNotEmpty()) {
+                                                fingerprint = bean.utlsFingerprint
                                             }
                                             if (bean.echEnabled) {
                                                 ech = TLSObject.ECHObject().apply {

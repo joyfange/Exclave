@@ -118,7 +118,7 @@ class ServiceButton @JvmOverloads constructor(
 
     private var checked = false
 
-    // round 14, Re-NekoBox connect button: onPrimary while idle, onErrorContainer while connected
+    // round 14, Re-NekoBox connect button; round 22: onPrimary in both states (scheme themes)
     private val iconColorIdle by lazy { context.getColorAttr(R.attr.fabColorIcon) }
     private val iconColorActive by lazy { context.getColorAttr(R.attr.fabColorIconActive) }
     private fun iconColor() = if (checked) iconColorActive else iconColorIdle
@@ -158,7 +158,7 @@ class ServiceButton @JvmOverloads constructor(
         }
         checked = state == BaseService.State.Connected
         refreshDrawableState()
-        setColorFilter(iconColor()) // round 14: onErrorContainer on the connected (errorContainer) button
+        setColorFilter(iconColor()) // round 14 / 22: the icon color of the theme's connected button
         val description = context.getText(if (state.canStop) R.string.stop else R.string.connect)
         contentDescription = description
         TooltipCompat.setTooltipText(this, description)

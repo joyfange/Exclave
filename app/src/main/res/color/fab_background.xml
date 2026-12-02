@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- round 14: Re-NekoBox connect button: primary while idle, errorContainer while connected (checked) -->
+<!-- round 14: Re-NekoBox connect button; round 22: primary in both states (the theme decides, see fabColorBackgroundActive) -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:color="?attr/fabColorBackgroundActive" android:state_checked="true" />
     <item android:color="?attr/fabColorBackground" />

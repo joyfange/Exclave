@@ -81,12 +81,19 @@ class StatsBar @JvmOverloads constructor(
     private val busyTextColor = context.getColorAttr(com.google.android.material.R.attr.colorOnSecondaryContainer)
     private val activeTextColor = context.getColorAttr(R.attr.bottomBarTextColor)
 
+    private val nightMode = Theme.usingNightMode()
+    // the same hairline the floating top bar draws at night; round 22: tinted with the scheme's
+    // primary while connected, so the dock and the (primary) connect button read as one control
+    private val idleStroke = Color.argb(0x28, 0xFF, 0xFF, 0xFF)
+    private val activeStroke = context.getColorAttr(androidx.appcompat.R.attr.colorPrimary).let {
+        Color.argb(0x59, Color.red(it), Color.green(it), Color.blue(it))
+    }
+
     private val shape = MaterialShapeDrawable(
         ShapeAppearanceModel.builder().setAllCornerSizes(RelativeCornerSize(0.5f)).build()
     ).apply {
         fillColor = ColorStateList.valueOf(idleColor)
-        // the same hairline the floating top bar draws at night
-        if (Theme.usingNightMode()) setStroke(density, Color.argb(0x28, 0xFF, 0xFF, 0xFF))
+        if (nightMode) setStroke(density, idleStroke)
     }
 
     private var currentColor = idleColor
@@ -184,6 +191,7 @@ class StatsBar @JvmOverloads constructor(
     fun changeState(state: BaseService.State) {
         when (state) {
             BaseService.State.Connected -> {
+                if (nightMode) shape.setStroke(density, activeStroke)
                 animateColors(activeColor, activeTextColor, activeTextColor)
                 setStatus(context.getText(R.string.vpn_connected))
                 isEnabled = true
@@ -192,6 +200,7 @@ class StatsBar @JvmOverloads constructor(
             else -> {
                 testJob?.cancel()
                 updateTraffic(0, 0)
+                if (nightMode) shape.setStroke(density, idleStroke)
                 val busy = state == BaseService.State.Connecting || state == BaseService.State.Stopping
                 if (busy) {
                     animateColors(busyColor, busyTextColor, busyTextColor)

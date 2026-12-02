@@ -35,7 +35,11 @@ import (
 // the second request only (request written -> first response byte), i.e. the real round trip.
 // Any HTTP response (incl. redirects) counts as reachable. If the first request got a response
 // but the second fails, the node is still reported reachable with the first request's time.
-func UrlTest(instance *V2RayInstance, inbound string, link string, timeout int32) (int32, error) {
+// Round 22 (upstream 0.17.73 merge): upstream added the unifiedDelay parameter ("unified delay",
+// a second request on the kept-alive connection). This copy already always measures that way
+// (see above), so the flag is accepted for API compatibility and does not change the result.
+func UrlTest(instance *V2RayInstance, inbound string, link string, timeout int32, unifiedDelay bool) (int32, error) {
+	_ = unifiedDelay
 	transport := &http.Transport{
 		ForceAttemptHTTP2:   true,
 		TLSHandshakeTimeout: time.Duration(timeout) * time.Millisecond,

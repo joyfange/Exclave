@@ -25,15 +25,16 @@
         <item name="colorOnErrorContainer">@color/m3_on_error_container</item>
 
         <!-- Re-NekoBox look: floating surfaceContainer pills on the surface (top bar, connection dock),
-             primary connect button that turns errorContainer while connected -->
+             primary connect button (round 22: it stays primary while connected, on the primaryContainer
+             dock, instead of the fixed red errorContainer) -->
         <item name="topBarColor">?android:attr/colorBackground</item>
         <item name="topBarPillColor">?colorSurfaceContainer</item>
         <item name="bottomBarColor">?colorPrimaryContainer</item>
         <item name="bottomBarTextColor">?colorOnPrimaryContainer</item>
         <item name="fabColorBackground">?colorPrimary</item>
         <item name="fabColorIcon">?colorOnPrimary</item>
-        <item name="fabColorBackgroundActive">?colorErrorContainer</item>
-        <item name="fabColorIconActive">?colorOnErrorContainer</item>
+        <item name="fabColorBackgroundActive">?colorPrimary</item>
+        <item name="fabColorIconActive">?colorOnPrimary</item>
         <item name="selectedColorPrimary">?colorPrimary</item>
         <item name="actionBarTheme">@style/ThemeOverlay.SagerNet.TopBar</item>
         <item name="tabTextColor">?colorOnSurfaceVariant</item>
@@ -114,15 +115,16 @@
         <item name="colorOnErrorContainer">@color/m3_on_error_container</item>
 
         <!-- Re-NekoBox look: floating surfaceContainer pills on the surface (top bar, connection dock),
-             primary connect button that turns errorContainer while connected -->
+             primary connect button (round 22: it stays primary while connected, on the primaryContainer
+             dock, instead of the fixed red errorContainer) -->
         <item name="topBarColor">?android:attr/colorBackground</item>
         <item name="topBarPillColor">?colorSurfaceContainer</item>
         <item name="bottomBarColor">?colorPrimaryContainer</item>
         <item name="bottomBarTextColor">?colorOnPrimaryContainer</item>
         <item name="fabColorBackground">?colorPrimary</item>
         <item name="fabColorIcon">?colorOnPrimary</item>
-        <item name="fabColorBackgroundActive">?colorErrorContainer</item>
-        <item name="fabColorIconActive">?colorOnErrorContainer</item>
+        <item name="fabColorBackgroundActive">?colorPrimary</item>
+        <item name="fabColorIconActive">?colorOnPrimary</item>
         <item name="selectedColorPrimary">?colorPrimary</item>
         <item name="actionBarTheme">@style/ThemeOverlay.SagerNet.TopBar</item>
         <item name="tabTextColor">?colorOnSurfaceVariant</item>
@@ -297,9 +299,10 @@
         <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
         <item name="fabColorBackground">@color/white</item>
         <item name="fabColorIcon">@color/black</item>
-        <item name="fabColorBackgroundActive">@color/m3_error_container</item>
-        <item name="fabColorIconActive">@color/m3_on_error_container</item>
-        <item name="bottomBarColor">#1E1E1E</item>
+        <!-- round 22: no red button while connected; the dock turns a lighter grey instead -->
+        <item name="fabColorBackgroundActive">@color/white</item>
+        <item name="fabColorIconActive">@color/black</item>
+        <item name="bottomBarColor">#333333</item>
         <item name="bottomBarTextColor">@color/white</item>
         <item name="selectedColorPrimary">@color/white</item>
         <item name="whiteOrTextPrimary">@color/white</item>
@@ -357,9 +360,10 @@
         <item name="whiteOrTextPrimary">?android:textColorPrimary</item>
         <item name="fabColorBackground">#1B1B1B</item>
         <item name="fabColorIcon">@color/white</item>
-        <item name="fabColorBackgroundActive">@color/m3_error_container</item>
-        <item name="fabColorIconActive">@color/m3_on_error_container</item>
-        <item name="bottomBarColor">#EBEBEB</item>
+        <!-- round 22: no red button while connected; the dock turns a darker grey instead -->
+        <item name="fabColorBackgroundActive">#1B1B1B</item>
+        <item name="fabColorIconActive">@color/white</item>
+        <item name="bottomBarColor">#D6D6D6</item>
         <item name="bottomBarTextColor">#1B1B1B</item>
         <item name="prefBadgeColor">#1B1B1B</item>
         <item name="prefBadgeIconColor">@color/white</item>
@@ -423,9 +427,10 @@
         <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
         <item name="fabColorBackground">@color/white</item>
         <item name="fabColorIcon">@color/black</item>
-        <item name="fabColorBackgroundActive">@color/m3_error_container</item>
-        <item name="fabColorIconActive">@color/m3_on_error_container</item>
-        <item name="bottomBarColor">#1E1E1E</item>
+        <!-- round 22: no red button while connected; the dock turns a lighter grey instead -->
+        <item name="fabColorBackgroundActive">@color/white</item>
+        <item name="fabColorIconActive">@color/black</item>
+        <item name="bottomBarColor">#333333</item>
         <item name="bottomBarTextColor">@color/white</item>
         <item name="selectedColorPrimary">@color/white</item>
         <item name="whiteOrTextPrimary">@color/white</item>
@@ -483,9 +488,10 @@
         <item name="whiteOrTextPrimary">?android:textColorPrimary</item>
         <item name="fabColorBackground">#1B1B1B</item>
         <item name="fabColorIcon">@color/white</item>
-        <item name="fabColorBackgroundActive">@color/m3_error_container</item>
-        <item name="fabColorIconActive">@color/m3_on_error_container</item>
-        <item name="bottomBarColor">#EBEBEB</item>
+        <!-- round 22: no red button while connected; the dock turns a darker grey instead -->
+        <item name="fabColorBackgroundActive">#1B1B1B</item>
+        <item name="fabColorIconActive">@color/white</item>
+        <item name="bottomBarColor">#D6D6D6</item>
         <item name="bottomBarTextColor">#1B1B1B</item>
         <item name="prefBadgeColor">#1B1B1B</item>
         <item name="prefBadgeIconColor">@color/white</item>

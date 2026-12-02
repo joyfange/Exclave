@@ -45,6 +45,7 @@ import androidx.core.view.setPadding
 import androidx.core.view.updatePadding
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentTransaction
 import androidx.preference.PreferenceDataStore
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -84,11 +85,46 @@ class MainActivity : ThemedActivity(),
         }
     }
 
+    /** round 22: back closes the open drawer first (asked before every page callback) */
+    private val drawerBackCallback = object : OnBackPressedCallback(enabled = false) {
+        override fun handleOnBackPressed() {
+            binding.drawerLayout.closeDrawers()
+        }
+    }
+
+    /**
+     * Round 22: back on any page other than 配置 returns to 配置 (Re-NekoBox); only 配置 leaves the
+     * app. Worked out from the pages actually shown instead of each page switching the callback:
+     * after the screen was recreated (a 配色方案 / 夜间模式 change) the kept, hidden 配置 page switched
+     * it off again while 设置 was shown, so back closed the app.
+     */
+    fun updatePageBack() {
+        val shown = supportFragmentManager.fragments.filter {
+            it.id == R.id.fragment_holder && it.isAdded && !it.isRemoving && !it.isHidden
+        }
+        if (shown.isEmpty()) return
+        onBackPressedCallback.isEnabled = shown.none { it is ConfigurationFragment }
+    }
+
+    private val pageLifecycleCallbacks = object : FragmentManager.FragmentLifecycleCallbacks() {
+        override fun onFragmentViewCreated(fm: FragmentManager, f: Fragment, v: View, savedInstanceState: Bundle?) {
+            if (f.id == R.id.fragment_holder) updatePageBack()
+        }
+
+        override fun onFragmentResumed(fm: FragmentManager, f: Fragment) {
+            if (f.id == R.id.fragment_holder) updatePageBack()
+        }
+
+        override fun onFragmentDestroyed(fm: FragmentManager, f: Fragment) {
+            if (f.id == R.id.fragment_holder) updatePageBack()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         runOnDefaultDispatcher {
-            SagerNet.setDynamicShortcuts(this@MainActivity)
+            SagerNet.setDynamicShortcuts(this@MainActivity, DataStore.disableToggleShortcut)
         }
 
         binding = LayoutMainBinding.inflate(layoutInflater)
@@ -107,8 +143,19 @@ class MainActivity : ThemedActivity(),
             binding.drawerLayout.removeView(binding.navView)
         }
         navigation.setNavigationItemSelectedListener(this)
+        supportFragmentManager.registerFragmentLifecycleCallbacks(pageLifecycleCallbacks, false)
+        // added after the activity's page callback (ThemedActivity) so it is asked first
+        onBackPressedDispatcher.addCallback(this, drawerBackCallback)
         binding.drawerLayout.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
+            override fun onDrawerOpened(drawerView: View) {
+                // re-added so it comes before callbacks pages added later (设置 sub pages, search)
+                drawerBackCallback.remove()
+                onBackPressedDispatcher.addCallback(this@MainActivity, drawerBackCallback)
+                drawerBackCallback.isEnabled = true
+            }
+
             override fun onDrawerClosed(drawerView: View) {
+                drawerBackCallback.isEnabled = false
                 val id = pendingNavigationId
                 if (id != 0) {
                     pendingNavigationId = 0
@@ -169,6 +216,8 @@ class MainActivity : ThemedActivity(),
         binding.stats.setOnClickListener { if (state == BaseService.State.Connected) binding.stats.testConnection() }
 
         setContentView(binding.root)
+        // round 22: a drawer restored open (recreated screen) gets no onDrawerOpened
+        binding.drawerLayout.post { drawerBackCallback.isEnabled = binding.drawerLayout.isOpen }
 
         changeState(BaseService.State.Idle)
         connection.connect(this, this)
@@ -416,6 +465,7 @@ class MainActivity : ThemedActivity(),
         }
         currentPage = fragment
         transaction.commitAllowingStateLoss()
+        onBackPressedCallback.isEnabled = fragment !is ConfigurationFragment // round 22
         binding.drawerLayout.closeDrawers()
     }
 
@@ -432,6 +482,7 @@ class MainActivity : ThemedActivity(),
         transaction.show(kept)
         currentPage = kept
         transaction.commitAllowingStateLoss()
+        onBackPressedCallback.isEnabled = false // round 22: back on 配置 leaves the app
         binding.drawerLayout.closeDrawers()
     }
 
