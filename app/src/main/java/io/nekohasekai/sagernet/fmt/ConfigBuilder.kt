@@ -184,7 +184,12 @@ class V2rayBuildResult(
     val dumpUID: Boolean,
     val alerts: List<Pair<Int, String>>,
     val useFakeDNS: Boolean,
+    /** Round 23: every balancer of the config, for the core's fast failover (WatchBalancer) */
+    val balancerObservers: List<BalancerObserver> = emptyList(),
 ) {
+    /** a balancer's observer tag, its probe URL and its member outbound tags */
+    class BalancerObserver(val observerTag: String, val probeUrl: String, val members: List<String>)
+
     data class IndexEntity(var isBalancer: Boolean, var chain: LinkedHashMap<Triple<Int, String, String>, ProxyEntity>)
 }
 
@@ -615,6 +620,7 @@ fun buildV2RayConfig(
 
         var rootBalancer: RoutingObject.RuleObject? = null
         var rootObserver: MultiObservatoryObject.MultiObservatoryItem? = null
+        val balancerObservers = ArrayList<V2rayBuildResult.BalancerObserver>()
         // round 19: landing / front proxies a group balancer adds to its members: their server domains
         // are resolved by the direct DNS like every other server (see bypassDomainSkipFakeDns)
         val balancerChainProxies = ArrayList<ProxyEntity>()
@@ -2315,11 +2321,12 @@ fun buildV2RayConfig(
                 routing.balancers.add(RoutingObject.BalancerObject().apply {
                     tag = "balancer-$tagOutbound"
                     selector = chainOutbounds.map { it.tag }
-                    // Round 21: when no member is usable (no probe result alive yet, every probe failed)
-                    // the core takes its first candidate, but it lists the candidates in the random
-                    // order of a Go map, so "the first member is the default" (list order, round 18)
-                    // did not hold: name the first member as the fallback explicitly.
-                    chainOutbounds.firstOrNull()?.tag?.let { fallbackTag = it }
+                    // Round 23: no fallbackTag (as upstream). Round 21 named the first member, so when the
+                    // strategy had no alive member (every probe of a round failed, e.g. during a network
+                    // change, or before the first probe answered) ALL traffic went to that one member until
+                    // the next probe round, 300 s later; when it was the dead one nothing worked. Without a
+                    // fallback the core spreads those connections over all members, and the fast failover
+                    // (libexclavecore failover.go) re-probes every member as soon as they all look dead.
                     if (multiObservatory == null) {
                         multiObservatory = MultiObservatoryObject().apply {
                             observers = mutableListOf()
@@ -2342,6 +2349,11 @@ fun buildV2RayConfig(
                         }
                     }
                 })
+                if (!forTest && !forExport && chainOutbounds.isNotEmpty()) {
+                    balancerObservers.add(V2rayBuildResult.BalancerObserver(
+                        observatoryItem.tag, observatory.probeURL, chainOutbounds.map { it.tag },
+                    ))
+                }
                 if (tagOutbound == TAG_AGENT) {
                     if (observatoryItem.settings["probeURL"] == DataStore.connectionTestURL) {
                         rootObserver = observatoryItem
@@ -2964,6 +2976,7 @@ fun buildV2RayConfig(
             shouldDumpUID,
             alerts,
             DataStore.enableFakeDns,
+            balancerObservers,
         )
     }
 

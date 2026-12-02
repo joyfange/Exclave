@@ -90,6 +90,10 @@ type V2RayInstance struct {
 	statsManager stats.Manager
 	observatory  features.TaggedFeatures
 	resolver     func(domain string) ([]net.IP, error)
+
+	// Round 23: fast balancer failover (failover.go)
+	failoverAccess sync.Mutex
+	failover       *balancerFailover
 }
 
 func (instance *V2RayInstance) WithLocalResolver(localResolver LocalResolver) {
@@ -219,6 +223,7 @@ func (instance *V2RayInstance) Close() error {
 		return errors.New("instance closed")
 	}
 	instance.closed = true
+	instance.closeFailover()
 	if instance.started {
 		instance.core.Close()
 		instance.core = nil

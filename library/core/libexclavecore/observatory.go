@@ -59,6 +59,41 @@ func (instance *V2RayInstance) UpdateStatus(tag string, status []byte) error {
 	return err
 }
 
+// SeedStatus is UpdateStatus for a member the observer has no result for yet (Round 23): the app
+// seeds the members with their last URL test when it starts, which must not overwrite a probe
+// result the observer already got (the first probe round starts with the core).
+func (instance *V2RayInstance) SeedStatus(tag string, status []byte) error {
+	if instance.observatory == nil {
+		return errors.New("observatory unavailable")
+	}
+
+	s := new(observatory.OutboundStatus)
+	err := proto.Unmarshal(status, s)
+	if err != nil {
+		return err
+	}
+
+	feature, err := instance.observatory.GetFeaturesByTag(tag)
+	if err != nil {
+		return err
+	}
+	observer, ok := feature.(*observatory.Observer)
+	if !ok {
+		return errors.New("not an observer")
+	}
+	if report, err := observer.GetObservation(nil); err == nil {
+		if result, ok := report.(*observatory.ObservationResult); ok {
+			for _, current := range result.Status {
+				if current != nil && current.OutboundTag == s.OutboundTag {
+					return nil
+				}
+			}
+		}
+	}
+	observer.UpdateStatus(s)
+	return nil
+}
+
 type ObservatoryStatusUpdateListener interface {
 	OnUpdateObservatoryStatus(status []byte) error
 }

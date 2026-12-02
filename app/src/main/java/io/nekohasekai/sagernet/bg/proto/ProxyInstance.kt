@@ -68,6 +68,16 @@ class ProxyInstance(profile: ProxyEntity, val service: BaseService.Interface) : 
             }
         }
 
+        // Round 23: a balancer member whose real connections fail to reach its server is taken out
+        // at once and re-probed soon, instead of being picked until the next probe round (300 s)
+        for (observer in config.balancerObservers) {
+            try {
+                v2rayPoint.watchBalancer(observer.observerTag, observer.probeUrl, observer.members.joinToString("\n"))
+            } catch (e: Exception) {
+                Logs.w(e)
+            }
+        }
+
         SagerNet.started = true
     }
 
@@ -82,7 +92,10 @@ class ProxyInstance(profile: ProxyEntity, val service: BaseService.Interface) : 
                 else -> SagerDatabase.proxyDao.getById(id)
             } ?: continue
 
-            if (profile.status > 0) v2rayPoint.updateStatus(
+            // Round 23: seed only members the observer has no result for yet; the first probe round
+            // starts with the core and may already have answered (a stale "alive" from the last URL
+            // test written over a fresh "dead" kept a dead member in use until the next round)
+            if (profile.status > 0) v2rayPoint.seedStatus(
                 config.observerTag,
                 OutboundStatus.newBuilder()
                     .setOutboundTag(observatoryTag)

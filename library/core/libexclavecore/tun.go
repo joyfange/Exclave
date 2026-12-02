@@ -342,6 +342,10 @@ func (t *Tun2ray) NewConnection(source v2rayNet.Destination, destination v2rayNe
 		Status: v2log.AccessAccepted,
 	}
 	ctx = v2log.ContextWithAccessMessage(ctx, accessMessage)
+	if failover := t.v2ray.getFailover(); failover != nil {
+		// Round 23: the outbound reports its failure here, see failover.go
+		ctx = session.TrackedConnectionError(ctx, &failoverReporter{f: failover, access: accessMessage})
+	}
 
 	if t.tracker != nil && uid != t.selfUID {
 		tunConn := conn
@@ -513,6 +517,10 @@ func (t *Tun2ray) newPacket(queue *writeQueue, source v2rayNet.Destination, dest
 		Status: v2log.AccessAccepted,
 	}
 	ctx = v2log.ContextWithAccessMessage(ctx, accessMessage)
+	if failover := t.v2ray.getFailover(); failover != nil {
+		// Round 23: the outbound reports its failure here, see failover.go
+		ctx = session.TrackedConnectionError(ctx, &failoverReporter{f: failover, access: accessMessage})
+	}
 
 	var cancel context.CancelFunc
 	ctx, cancel = context.WithCancel(ctx)
