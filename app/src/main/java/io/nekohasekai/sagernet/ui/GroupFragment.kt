@@ -26,15 +26,15 @@ import android.text.format.DateUtils
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.*
 import androidx.recyclerview.widget.ItemTouchHelper
+import io.nekohasekai.sagernet.widget.HapticItemTouchCallback
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import io.nekohasekai.sagernet.widget.MaterialAlertDialogBuilder
 import io.nekohasekai.sagernet.GroupType
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
@@ -95,7 +95,7 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
 
         undoManager = UndoSnackbarManager(requireActivity() as ThemedActivity, groupAdapter)
 
-        ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
+        ItemTouchHelper(object : HapticItemTouchCallback(
             ItemTouchHelper.UP or ItemTouchHelper.DOWN, ItemTouchHelper.START
         ) {
             override fun getSwipeDirs(
@@ -152,8 +152,12 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
             }
             R.id.action_update_all_subscriptions -> {
                 val connected = SagerNet.started && DataStore.startedProfile > 0
+                // round 24: Re-NekoBox's confirm dialog (icon, title, text); a title alone sat in a big
+                // empty dialog
                 MaterialAlertDialogBuilder(requireContext())
-                    .setTitle(R.string.update_all_subscriptions)
+                    .setIcon(R.drawable.ic_baseline_update_24)
+                    .setTitle(R.string.confirm)
+                    .setMessage(R.string.update_all_subscriptions)
                     .setPositiveButton(android.R.string.ok) { _, _ ->
                         SagerDatabase.groupDao.allGroups()
                             .filter { it.type == GroupType.SUBSCRIPTION }
@@ -505,13 +509,10 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
                 }
 
                 popup.setOnMenuItemClickListener(this)
-                popup.showWithIcons()
+                popup.showWithIcons(it)
             }
 
             if (group.id in GroupUpdater.updating) {
-                (groupName.parent as LinearLayout).apply {
-                    setPadding(paddingLeft, dp2px(11), paddingRight, paddingBottom)
-                }
 
                 subscriptionUpdateProgress.isVisible = true
 
@@ -528,10 +529,6 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
                 editButton.isGone = true
                 optionsButton.isGone = true
             } else {
-                (groupName.parent as LinearLayout).apply {
-                    setPadding(paddingLeft, dp2px(15), paddingRight, paddingBottom)
-                }
-
                 subscriptionUpdateProgress.isVisible = false
                 updateButton.isVisible = group.type == GroupType.SUBSCRIPTION
                 editButton.isGone = group.ungrouped

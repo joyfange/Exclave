@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Round 14: Re-NekoBox floating top bar. The bar area is the window surface; FloatingToolbar draws the
-     surfaceContainer circle / title pill / actions pill (16dp from the edges, 8dp below the status bar). -->
+     surfaceContainer circle / title pill / actions pill (16dp from the edges, 8dp below the status bar).
+     Round 24: with a title, one capsule holds the navigation button, the title (4dp after its 56dp
+     button, 20dp from the icon) and the actions. -->
 <com.google.android.material.appbar.AppBarLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/appbar"
@@ -32,9 +34,9 @@
         app:contentInsetRight="0dp"
         app:contentInsetStart="20dp"
         app:contentInsetLeft="20dp"
-        app:contentInsetStartWithNavigation="84dp"
+        app:contentInsetStartWithNavigation="60dp"
         app:materialThemeOverlay="@style/ThemeOverlay.SagerNet.TopBar"
-        app:titleMarginEnd="28dp"
+        app:titleMarginEnd="12dp"
         app:titleTextAppearance="@style/TextAppearance.SagerNet.TopBarTitle"
         app:title="@string/app_name" />
 </com.google.android.material.appbar.AppBarLayout>

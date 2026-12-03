@@ -32,6 +32,7 @@ import androidx.preference.DropDownPreference
 import androidx.preference.PreferenceViewHolder
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ktx.dp2px
+import io.nekohasekai.sagernet.ui.appearance.Appearance
 
 open class ReselectableSimpleMenuPreference
 @JvmOverloads constructor(
@@ -66,6 +67,7 @@ open class ReselectableSimpleMenuPreference
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                 mAdapter.setSelectedItemPosition(position)
                 val newValue = entryValues[position].toString()
+                if (dropdownOpened) Appearance.haptic(parent) // round 24: 触感反馈
                 if (dropdownOpened && newValue == value) {
                     callChangeListener(newValue)
                 }

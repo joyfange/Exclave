@@ -21,6 +21,7 @@ package io.nekohasekai.sagernet.widget
 
 import android.annotation.SuppressLint
 import android.view.Menu
+import android.view.View
 import androidx.appcompat.view.menu.MenuBuilder
 import androidx.appcompat.widget.PopupMenu
 
@@ -39,8 +40,11 @@ fun Menu.showIcons() {
     }
 }
 
-/** Shows a popup menu with the icons of its rows. */
-fun PopupMenu.showWithIcons() {
-    menu.showIcons()
-    show()
+/**
+ * Shows a popup menu with the icons of its rows. Round 24: through [MenuPopups], so that it opens on the
+ * side of [anchor] that has room and its sub menus open in the same place instead of off the screen
+ * edge; the clicks still go to this popup menu's listener.
+ */
+fun PopupMenu.showWithIcons(anchor: View) {
+    MenuPopups.show(anchor, menu)
 }

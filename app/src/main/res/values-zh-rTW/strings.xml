@@ -429,4 +429,5 @@
     <string name="translation_platform">翻譯平台</string>
     <string name="insecure_warn">安全性建議</string>
     <string name="require_socks">啟用 SOCKS5 傳入伺服器</string>
+    <string name="log_empty">暫無日誌</string>
 </resources>

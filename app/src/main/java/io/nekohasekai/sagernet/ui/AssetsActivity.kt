@@ -33,6 +33,7 @@ import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.ItemTouchHelper
+import io.nekohasekai.sagernet.widget.HapticItemTouchCallback
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
 import io.nekohasekai.sagernet.R
@@ -93,7 +94,7 @@ class AssetsActivity : ThemedActivity() {
 
         undoManager = UndoSnackbarManager(this, adapter)
 
-        ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
+        ItemTouchHelper(object : HapticItemTouchCallback(
             0, ItemTouchHelper.START
         ) {
 
@@ -353,32 +354,36 @@ class AssetsActivity : ThemedActivity() {
         }
 
         try {
-            var response = client.newRequest().apply {
-                setURL("https://api.github.com/repos/$repo/releases/latest")
-            }.execute()
+            // Round 24: the GitHub API allows 60 requests an hour per IP without a token, and a proxy
+            // node's exit IP is shared by many people, so the API often answered "HTTP 403 ... API
+            // rate limit exceeded" and the update failed. Then the release is read from github.com
+            // itself (not rate limited): releases/latest/download/<file>(.sha256sum), which every
+            // preset provider publishes, and the tag from the releases feed.
+            val release = try {
+                latestFromApi(client, repo, fileName)
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                Logs.w("GitHub API failed for $repo, using github.com: ${e.readableMessage}")
+                latestFromWeb(client, repo, fileName)
+            }
+            val tagName = release.tag
+            val digest = release.digest
+            val browserDownloadUrl = release.url
 
-            val release = parseJson(response.contentString).asJsonObject
-            val tagName = release.getString("tag_name")?: error("tag_name not found in release ${release["url"]}")
-
-            if (tagName == localVersion) {
+            // the API's tag is the release's own; from the web the file itself is compared
+            val upToDate = if (release.fromApi) {
+                tagName == localVersion
+            } else {
+                file.isFile && digest.contentEquals(file.sha256())
+            }
+            if (upToDate) {
                 onMainDispatcher {
                     snackbar(R.string.route_asset_no_update).show()
                 }
                 return
             }
 
-            val releaseAssets = release.getArray("assets")
-            val assetToDownload = releaseAssets?.find { it.getString("name") == fileName }
-                ?: error("File $fileName not found in release ${release["url"]}")
-            val browserDownloadUrl = assetToDownload.getString("browser_download_url")
-
-            // Only the preset providers publish checksums; custom URLs (provider 3) are not checked.
-            val digest = assetToDownload.getString("digest")
-                ?.takeIf { it.startsWith("sha256:") }
-                ?.removePrefix("sha256:")?.hexToByteArray()
-                ?.takeIf { it.size == 32 } ?: error("invalid checksum for release ${release["url"]}")
-
-            response = client.newRequest().apply {
+            val response = client.newRequest().apply {
                 setURL(browserDownloadUrl)
             }.execute()
 
@@ -392,7 +397,11 @@ class AssetsActivity : ThemedActivity() {
                 cacheFile.delete()
             }
 
-            versionFile.writeText(tagName)
+            if (tagName != null) {
+                versionFile.writeText(tagName)
+            } else if (versionFile.isFile) {
+                versionFile.delete() // the file date stands for the version
+            }
 
             adapter.reloadAssets()
 
@@ -402,6 +411,49 @@ class AssetsActivity : ThemedActivity() {
         } finally {
             client.close()
         }
+    }
+
+    private class LatestAsset(val tag: String?, val url: String, val digest: ByteArray, val fromApi: Boolean)
+
+    private fun latestFromApi(client: libexclavecore.HTTPClient, repo: String, fileName: String): LatestAsset {
+        val response = client.newRequest().apply {
+            setURL("https://api.github.com/repos/$repo/releases/latest")
+        }.execute()
+        val release = parseJson(response.contentString).asJsonObject
+        val tagName = release.getString("tag_name") ?: error("tag_name not found in release ${release["url"]}")
+        val releaseAssets = release.getArray("assets")
+        val assetToDownload = releaseAssets?.find { it.getString("name") == fileName }
+            ?: error("File $fileName not found in release ${release["url"]}")
+        val browserDownloadUrl = assetToDownload.getString("browser_download_url")
+            ?: error("browser_download_url not found for $fileName in release ${release["url"]}")
+        // Only the preset providers publish checksums; custom URLs (provider 3) are not checked.
+        val digest = assetToDownload.getString("digest")
+            ?.takeIf { it.startsWith("sha256:") }
+            ?.removePrefix("sha256:")?.hexToByteArray()
+            ?.takeIf { it.size == 32 } ?: error("invalid checksum for release ${release["url"]}")
+        return LatestAsset(tagName, browserDownloadUrl, digest, fromApi = true)
+    }
+
+    /** the latest release from github.com pages, which the API's rate limit does not cover */
+    private fun latestFromWeb(client: libexclavecore.HTTPClient, repo: String, fileName: String): LatestAsset {
+        val url = "https://github.com/$repo/releases/latest/download/$fileName"
+        val checksum = client.newRequest().apply {
+            setURL("$url.sha256sum")
+        }.execute().contentString
+        val digest = checksum.trim().split(Regex("\\s+")).firstOrNull()
+            ?.takeIf { it.length == 64 }?.hexToByteArray()
+            ?: error("invalid checksum file $url.sha256sum")
+        // the tag is only the version shown; without it the file's date is shown
+        val tag = try {
+            val feed = client.newRequest().apply {
+                setURL("https://github.com/$repo/releases.atom")
+            }.execute().contentString
+            Regex("/releases/tag/([^\"<>/?#]+)").find(feed)?.groupValues?.get(1)
+        } catch (e: Exception) {
+            Logs.w(e)
+            null
+        }
+        return LatestAsset(tag, url, digest, fromApi = false)
     }
 
     private fun installAsset(cacheFile: File, file: File, digest: ByteArray? = null) {

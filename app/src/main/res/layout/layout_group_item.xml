@@ -17,14 +17,6 @@
         android:gravity="bottom"
         android:orientation="vertical">
 
-        <com.google.android.material.progressindicator.LinearProgressIndicator
-            android:id="@+id/subscription_update_progress"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:indeterminate="true"
-            android:visibility="gone"
-            app:indicatorColor="?selectedColorPrimary" />
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -122,6 +114,25 @@
                 android:text="@string/group_update"
                 android:textColor="?accentOrTextSecondary" />
         </LinearLayout>
+
+        <!-- Round 24: the traffic used / update progress as a rounded bar inside the card, under the
+             text (Re-NekoBox). It ran along the card's top edge from side to side and looked like a
+             divider between the cards. -->
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/subscription_update_progress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginLeft="16dp"
+            android:layout_marginTop="2dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginRight="16dp"
+            android:layout_marginBottom="14dp"
+            android:indeterminate="true"
+            android:visibility="gone"
+            app:indicatorColor="?selectedColorPrimary"
+            app:trackCornerRadius="2dp"
+            app:trackThickness="4dp" />
 
     </LinearLayout>
 

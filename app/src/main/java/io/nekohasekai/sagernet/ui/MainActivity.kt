@@ -37,7 +37,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.IdRes
-import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -48,7 +47,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentTransaction
 import androidx.preference.PreferenceDataStore
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import io.nekohasekai.sagernet.widget.MaterialAlertDialogBuilder
 import com.google.android.material.navigation.NavigationView
 import com.google.android.material.snackbar.Snackbar
 import io.nekohasekai.sagernet.*
@@ -235,7 +234,7 @@ class MainActivity : ThemedActivity(),
             if (DataStore.configurationStore.getBoolean(getLicenseKeyName(only)) != true) {
                 DataStore.configurationStore.putBoolean(getLicenseKeyName(only), true)
                 DataStore.configurationStore.remove(getLicenseKeyName(!only))
-                AlertDialog.Builder(this@MainActivity).apply {
+                MaterialAlertDialogBuilder(this@MainActivity).apply {
                     setTitle(R.string.license)
                     setView(
                         TextView(this@MainActivity).apply {

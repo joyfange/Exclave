@@ -49,12 +49,13 @@ import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.ItemTouchHelper
+import io.nekohasekai.sagernet.widget.HapticItemTouchCallback
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.card.MaterialCardView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import io.nekohasekai.sagernet.widget.MaterialAlertDialogBuilder
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import io.nekohasekai.sagernet.*
@@ -1390,7 +1391,7 @@ class ConfigurationFragment @JvmOverloads constructor(
             }
 
             if (!parent.select && proxyGroup.type == GroupType.BASIC) {
-                ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
+                ItemTouchHelper(object : HapticItemTouchCallback(
                     ItemTouchHelper.UP or ItemTouchHelper.DOWN, ItemTouchHelper.START
                 ) {
                     override fun getSwipeDirs(
@@ -2115,7 +2116,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                     }
                     true
                 }
-                popup.showWithIcons()
+                popup.showWithIcons(anchor)
             }
 
             fun showShare(anchor: View) {
@@ -2132,7 +2133,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                 }
 
                 popup.setOnMenuItemClickListener(this@ConfigurationHolder)
-                popup.showWithIcons()
+                popup.showWithIcons(anchor)
             }
 
             fun updateTraffic(proxyEntity: ProxyEntity) {

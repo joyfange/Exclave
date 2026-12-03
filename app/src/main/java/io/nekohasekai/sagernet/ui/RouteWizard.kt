@@ -29,7 +29,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.widget.TextViewCompat
 import com.google.android.material.checkbox.MaterialCheckBox
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import io.nekohasekai.sagernet.widget.MaterialAlertDialogBuilder
 import com.google.android.material.radiobutton.MaterialRadioButton
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.aidl.ConnectionInfo

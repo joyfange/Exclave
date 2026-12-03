@@ -35,7 +35,7 @@ import android.widget.TextView
 import androidx.activity.result.component1
 import androidx.activity.result.component2
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AlertDialog
+import io.nekohasekai.sagernet.widget.MaterialAlertDialogBuilder
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -105,7 +105,7 @@ class AboutFragment : ToolbarFragment(R.layout.layout_about) {
                             .icon(R.mipmap.ic_launcher)
                             .text(R.string.app_name)
                             .setOnLongClickAction {
-                                AlertDialog.Builder(activityContext).apply {
+                                MaterialAlertDialogBuilder(activityContext).apply {
                                     setView(NestedScrollView(activityContext).apply {
                                         layoutDirection = View.LAYOUT_DIRECTION_LTR
                                         setPadding(dp2px(16), dp2px(16), dp2px(16), 0)
@@ -155,7 +155,7 @@ class AboutFragment : ToolbarFragment(R.layout.layout_about) {
                             .text(getString(R.string.version_x, "Go"))
                             .subText(Libexclavecore.getGoVersion())
                             .setOnLongClickAction {
-                                AlertDialog.Builder(activityContext).apply {
+                                MaterialAlertDialogBuilder(activityContext).apply {
                                     setView(NestedScrollView(activityContext).apply {
                                         layoutDirection = View.LAYOUT_DIRECTION_LTR
                                         setPadding(dp2px(16), dp2px(16), dp2px(16), 0)
@@ -221,7 +221,7 @@ class AboutFragment : ToolbarFragment(R.layout.layout_about) {
                             .icon(R.drawable.ic_action_copyleft)
                             .text(R.string.license)
                             .setOnClickAction {
-                                AlertDialog.Builder(activityContext).apply {
+                                MaterialAlertDialogBuilder(activityContext).apply {
                                     setView(
                                         TextView(activityContext).apply {
                                             setPadding(dp2px(16))
@@ -249,7 +249,7 @@ class AboutFragment : ToolbarFragment(R.layout.layout_about) {
                             .icon(R.drawable.ic_action_description)
                             .text(R.string.third_party_notices)
                             .setOnClickAction {
-                                AlertDialog.Builder(activityContext).apply {
+                                MaterialAlertDialogBuilder(activityContext).apply {
                                     setView(ListView(activityContext).apply {
                                         adapter = ArrayAdapter(activityContext, android.R.layout.simple_list_item_1,
                                             arrayOf(
@@ -291,7 +291,7 @@ class AboutFragment : ToolbarFragment(R.layout.layout_about) {
         }
 
         private fun showLicenseAlertDialogFromAssets(context: Context, asset: String) {
-            AlertDialog.Builder(context).apply {
+            MaterialAlertDialogBuilder(context).apply {
                 setView(NestedScrollView(context).apply {
                     layoutDirection = View.LAYOUT_DIRECTION_LTR
                     setPadding(dp2px(16), dp2px(16), dp2px(16), 0)

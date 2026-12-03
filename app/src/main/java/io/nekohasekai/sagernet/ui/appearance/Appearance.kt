@@ -178,9 +178,16 @@ object Appearance {
         }
     }
 
+    /** last tick, so that a tap seen by both the window hook ([HapticTouch]) and a listener ticks once */
+    private var lastHaptic = 0L
+
     /** Re-NekoBox hapticClick: a light tick on taps, when 触感反馈 is on. */
     fun haptic(view: View?) {
-        if (view == null || !DataStore.uiHaptics) return
+        if (view == null) return
+        val now = android.os.SystemClock.uptimeMillis()
+        if (now - lastHaptic < HAPTIC_DEBOUNCE_MS) return
+        if (!DataStore.uiHaptics) return
+        lastHaptic = now
         val constant = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             HapticFeedbackConstants.CONTEXT_CLICK
         } else {
@@ -188,6 +195,8 @@ object Appearance {
         }
         view.performHapticFeedback(constant)
     }
+
+    private const val HAPTIC_DEBOUNCE_MS = 80L
 
     // ---------------------------------------------------------------- 动态背景
 

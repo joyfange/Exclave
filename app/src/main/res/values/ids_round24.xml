@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- round 24: tag key on the top bar's action / overflow buttons whose menus FloatingToolbar opens -->
+    <item name="floating_menu_hooked" type="id" />
+</resources>

@@ -52,6 +52,11 @@ import io.nekohasekai.sagernet.ktx.getColorAttr
 import io.nekohasekai.sagernet.utils.Theme
 import io.nekohasekai.sagernet.ui.appearance.AnimatedBackgroundView
 import io.nekohasekai.sagernet.ui.appearance.Appearance
+import io.nekohasekai.sagernet.ui.appearance.HapticTouch
+import android.view.MotionEvent
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
 import io.nekohasekai.sagernet.widget.showIcons
 
 abstract class ThemedActivity : AppCompatActivity {
@@ -112,6 +117,13 @@ abstract class ThemedActivity : AppCompatActivity {
         super.onCreate(savedInstanceState)
         uiMode = resources.configuration.uiMode
 
+        // round 24: 触感反馈 in the dialogs of dialog fragments (preference dialogs, sheets)
+        supportFragmentManager.registerFragmentLifecycleCallbacks(object : FragmentManager.FragmentLifecycleCallbacks() {
+            override fun onFragmentStarted(fm: FragmentManager, f: Fragment) {
+                (f as? DialogFragment)?.dialog?.let { HapticTouch.install(it) }
+            }
+        }, true)
+
         onBackPressedCallback?.let {
             onBackPressedDispatcher.addCallback(this, it)
         }
@@ -151,6 +163,14 @@ abstract class ThemedActivity : AppCompatActivity {
             }
             insets
         }
+    }
+
+    /** round 24: 触感反馈 for every tap on this screen (see [HapticTouch]) */
+    private val hapticTracker = HapticTouch.Tracker()
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        hapticTracker.onTouch(window.peekDecorView(), ev)
+        return super.dispatchTouchEvent(ev)
     }
 
     override fun onContentChanged() {

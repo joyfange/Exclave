@@ -31,7 +31,8 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updatePadding
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -42,6 +43,10 @@ import io.nekohasekai.sagernet.databinding.LayoutLogcatBinding
 import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.utils.ColorUtils
 import io.nekohasekai.sagernet.utils.CrashHandler
+import io.nekohasekai.sagernet.ui.appearance.Appearance
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.io.BufferedReader
 import java.io.File
 import java.io.FileOutputStream
@@ -62,21 +67,27 @@ class LogcatFragment : ToolbarFragment(R.layout.layout_logcat),
         toolbar.inflateMenu(R.menu.logcat_menu)
         toolbar.setOnMenuItemClickListener(this)
 
-        binding.logsList.layoutManager = LinearLayoutManager(view.context).apply { stackFromEnd = true }
+        // Round 24: the lines start at the top of the card. stackFromEnd pinned a short log to the
+        // bottom of the page, which left the big blank area above it.
+        binding.logsList.layoutManager = LinearLayoutManager(view.context)
         binding.logsList.itemAnimator = null
         binding.logsList.adapter = adapter
+        binding.logsCard.setCardBackgroundColor(
+            Appearance.cardColor(view.context, binding.logsCard.cardBackgroundColor.defaultColor)
+        )
+        updateEmpty()
 
-        ViewCompat.setOnApplyWindowInsetsListener(binding.logsList) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(binding.logsCard) { v, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars()
                         or WindowInsetsCompat.Type.displayCutout()
             )
-            v.updatePadding(
-                top = dp2px(8),
-                left = bars.left + dp2px(8),
-                right = bars.right + dp2px(8),
-                bottom = bars.bottom + dp2px(108),
-            )
+            // the card ends above the floating connection dock
+            v.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                leftMargin = bars.left + dp2px(16)
+                rightMargin = bars.right + dp2px(16)
+                bottomMargin = bars.bottom + dp2px(100)
+            }
             insets
         }
 
@@ -90,12 +101,26 @@ class LogcatFragment : ToolbarFragment(R.layout.layout_logcat),
 
     override fun onStart() {
         super.onStart()
-        // Round 21: `logcat -T` replays the recent lines: the lines already shown stay on screen until
-        // that replay arrives and replaces them (the page used to start empty every time)
-        replaceOnNextBatch = true
         val context = requireContext()
+        // Round 24: the page keeps what it has read for the life of the app ([store]) and, when it
+        // opens again (a new page every time from the drawer) or comes back to the front, shows
+        // those lines at once and reads only the lines logged since. Round 21
+        // replayed `logcat -T 5000` and replaced the list with it, but that tail is counted over
+        // every line of the app's processes before the tag filter, and the system's log buffer is
+        // small and rotates, so it often held only a few dozen lines: the log seemed to vanish each
+        // time the page was opened again.
         runOnIoDispatcher {
-            streamingLog(context)
+            val cached = synchronized(store) { store.toList() }
+            if (cached.isNotEmpty() && adapter.itemCount == 0) {
+                val rows = colored(context, cached)
+                onMainDispatcher {
+                    if (!isAdded || adapter.itemCount != 0) return@onMainDispatcher
+                    adapter.append(rows)
+                    updateEmpty()
+                    binding.logsList.scrollToPosition(adapter.itemCount - 1)
+                }
+            }
+            streamingLog(context, if (cached.isNotEmpty()) readUntil else 0L)
         }
     }
 
@@ -105,14 +130,30 @@ class LogcatFragment : ToolbarFragment(R.layout.layout_logcat),
         super.onStop()
     }
 
-    /** the first batch after (re)starting the reader is the replay and replaces the list */
-    private var replaceOnNextBatch = true
+    private fun updateEmpty() {
+        if (::binding.isInitialized) binding.logsEmpty.isVisible = adapter.itemCount == 0
+    }
 
-    private suspend fun streamingLog(context: Context) = onIoDispatcher {
+    /** the (colored) rows of [lines], built off the main thread */
+    private fun colored(context: Context, lines: List<String>): List<CharSequence> = lines.map { raw ->
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            ColorUtils.ansiEscapeToSpannable(context, raw)
+        } else {
+            raw
+        }
+    }
+
+    private suspend fun streamingLog(context: Context, since: Long) = onIoDispatcher {
+        // the whole buffer the first time (logcat without -T dumps it, then follows), else the lines
+        // since `since` (logcat's 'MM-DD hh:mm:ss.mmm' time, local time like its output)
+        val tail = if (since > 0L) {
+            listOf("-T", SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US).format(Date(since)))
+        } else {
+            emptyList()
+        }
         val process: Process = try {
             ProcessBuilder(
-                listOf("logcat",
-                    "-T", MAX_LINES.toString(),
+                listOf("logcat") + tail + listOf(
                     "-v", if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) "tag,color" else "tag",
                     "-s", arrayOf(
                         "AndroidRuntime:D",
@@ -166,12 +207,13 @@ class LogcatFragment : ToolbarFragment(R.layout.layout_logcat),
                 } else {
                     bufferedLogLines
                 }
-                val rows: List<CharSequence> = lines.map { raw ->
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        ColorUtils.ansiEscapeToSpannable(context, raw)
-                    } else {
-                        raw
-                    }
+                // every line read so far was logged before now: the next reader starts here
+                val readAt = System.currentTimeMillis()
+                val rows = colored(context, lines)
+                synchronized(store) {
+                    store.addAll(lines)
+                    if (store.size > MAX_LINES) store.subList(0, store.size - MAX_LINES).clear()
+                    readUntil = readAt
                 }
                 bufferedLogLines.clear()
 
@@ -180,12 +222,8 @@ class LogcatFragment : ToolbarFragment(R.layout.layout_logcat),
                     val list = binding.logsList
                     // follow new lines only while the list is at its end (reading older lines stays put)
                     val follow = !list.canScrollVertically(1)
-                    if (replaceOnNextBatch) {
-                        replaceOnNextBatch = false
-                        adapter.replace(rows)
-                    } else {
-                        adapter.append(rows)
-                    }
+                    adapter.append(rows)
+                    updateEmpty()
                     if (follow && adapter.itemCount > 0) list.scrollToPosition(adapter.itemCount - 1)
                 }
             }
@@ -205,13 +243,6 @@ class LogcatFragment : ToolbarFragment(R.layout.layout_logcat),
      */
     private class LogAdapter : RecyclerView.Adapter<LogAdapter.Holder>() {
         private val lines = ArrayList<CharSequence>()
-
-        fun replace(rows: List<CharSequence>) {
-            lines.clear()
-            lines.addAll(rows)
-            @Suppress("NotifyDataSetChanged")
-            notifyDataSetChanged()
-        }
 
         fun append(rows: List<CharSequence>) {
             if (rows.isEmpty()) return
@@ -240,7 +271,10 @@ class LogcatFragment : ToolbarFragment(R.layout.layout_logcat),
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
                 )
                 typeface = Typeface.MONOSPACE
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 8f)
+                // round 24: Re-NekoBox's log text (11.5sp, 16sp lines); the 8sp lines were hard to read
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+                setLineSpacing(0f, 1.2f)
+                setPadding(0, dp2px(1), 0, dp2px(1))
                 textDirection = View.TEXT_DIRECTION_LTR
             }
             return Holder(view)
@@ -268,6 +302,13 @@ class LogcatFragment : ToolbarFragment(R.layout.layout_logcat),
 
     private companion object {
         const val MAX_LINES = 5000
+
+        /** round 24: the lines read so far (raw), kept while the app runs */
+        val store = ArrayList<String>()
+
+        /** wall time up to which [store] holds the log; the next reader reads from there */
+        @Volatile
+        var readUntil = 0L
     }
 
     override fun onMenuItemClick(item: MenuItem): Boolean {
@@ -277,8 +318,12 @@ class LogcatFragment : ToolbarFragment(R.layout.layout_logcat),
                     val command = listOf("logcat", "-c")
                     val process = ProcessBuilder(command).start()
                     process.waitFor()
+                    synchronized(store) { store.clear() }
                     onMainDispatcher {
-                        if (isAdded) adapter.clear()
+                        if (isAdded) {
+                            adapter.clear()
+                            updateEmpty()
+                        }
                     }
                 }
             }

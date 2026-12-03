@@ -241,7 +241,7 @@ class ActiveFragment : Fragment(R.layout.layout_traffic_list) {
                 popup.setOnMenuItemClickListener(
                     (requireParentFragment() as TrafficFragment).ItemMenuListener(row.stats, row.packageName)
                 )
-                popup.showWithIcons()
+                popup.showWithIcons(it)
             }
         }
 

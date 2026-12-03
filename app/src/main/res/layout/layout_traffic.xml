@@ -12,12 +12,15 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 
-    <!-- round 15: one connected-button-group tab style (SegmentedTabs) on 配置 and 流量 -->
+    <!-- round 15: one connected-button-group tab style (SegmentedTabs) on 配置 and 流量.
+         Round 24: the two tabs fill the width, like 工具's -->
     <io.nekohasekai.sagernet.widget.SegmentedTabLayout
         android:id="@+id/traffic_tab"
         style="@style/Widget.SagerNet.SegmentedTabs"
         android:layout_width="match_parent"
-        android:layout_height="56dp" />
+        android:layout_height="56dp"
+        app:tabGravity="fill"
+        app:tabMode="fixed" />
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/traffic_pager"

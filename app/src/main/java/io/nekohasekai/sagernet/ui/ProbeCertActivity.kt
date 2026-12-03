@@ -29,7 +29,7 @@ import android.view.View
 import android.widget.AdapterView
 import android.widget.HorizontalScrollView
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
+import io.nekohasekai.sagernet.widget.MaterialAlertDialogBuilder
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -168,7 +168,7 @@ class ProbeCertActivity : ThemedActivity() {
         binding.showCertInfo.isVisible = false
         binding.showCertInfo.setOnClickListener {
             try {
-                AlertDialog.Builder(this)
+                MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.certificates)
                     .setView(NestedScrollView(this).apply {
                         layoutDirection = View.LAYOUT_DIRECTION_LTR
@@ -186,7 +186,7 @@ class ProbeCertActivity : ThemedActivity() {
                     .setPositiveButton(android.R.string.ok) { _, _ -> }
                     .runCatching { show() }
             } catch (e: Exception) {
-                AlertDialog.Builder(this@ProbeCertActivity)
+                MaterialAlertDialogBuilder(this@ProbeCertActivity)
                     .setTitle(R.string.error_title)
                     .setMessage(e.toString())
                     .setPositiveButton(android.R.string.ok) { _, _ -> }
@@ -203,7 +203,7 @@ class ProbeCertActivity : ThemedActivity() {
             binding.waitLayout.isVisible = false
             binding.certificate.setText("")
             runOnMainDispatcher {
-                AlertDialog.Builder(this@ProbeCertActivity)
+                MaterialAlertDialogBuilder(this@ProbeCertActivity)
                     .setTitle(R.string.error_title)
                     .setMessage(e.toString())
                     .setPositiveButton(android.R.string.ok) { _, _ -> }
@@ -237,7 +237,7 @@ class ProbeCertActivity : ThemedActivity() {
                 binding.waitLayout.isVisible = false
                 if (result.error.isNotEmpty()) {
                     binding.certificate.setText("")
-                    AlertDialog.Builder(this@ProbeCertActivity)
+                    MaterialAlertDialogBuilder(this@ProbeCertActivity)
                         .setTitle(R.string.error_title)
                         .setMessage(result.error)
                         .setPositiveButton(android.R.string.ok) { _, _ -> }
@@ -245,7 +245,7 @@ class ProbeCertActivity : ThemedActivity() {
                 } else {
                     binding.certificate.setText(result.cert)
                     if (result.verifyError.isNotEmpty()) {
-                        AlertDialog.Builder(this@ProbeCertActivity)
+                        MaterialAlertDialogBuilder(this@ProbeCertActivity)
                             .setTitle(R.string.error_title)
                             .setMessage(result.verifyError)
                             .setPositiveButton(android.R.string.ok) { _, _ -> }

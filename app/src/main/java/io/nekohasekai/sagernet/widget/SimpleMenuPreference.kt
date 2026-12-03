@@ -32,6 +32,7 @@ import androidx.preference.DropDownPreference
 import androidx.preference.PreferenceViewHolder
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ktx.dp2px
+import io.nekohasekai.sagernet.ui.appearance.Appearance
 
 open class SimpleMenuPreference
 @JvmOverloads constructor(
@@ -42,8 +43,17 @@ open class SimpleMenuPreference
 
     private lateinit var mAdapter: SimpleMenuAdapter
 
+    /** round 24: 触感反馈 when a row of the drop-down that the user opened is picked */
+    private var pickArmed = false
+
+    override fun onClick() {
+        pickArmed = true
+        super.onClick()
+    }
+
     override fun onBindViewHolder(holder: PreferenceViewHolder) {
         super.onBindViewHolder(holder)
+        pickArmed = false
         val mSpinner = holder.itemView.findViewById<Spinner>(androidx.preference.R.id.spinner)
         mSpinner.layoutParams.width = ViewGroup.LayoutParams.WRAP_CONTENT
         mSpinner.setPadding(dp2px(2))
@@ -52,6 +62,10 @@ open class SimpleMenuPreference
         mSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
 
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (pickArmed) {
+                    pickArmed = false
+                    Appearance.haptic(parent)
+                }
                 mAdapter.setSelectedItemPosition(position)
                 listener?.onItemSelected(parent, view, position, id)
             }
