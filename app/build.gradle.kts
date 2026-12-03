@@ -17,6 +17,16 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+// Round 24: the oss and legacy Room processors both export schemas/<database>/<version>.json. Run at
+// the same time, one read the file while the other was writing it ("Expected colon ':', but had
+// 'EOF'"), which failed the release build; the legacy one now waits for the oss one.
+tasks.configureEach {
+    if (name.startsWith("kspLegacy") && name.endsWith("Kotlin")) {
+        val ossTask = name.replaceFirst("kspLegacy", "kspOss")
+        mustRunAfter(tasks.matching { it.name == ossTask })
+    }
+}
+
 aboutLibraries {
     offlineMode = true
     collect {
