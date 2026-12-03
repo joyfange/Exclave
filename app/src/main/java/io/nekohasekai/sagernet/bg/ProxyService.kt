@@ -49,7 +49,10 @@ class ProxyService : Service(),
         DefaultNetworkListener.start(this) {
             if (networkListenerIsRunning) {
                 SagerNet.reloadNetwork(it)
+                val previous = underlyingNetwork
                 underlyingNetwork = it
+                // Round 25: re-probe the balancer members on the new network
+                if (previous != null && previous != it) data.proxy?.networkChanged()
             }
         }
     }

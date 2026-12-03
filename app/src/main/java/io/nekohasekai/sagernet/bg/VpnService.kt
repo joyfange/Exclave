@@ -165,8 +165,11 @@ class VpnService : BaseVpnService(),
         networkListenerIsRunning = true
         DefaultNetworkListener.start(this) {
             if (networkListenerIsRunning) {
+                val previous = underlyingNetwork
                 underlyingNetwork = it
                 SagerNet.reloadNetwork(it)
+                // Round 25: re-probe the balancer members on the new network
+                if (previous != null && previous != it) data.proxy?.networkChanged()
             }
         }
     }

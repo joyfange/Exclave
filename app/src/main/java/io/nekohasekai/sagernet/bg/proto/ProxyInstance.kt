@@ -81,6 +81,19 @@ class ProxyInstance(profile: ProxyEntity, val service: BaseService.Interface) : 
         SagerNet.started = true
     }
 
+    /**
+     * Round 25: the device's network changed (Wi-Fi <-> mobile data, a new Wi-Fi): probe results from the
+     * old network say nothing about the new one, so the core re-probes every balancer member shortly.
+     */
+    fun networkChanged() {
+        try {
+            if (config.balancerObservers.isEmpty()) return
+            v2rayPoint.balancerNetworkChanged()
+        } catch (e: Exception) {
+            Logs.w(e)
+        }
+    }
+
     fun sendInitStatuses() {
         val time = (System.currentTimeMillis() / 1000) - 300
         for (observatoryTag in config.observatoryTags) {

@@ -2298,9 +2298,11 @@ fun buildV2RayConfig(
                     probeURL = balancerBean.probeUrl.ifEmpty {
                         DataStore.connectionTestURL
                     }
-                    // 0 / empty would fall back to the core's 10 s, i.e. probing every member every 10 s
-                    // around the clock; use the app's own default (300 s) instead
-                    probeInterval = "${balancerBean.probeInterval.takeIf { it > 0 } ?: 300}s"
+                    // Round 25: as upstream again (a balancer's own interval, 300 s by default; 0 = the core's
+                    // default). Round 23 had turned 0 into 300 s.
+                    if (balancerBean.probeInterval > 0) {
+                        probeInterval = "${balancerBean.probeInterval}s"
+                    }
                     enableConcurrency = true
                     subjectSelector = HashSet(chainOutbounds.map { it.tag })
                 }
@@ -2321,12 +2323,11 @@ fun buildV2RayConfig(
                 routing.balancers.add(RoutingObject.BalancerObject().apply {
                     tag = "balancer-$tagOutbound"
                     selector = chainOutbounds.map { it.tag }
-                    // Round 23: no fallbackTag (as upstream). Round 21 named the first member, so when the
-                    // strategy had no alive member (every probe of a round failed, e.g. during a network
-                    // change, or before the first probe answered) ALL traffic went to that one member until
-                    // the next probe round, 300 s later; when it was the dead one nothing worked. Without a
-                    // fallback the core spreads those connections over all members, and the fast failover
-                    // (libexclavecore failover.go) re-probes every member as soon as they all look dead.
+                    // No fallbackTag, as upstream (Round 21 had named the first member, Round 23 removed it).
+                    // With no alive member the core itself then uses the first member, like upstream. Round 25:
+                    // the failover (libexclavecore failover.go) marks a member dead only after a failed probe and
+                    // never the last alive one (no member answering means the network, not the members), so it
+                    // never causes that state; only the core's own probe rounds can.
                     if (multiObservatory == null) {
                         multiObservatory = MultiObservatoryObject().apply {
                             observers = mutableListOf()

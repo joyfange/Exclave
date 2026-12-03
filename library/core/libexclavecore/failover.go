@@ -1,25 +1,36 @@
 package libexclavecore
 
-// Round 23: fast balancer failover.
+// Balancer failover (Round 23, reworked in Round 25).
 //
-// The core's observer probes every balancer member once per probeInterval (300 s by default)
-// and the strategies (random / leastPing / leastLoad) only look at those probe results. A member
-// that stops answering between two probe rounds therefore keeps getting picked, and every new
-// connection sent to it fails ("failed to find an available destination > connection refused"),
-// for up to the whole interval. With leastPing that is every connection.
+// The core's observer probes every balancer member once per probeInterval (300 s by default) and the
+// strategies (random / leastPing / leastLoad) only look at those probe results. A member that stops
+// answering between two rounds keeps being picked until the next round.
 //
-// This watcher closes that gap without changing the core: every TUN connection carries an error
-// tracker (session.TrackedConnectionError) that the outbound handler reports its failure to. When
-// the outbound the balancer picked (the access message's Detour) fails while reaching its server,
-// that member is marked dead in its observer at once, so the strategy stops picking it for the next
-// connection, and it is re-probed soon (2 s, 10 s, 30 s, 60 s, 120 s) the same way the observer
-// probes it, coming back as soon as one probe answers. When every member of a balancer looks dead
-// (a network change during a probe round, for example) all of them are re-probed right away instead
-// of waiting for the next round. Members the watcher marks and recovers are reported to the app's
-// status listener like normal probe results.
+// This watcher closes that gap without changing the core, and without ever deciding from real-traffic
+// errors alone that a member is dead:
+//
+//   - A failure to reach a member's server is only a hint. It comes from a TUN connection (its context
+//     carries an error tracker the outbound reports to, with the member that was picked), or from the
+//     core log (for connections the core makes itself, such as remote DNS queries, which carry no
+//     tracker and name no member). A hint starts an active probe through the member (or through every
+//     member of the balancer when the member is not known): the same GET of the probe URL on a new
+//     connection that the observer does, 5 s at most.
+//   - Only a failed probe marks a member dead, and only when another member of the balancer answered
+//     (or is still alive). When no member answers, it is the device's network (or every server at
+//     once), not one member: the statuses are left as they are, so the strategy keeps spreading
+//     connections instead of piling everything onto the core's fallback (the first member), and all
+//     members are probed again every 15 s for two minutes.
+//   - A member marked dead is probed again after 10 s, 30 s, 60 s and 120 s and comes back with the
+//     first answer; after that the observer's own rounds take over.
+//   - When the device's network changes, the app calls BalancerNetworkChanged: every member is probed
+//     again a few seconds later.
+//
+// Members the watcher marks and recovers are reported to the app's status listener like normal probe
+// results.
 
 import (
 	"context"
+	"fmt"
 	"net"
 	"net/http"
 	"net/url"
@@ -36,40 +47,48 @@ import (
 
 const (
 	failoverProbeTimeout   = 5 * time.Second // the core observer's probe timeout
-	failoverMarkGap        = time.Second
-	failoverAllDeadGap     = 15 * time.Second
 	failoverDeadDelay      = 99999999
 	failoverMaxReasonBytes = 512
-	// a member is marked dead after this many failed connections within failoverFailWindow: one
-	// failure can be the destination's (a socks / http member reports an unreachable target the same
-	// way), a dead server fails every connection sent to it
-	failoverFailCount  = 2
-	failoverFailWindow = 10 * time.Second
+
+	// a member is probed at most this often because of failure hints
+	failoverMemberProbeGap = 5 * time.Second
+	// a whole balancer is probed at most this often because of failure hints
+	failoverGroupRoundGap = 10 * time.Second
+	// log lines written while (or just after) our own probes run are their own failures
+	failoverQuietAfterProbe = 2 * time.Second
+	// when no member answers, every member is probed again this often, this many times
+	failoverAllDeadRetryGap   = 15 * time.Second
+	failoverAllDeadRetryCount = 8
+	// probe round after a network change, once the new network had a moment to settle
+	failoverNetworkChangeDelay = 3 * time.Second
 )
 
-// re-probe delays after a real-traffic failure; after the last one fails the member is left to the
-// observer's own rounds until real traffic fails on it again
+// re-probe delays of a member marked dead; after the last one the observer's own rounds take over
 var failoverRecheckDelays = []time.Duration{
-	2 * time.Second, 10 * time.Second, 30 * time.Second, 60 * time.Second, 120 * time.Second,
+	10 * time.Second, 30 * time.Second, 60 * time.Second, 120 * time.Second,
 }
 
 type failoverGroup struct {
 	observerTag string
 	probeURL    string
 	members     []*failoverMember
-	lastAllDead time.Time
+
+	roundRunning   bool
+	lastRound      time.Time
+	allDeadRetries int
+	retryTimer     *time.Timer
 }
 
 type failoverMember struct {
-	tag      string
-	group    *failoverGroup
-	pending  bool // a re-probe chain is running
-	step     int
-	lastMark time.Time
-	timer    *time.Timer
+	tag   string
+	group *failoverGroup
 
-	windowStart time.Time
-	failures    int
+	probing   bool
+	lastProbe time.Time
+
+	// re-probe chain of a member marked dead
+	recheckStep  int
+	recheckTimer *time.Timer
 }
 
 type balancerFailover struct {
@@ -78,8 +97,12 @@ type balancerFailover struct {
 	ctx      context.Context
 	cancel   context.CancelFunc
 
-	mu      sync.Mutex
-	members map[string]*failoverMember
+	mu           sync.Mutex
+	groups       []*failoverGroup
+	members      map[string]*failoverMember
+	activeProbes int
+	quietUntil   time.Time
+	networkTimer *time.Timer
 }
 
 func newBalancerFailover(instance *V2RayInstance) *balancerFailover {
@@ -93,8 +116,8 @@ func newBalancerFailover(instance *V2RayInstance) *balancerFailover {
 	}
 }
 
-// WatchBalancer turns on the fast failover for the members (outbound tags separated by new lines)
-// of the balancer observed by observerTag. Call it after Start, once per balancer.
+// WatchBalancer turns on the failover for the members (outbound tags separated by new lines) of the
+// balancer observed by observerTag. Call it after Start, once per balancer.
 func (instance *V2RayInstance) WatchBalancer(observerTag string, probeURL string, members string) error {
 	if instance.closed || !instance.started || instance.core == nil {
 		return newError("instance not started")
@@ -131,7 +154,38 @@ func (instance *V2RayInstance) WatchBalancer(observerTag string, probeURL string
 		group.members = append(group.members, m)
 		f.members[tag] = m
 	}
+	if len(group.members) > 0 {
+		f.groups = append(f.groups, group)
+	}
 	return nil
+}
+
+// BalancerNetworkChanged tells the failover that the device's network changed: every balancer member
+// is probed again a few seconds later (results from the old network say nothing about the new one).
+func (instance *V2RayInstance) BalancerNetworkChanged() {
+	f := instance.getFailover()
+	if f == nil {
+		return
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.ctx.Err() != nil {
+		return
+	}
+	if f.networkTimer != nil {
+		f.networkTimer.Stop()
+	}
+	f.networkTimer = time.AfterFunc(failoverNetworkChangeDelay, func() {
+		f.mu.Lock()
+		groups := append([]*failoverGroup(nil), f.groups...)
+		for _, g := range groups {
+			g.allDeadRetries = 0
+		}
+		f.mu.Unlock()
+		for _, g := range groups {
+			f.startRound(g, true, "network changed")
+		}
+	})
 }
 
 func (instance *V2RayInstance) getFailover() *balancerFailover {
@@ -154,12 +208,21 @@ func (f *balancerFailover) close() {
 	f.cancel()
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	for _, m := range f.members {
-		if m.timer != nil {
-			m.timer.Stop()
-			m.timer = nil
+	if f.networkTimer != nil {
+		f.networkTimer.Stop()
+		f.networkTimer = nil
+	}
+	for _, g := range f.groups {
+		if g.retryTimer != nil {
+			g.retryTimer.Stop()
+			g.retryTimer = nil
 		}
-		m.pending = false
+	}
+	for _, m := range f.members {
+		if m.recheckTimer != nil {
+			m.recheckTimer.Stop()
+			m.recheckTimer = nil
+		}
 	}
 }
 
@@ -180,14 +243,12 @@ func (r *failoverReporter) SubmitError(err error) {
 	if tag == "" {
 		return
 	}
-	r.f.reportFailure(tag, err)
+	r.f.hintMember(tag, err.Error())
 }
 
-// isServerFailure tells a failure to reach the proxy server (the member is unusable) from the end of
-// a connection that worked (closed by either side, timed out while idle, cancelled).
-func isServerFailure(err error) bool {
-	message := err.Error()
-	// the app or the TUN side gave up while the outbound was still connecting
+// isServerFailure tells a failure to reach the proxy server from the end of a connection that worked
+// (closed by either side, timed out while idle) or one the app / TUN side gave up on.
+func isServerFailure(message string) bool {
 	for _, s := range []string{"context canceled", "operation was canceled", "closed pipe", "use of closed network connection"} {
 		if strings.Contains(message, s) {
 			return false
@@ -219,6 +280,238 @@ func isServerFailure(err error) bool {
 	return false
 }
 
+// onLogMessage sees every core log message: an outbound failing to reach its server is a hint for
+// every balancer (the log line does not say which member it was).
+func (f *balancerFailover) onLogMessage(msg *v2log.GeneralMessage) {
+	if msg.Severity > v2log.Severity_Warning || f.ctx.Err() != nil {
+		return
+	}
+	message := fmt.Sprint(msg.Content)
+	if !strings.Contains(message, "failed to process outbound traffic") || !isServerFailure(message) ||
+		strings.Contains(message, "balancer member [") || strings.Contains(message, "no member of [") {
+		return
+	}
+	f.mu.Lock()
+	if f.activeProbes > 0 || time.Now().Before(f.quietUntil) {
+		// our own probes through a dead member fail the same way
+		f.mu.Unlock()
+		return
+	}
+	groups := append([]*failoverGroup(nil), f.groups...)
+	f.mu.Unlock()
+	for _, g := range groups {
+		f.startRound(g, false, "outbound failed to reach its server")
+	}
+}
+
+// hintMember: a connection sent to this member failed to reach its server; probe it.
+func (f *balancerFailover) hintMember(tag string, message string) {
+	if f.ctx.Err() != nil || !isServerFailure(message) {
+		return
+	}
+	f.mu.Lock()
+	m := f.members[tag]
+	if m == nil || m.probing || m.group.roundRunning || time.Since(m.lastProbe) < failoverMemberProbeGap {
+		f.mu.Unlock()
+		return
+	}
+	m.probing = true
+	m.lastProbe = time.Now()
+	f.mu.Unlock()
+	go f.probeMemberAfterFailure(m, message)
+}
+
+func (f *balancerFailover) probeMemberAfterFailure(m *failoverMember, message string) {
+	alive, delay, reason := f.probe(m.tag, m.group.probeURL)
+	f.mu.Lock()
+	m.probing = false
+	f.mu.Unlock()
+	if f.ctx.Err() != nil {
+		return
+	}
+	observer := f.observer(m.group.observerTag)
+	if observer == nil {
+		return
+	}
+	if alive {
+		// the server answers: the failure was the destination's, the app's or a moment's
+		if status := f.currentStatus(observer, m.tag); status != nil && !status.Alive {
+			f.setStatus(observer, m.tag, true, delay, "")
+		}
+		return
+	}
+	if !f.anotherMemberAlive(observer, m) {
+		// marking it would leave no member: find out whether any member answers at all
+		f.startRound(m.group, true, "the last alive member failed")
+		return
+	}
+	f.markDead(observer, m, "real traffic failed ("+message+"), then "+reason)
+}
+
+func (f *balancerFailover) anotherMemberAlive(observer *observatory.Observer, m *failoverMember) bool {
+	alive := f.aliveMap(observer)
+	for _, other := range m.group.members {
+		if other == m {
+			continue
+		}
+		if isAlive, found := alive[other.tag]; !found || isAlive {
+			// a member without a result counts as alive, as in the strategies
+			return true
+		}
+	}
+	return false
+}
+
+func (f *balancerFailover) markDead(observer *observatory.Observer, m *failoverMember, reason string) {
+	if len(reason) > failoverMaxReasonBytes {
+		reason = reason[:failoverMaxReasonBytes]
+	}
+	wasAlive := true
+	if status := f.currentStatus(observer, m.tag); status != nil {
+		wasAlive = status.Alive
+	}
+	f.setStatus(observer, m.tag, false, 0, reason)
+	f.mu.Lock()
+	if m.recheckTimer == nil {
+		m.recheckStep = 0
+		f.scheduleRecheckLocked(m)
+	}
+	f.mu.Unlock()
+	if wasAlive {
+		newError("balancer member [", m.tag, "] does not answer its probe, not picked until it answers again: ", reason).AtWarning().WriteToLog()
+	}
+}
+
+func (f *balancerFailover) scheduleRecheckLocked(m *failoverMember) {
+	if m.recheckStep >= len(failoverRecheckDelays) {
+		m.recheckTimer = nil
+		return
+	}
+	m.recheckTimer = time.AfterFunc(failoverRecheckDelays[m.recheckStep], func() { f.recheck(m) })
+}
+
+func (f *balancerFailover) recheck(m *failoverMember) {
+	if f.ctx.Err() != nil {
+		return
+	}
+	observer := f.observer(m.group.observerTag)
+	if observer == nil {
+		return
+	}
+	if status := f.currentStatus(observer, m.tag); status != nil && status.Alive {
+		// a probe round already brought it back
+		f.mu.Lock()
+		m.recheckTimer = nil
+		f.mu.Unlock()
+		return
+	}
+	alive, delay, reason := f.probe(m.tag, m.group.probeURL)
+	if f.ctx.Err() != nil {
+		return
+	}
+	f.mu.Lock()
+	if alive {
+		m.recheckTimer = nil
+	} else {
+		m.recheckStep++
+		f.scheduleRecheckLocked(m)
+	}
+	f.mu.Unlock()
+	if alive {
+		newError("balancer member [", m.tag, "] answers again (", delay, " ms)").AtInfo().WriteToLog()
+		f.setStatus(observer, m.tag, true, delay, "")
+	} else if status := f.currentStatus(observer, m.tag); status != nil && !status.Alive {
+		f.setStatus(observer, m.tag, false, 0, reason)
+	}
+}
+
+// startRound probes every member of the balancer at once; force skips the rate limit.
+func (f *balancerFailover) startRound(g *failoverGroup, force bool, why string) {
+	f.mu.Lock()
+	if f.ctx.Err() != nil || g.roundRunning || (!force && time.Since(g.lastRound) < failoverGroupRoundGap) {
+		f.mu.Unlock()
+		return
+	}
+	g.roundRunning = true
+	g.lastRound = time.Now()
+	f.mu.Unlock()
+	go f.round(g, why)
+}
+
+type failoverProbeResult struct {
+	alive  bool
+	delay  int64
+	reason string
+}
+
+func (f *balancerFailover) round(g *failoverGroup, why string) {
+	results := make([]failoverProbeResult, len(g.members))
+	var wg sync.WaitGroup
+	for i, m := range g.members {
+		wg.Add(1)
+		go func(i int, m *failoverMember) {
+			defer wg.Done()
+			alive, delay, reason := f.probe(m.tag, g.probeURL)
+			results[i] = failoverProbeResult{alive, delay, reason}
+		}(i, m)
+	}
+	wg.Wait()
+
+	f.mu.Lock()
+	g.roundRunning = false
+	f.mu.Unlock()
+	if f.ctx.Err() != nil {
+		return
+	}
+	observer := f.observer(g.observerTag)
+	if observer == nil {
+		return
+	}
+
+	anyAlive := false
+	for _, r := range results {
+		if r.alive {
+			anyAlive = true
+			break
+		}
+	}
+	if !anyAlive {
+		// no member answers: the device's network (or every server at once). Leave the statuses, so
+		// the strategy keeps choosing as before instead of sending everything to the core's fallback
+		// (the first member), and ask again soon.
+		f.mu.Lock()
+		retry := g.allDeadRetries < failoverAllDeadRetryCount
+		if retry {
+			g.allDeadRetries++
+			if g.retryTimer != nil {
+				g.retryTimer.Stop()
+			}
+			g.retryTimer = time.AfterFunc(failoverAllDeadRetryGap, func() {
+				f.startRound(g, true, "no member answered")
+			})
+		}
+		f.mu.Unlock()
+		newError("no member of [", g.observerTag, "] answered its probe (", why, "): looks like the network, not the members; statuses kept").AtWarning().WriteToLog()
+		return
+	}
+
+	f.mu.Lock()
+	g.allDeadRetries = 0
+	if g.retryTimer != nil {
+		g.retryTimer.Stop()
+		g.retryTimer = nil
+	}
+	f.mu.Unlock()
+	for i, m := range g.members {
+		r := results[i]
+		if r.alive {
+			f.setStatus(observer, m.tag, true, r.delay, "")
+		} else {
+			f.markDead(observer, m, r.reason+" ("+why+")")
+		}
+	}
+}
+
 func (f *balancerFailover) observer(tag string) *observatory.Observer {
 	if f.instance.observatory == nil {
 		return nil
@@ -231,7 +524,7 @@ func (f *balancerFailover) observer(tag string) *observatory.Observer {
 	return observer
 }
 
-func (f *balancerFailover) currentStatus(observer *observatory.Observer, tag string) *observatory.OutboundStatus {
+func (f *balancerFailover) statuses(observer *observatory.Observer) []*observatory.OutboundStatus {
 	report, err := observer.GetObservation(nil)
 	if err != nil {
 		return nil
@@ -240,143 +533,26 @@ func (f *balancerFailover) currentStatus(observer *observatory.Observer, tag str
 	if !ok {
 		return nil
 	}
-	for _, status := range result.Status {
+	return result.Status
+}
+
+func (f *balancerFailover) aliveMap(observer *observatory.Observer) map[string]bool {
+	alive := make(map[string]bool)
+	for _, status := range f.statuses(observer) {
+		if status != nil {
+			alive[status.OutboundTag] = status.Alive
+		}
+	}
+	return alive
+}
+
+func (f *balancerFailover) currentStatus(observer *observatory.Observer, tag string) *observatory.OutboundStatus {
+	for _, status := range f.statuses(observer) {
 		if status != nil && status.OutboundTag == tag {
 			return status
 		}
 	}
 	return nil
-}
-
-func (f *balancerFailover) reportFailure(tag string, err error) {
-	if f.ctx.Err() != nil || !isServerFailure(err) {
-		return
-	}
-	f.mu.Lock()
-	m := f.members[tag]
-	if m == nil {
-		f.mu.Unlock()
-		return
-	}
-	now := time.Now()
-	if now.Sub(m.windowStart) > failoverFailWindow {
-		m.windowStart = now
-		m.failures = 0
-	}
-	m.failures++
-	if m.failures < failoverFailCount {
-		f.mu.Unlock()
-		return
-	}
-	if now.Sub(m.lastMark) < failoverMarkGap {
-		// a burst of connections failing on the same member at once
-		f.mu.Unlock()
-		return
-	}
-	m.lastMark = now
-	if !m.pending {
-		m.pending = true
-		m.step = 0
-		f.scheduleLocked(m, failoverRecheckDelays[0])
-	}
-	group := m.group
-	f.mu.Unlock()
-
-	observer := f.observer(group.observerTag)
-	if observer == nil {
-		return
-	}
-	if status := f.currentStatus(observer, tag); status == nil || status.Alive {
-		reason := "real traffic failed: " + err.Error()
-		if len(reason) > failoverMaxReasonBytes {
-			reason = reason[:failoverMaxReasonBytes]
-		}
-		f.setStatus(observer, tag, false, 0, reason)
-		newError("balancer member [", tag, "] failed to reach its server, not picked until it answers a probe again").Base(err).AtWarning().WriteToLog()
-	}
-	f.checkAllDead(observer, group)
-}
-
-// checkAllDead re-probes every member of a balancer at once when none of them is alive any more.
-func (f *balancerFailover) checkAllDead(observer *observatory.Observer, group *failoverGroup) {
-	report, err := observer.GetObservation(nil)
-	if err != nil {
-		return
-	}
-	result, ok := report.(*observatory.ObservationResult)
-	if !ok {
-		return
-	}
-	alive := make(map[string]bool, len(result.Status))
-	for _, status := range result.Status {
-		if status != nil {
-			alive[status.OutboundTag] = status.Alive
-		}
-	}
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	for _, m := range group.members {
-		if isAlive, found := alive[m.tag]; !found || isAlive {
-			return
-		}
-	}
-	now := time.Now()
-	if now.Sub(group.lastAllDead) < failoverAllDeadGap {
-		return
-	}
-	group.lastAllDead = now
-	newError("every member of [", group.observerTag, "] looks dead, probing all of them now").AtWarning().WriteToLog()
-	for _, m := range group.members {
-		if m.pending {
-			continue
-		}
-		m.pending = true
-		m.step = 0
-		f.scheduleLocked(m, 0)
-	}
-}
-
-func (f *balancerFailover) scheduleLocked(m *failoverMember, delay time.Duration) {
-	if m.timer != nil {
-		m.timer.Stop()
-	}
-	m.timer = time.AfterFunc(delay, func() { f.recheck(m) })
-}
-
-func (f *balancerFailover) recheck(m *failoverMember) {
-	if f.ctx.Err() != nil {
-		return
-	}
-	alive, delay, reason := f.probe(m.tag, m.group.probeURL)
-	if f.ctx.Err() != nil {
-		return
-	}
-	observer := f.observer(m.group.observerTag)
-
-	f.mu.Lock()
-	if alive {
-		m.failures = 0
-		m.pending = false
-		m.step = 0
-		m.timer = nil
-	} else {
-		m.step++
-		if m.step < len(failoverRecheckDelays) {
-			f.scheduleLocked(m, failoverRecheckDelays[m.step])
-		} else {
-			m.pending = false
-			m.timer = nil
-		}
-	}
-	f.mu.Unlock()
-
-	if observer == nil {
-		return
-	}
-	if alive {
-		newError("balancer member [", m.tag, "] answers again (", delay, " ms)").AtInfo().WriteToLog()
-	}
-	f.setStatus(observer, m.tag, alive, delay, reason)
 }
 
 func (f *balancerFailover) setStatus(observer *observatory.Observer, tag string, alive bool, delay int64, reason string) {
@@ -405,6 +581,18 @@ func (f *balancerFailover) setStatus(observer *observatory.Observer, tag string,
 // probe checks one member the way the core's observer does: a GET of the probe URL on a new
 // connection through that outbound, 5 s at most, any HTTP response counts as alive.
 func (f *balancerFailover) probe(tag string, probeURL string) (bool, int64, string) {
+	f.mu.Lock()
+	f.activeProbes++
+	f.mu.Unlock()
+	defer func() {
+		f.mu.Lock()
+		f.activeProbes--
+		if quiet := time.Now().Add(failoverQuietAfterProbe); quiet.After(f.quietUntil) {
+			f.quietUntil = quiet
+		}
+		f.mu.Unlock()
+	}()
+
 	ctx, cancel := context.WithTimeout(f.ctx, failoverProbeTimeout)
 	defer cancel()
 	transport := &http.Transport{

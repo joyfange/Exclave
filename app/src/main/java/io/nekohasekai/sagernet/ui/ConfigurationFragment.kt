@@ -1993,18 +1993,22 @@ class ConfigurationFragment @JvmOverloads constructor(
                     else -> View.GONE
                 }
                 if (empty) return
+                // Round 25: the original Exclave colours again (ConfigurationFragment upstream): an available
+                // node's latency in material_green_500 whatever its value, 不可用 / errors in material_red_500,
+                // anything else in textColorSecondary; the pill keeps a light tint of the same colour
                 when (proxyEntity.status) {
                     1 -> {
-                        val c = colors.latency(proxyEntity.ping)
+                        val c = colors.available
                         profileStatus.setTextColor(c)
                         profileStatus.backgroundTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(c, 0x24))
                     }
                     2, 3 -> {
-                        profileStatus.setTextColor(colors.onErrorContainer)
-                        profileStatus.backgroundTintList = ColorStateList.valueOf(colors.errorContainer)
+                        val c = colors.unavailable
+                        profileStatus.setTextColor(c)
+                        profileStatus.backgroundTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(c, 0x24))
                     }
                     else -> {
-                        profileStatus.setTextColor(colors.pillText)
+                        profileStatus.setTextColor(colors.secondaryText)
                         profileStatus.backgroundTintList = ColorStateList.valueOf(colors.pillFill)
                     }
                 }
@@ -2321,20 +2325,8 @@ class NodeCardColors(context: android.content.Context) {
     val error = context.getColorAttr(androidx.appcompat.R.attr.colorError)
     val errorContainer = context.getColorAttr(com.google.android.material.R.attr.colorErrorContainer)
     val onErrorContainer = context.getColorAttr(com.google.android.material.R.attr.colorOnErrorContainer)
-    private val night = io.nekohasekai.sagernet.utils.Theme.usingNightMode()
-    // round 17: latency pill colors, darker tones by day and lighter ones at night so the text stays
-    // readable on its own 14 % tint over the card (timeouts / errors use the theme's error colors).
-    // Round 18: the night amber (FFD54F) and orange (FFB74D) were nearly the same yellow, so every
-    // pill looked alike; the three tiers are now three clearly different hues (green / yellow /
-    // red-orange), day and night.
-    private val green = if (night) 0xFF81C784.toInt() else 0xFF2E7D32.toInt()
-    private val amber = if (night) 0xFFFFE082.toInt() else 0xFF8D6E00.toInt()
-    private val orange = if (night) 0xFFFF8A65.toInt() else 0xFFD84315.toInt()
-
-    /** round 17: < 150 ms green, < 400 ms amber, slower orange (failed tests are red, see the pill) */
-    fun latency(ping: Int): Int = when {
-        ping < 150 -> green
-        ping < 400 -> amber
-        else -> orange
-    }
+    // Round 25: latency colours as in the original Exclave (no speed tiers, same by day and night)
+    val available = context.getColour(R.color.material_green_500)
+    val unavailable = context.getColour(R.color.material_red_500)
+    val secondaryText = context.getColorAttr(android.R.attr.textColorSecondary)
 }

@@ -52,7 +52,43 @@ var (
 	systemDialerMutex       sync.Mutex
 	systemDialer            internet.SystemDialer
 	systemDialerWithProtect internet.SystemDialer
+
+	// Round 25: the process-wide dialers above are made once, but they used to keep the resolver of
+	// the instance that made them for ever. In the app's process every URL test is an instance of its
+	// own, whose resolver follows the device's network only while that test runs; after a network
+	// change (Wi-Fi <-> mobile data) every later test resolved its server on the old network, failed,
+	// and every node showed 不可用 until the app was restarted. The dialers now resolve through the
+	// newest instance that is still open (see dialerResolve).
+	dialerInstances []*V2RayInstance
 )
+
+// dialerResolve resolves with the newest open instance that set up the alternative system dialer.
+func dialerResolve(domain string) ([]net.IP, error) {
+	systemDialerMutex.Lock()
+	var resolver func(domain string) ([]net.IP, error)
+	for i := len(dialerInstances) - 1; i >= 0; i-- {
+		if r := dialerInstances[i].resolver; r != nil {
+			resolver = r
+			break
+		}
+	}
+	systemDialerMutex.Unlock()
+	if resolver == nil {
+		return nil, errors.New("no local resolver")
+	}
+	return resolver(domain)
+}
+
+func removeDialerInstance(instance *V2RayInstance) {
+	systemDialerMutex.Lock()
+	defer systemDialerMutex.Unlock()
+	for i, it := range dialerInstances {
+		if it == instance {
+			dialerInstances = append(dialerInstances[:i], dialerInstances[i+1:]...)
+			return
+		}
+	}
+}
 
 func GetGoVersion() string {
 	return strings.TrimPrefix(runtime.Version(), "go")
@@ -147,11 +183,21 @@ func (instance *V2RayInstance) WithAlternativeSystemDialer(protectPath string) {
 	}
 	systemDialerMutex.Lock()
 	defer systemDialerMutex.Unlock()
+	found := false
+	for _, it := range dialerInstances {
+		if it == instance {
+			found = true
+			break
+		}
+	}
+	if !found {
+		dialerInstances = append(dialerInstances, instance)
+	}
 	if len(protectPath) == 0 {
 		if systemDialer == nil {
 			systemDialer = &protectedDialer{
 				protector: &noopProtector{},
-				resolver:  instance.resolver,
+				resolver:  dialerResolve,
 			}
 		}
 		internet.UseAlternativeSystemDialer(systemDialer)
@@ -159,7 +205,7 @@ func (instance *V2RayInstance) WithAlternativeSystemDialer(protectPath string) {
 		if systemDialerWithProtect == nil {
 			systemDialerWithProtect = &protectedDialer{
 				protector: &protector{path: protectPath},
-				resolver:  instance.resolver,
+				resolver:  dialerResolve,
 			}
 		}
 		internet.UseAlternativeSystemDialer(systemDialerWithProtect)
@@ -224,6 +270,7 @@ func (instance *V2RayInstance) Close() error {
 	}
 	instance.closed = true
 	instance.closeFailover()
+	removeDialerInstance(instance)
 	if instance.started {
 		instance.core.Close()
 		instance.core = nil

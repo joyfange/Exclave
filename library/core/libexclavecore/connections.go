@@ -216,13 +216,19 @@ func (t *Tun2ray) CloseConnection(id int64) bool {
 }
 
 type trackingLogHandler struct {
-	next commonlog.Handler
+	next     commonlog.Handler
+	instance *V2RayInstance
 }
 
 func (h *trackingLogHandler) Handle(msg commonlog.Message) {
 	if accessMessage, ok := msg.(*commonlog.AccessMessage); ok {
 		if c, found := accessTracker.Load(accessMessage); found {
 			c.(*trackedConn).onAccessMessage(accessMessage)
+		}
+	} else if generalMessage, ok := msg.(*commonlog.GeneralMessage); ok && h.instance != nil {
+		// Round 25: an outbound failing to reach its server is a hint for the balancer failover
+		if failover := h.instance.getFailover(); failover != nil {
+			failover.onLogMessage(generalMessage)
 		}
 	}
 	if h.next != nil {
@@ -240,5 +246,5 @@ func wrapLogHandler(instance *V2RayInstance) {
 	if !ok || logInstance == nil {
 		return
 	}
-	commonlog.RegisterHandler(&trackingLogHandler{next: logInstance})
+	commonlog.RegisterHandler(&trackingLogHandler{next: logInstance, instance: instance})
 }
